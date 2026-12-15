@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tirs au but 3D</title>
+<meta name="claude:search" content="Jeu de séance de tirs au but en duel : on choisit où tirer (gauche, milieu, droite), puis où plonger comme gardien, cinq tirs chacun puis mort subite. On joue contre l'ordinateur ou contre un ami, chacun son tour, en s'envoyant un code. Terrain de football dessiné, maillots à personnaliser (couleurs, motif, numéro, nom).">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+/* Prototype « Tirs au but » : jeu à part, inspiré de HandSlam (voir docs/tirs-au-but.md). Thème nuit de stade, assumé dans les deux modes. */
+:root {
+  --nuit: #0d1b2a; --nuit2: #13283d; --herbe: #2f8f46; --herbe2: #277c3c; --blanc: #f5f7fa; --or: #ffc83d;
+  --but: #4fd17f; --rate: #ff5d5d; --doux: #9fb3c8; --panneau: rgba(255,255,255,.07);
+  --titre: "Barlow Condensed", "Arial Narrow", sans-serif; --texte: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: radial-gradient(120% 70% at 50% 0%, var(--nuit2), var(--nuit) 70%); color: var(--blanc);
+  font: 16px/1.45 var(--texte); -webkit-tap-highlight-color: transparent; overflow-x: clip;
+}
+.ecran {
+  min-height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+h1, h2 { font-family: var(--titre); font-weight: 800; line-height: 1.05; margin: 0; }
+h1 { font-size: 46px; letter-spacing: .01em; }
+h1 .logo { display: inline-block; width: 40px; height: 40px; vertical-align: -4px; margin-right: 8px; }
+h1 .logo svg { width: 100%; height: 100%; display: block; }
+h1 small { display: block; font-size: 17px; font-weight: 700; color: var(--or); letter-spacing: .04em; }
+h2 { font-size: 30px; }
+p { margin: 0; }
+.doux { color: var(--doux); font-size: 15px; }
+button, .bouton {
+  font: 700 19px/1.1 var(--titre); letter-spacing: .02em; color: var(--nuit); background: var(--or); border: 0; border-radius: 14px;
+  min-height: 52px; padding: 12px 18px; cursor: pointer; width: 100%;
+}
+button.second { background: var(--panneau); color: var(--blanc); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); }
+button.petit { width: auto; min-height: 44px; font-size: 16px; padding: 8px 14px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+.ligne { display: flex; gap: 10px; align-items: center; }
+.ligne > * { flex: 1; }
+.haut { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.haut button { flex: none; }
+
+/* Accueil : menu en grandes cases, comme celui de HandSlam (icône, titre, une ligne d'explication) */
+.menu { display: flex; flex-direction: column; gap: 10px; }
+button.hub {
+  display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; text-align: left; min-height: 0;
+  padding: 13px 14px; border-radius: 14px; color: var(--blanc); background: var(--panneau); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16);
+  font: 400 16px/1.3 var(--texte); letter-spacing: 0;
+}
+button.hub b { display: block; font: 800 23px/1.1 var(--titre); letter-spacing: .01em; }
+button.hub small { display: block; color: var(--doux); font-size: 14px; margin-top: 3px; line-height: 1.3; }
+.hub-i { font-size: 30px; text-align: center; line-height: 1; }
+button.hub:active { transform: scale(.99); }
+.pastille { display: inline-block; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 8px; border-radius: 99px; vertical-align: 3px;
+  background: var(--rate); color: #fff; font: 700 14px/22px var(--texte); text-align: center; }
+#b-ordi { background: linear-gradient(135deg, rgba(255,200,61,.22), rgba(255,200,61,.08)); box-shadow: inset 0 0 0 1.5px rgba(255,200,61,.55); }
+
+/* Accueil */
+.affiche {
+  display: flex; align-items: flex-end; justify-content: center; gap: 0; height: 250px; position: relative; isolation: isolate;
+  border-radius: 18px; overflow: hidden; padding-bottom: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+.affiche .fond { position: absolute; inset: 0; z-index: -1; }
+.affiche .affiche3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+.affiche .fond svg { width: 100%; height: 100%; display: block; }
+.affiche .pers { width: 118px; }
+.affiche .pers:nth-child(2) { transform: translateX(8%); }
+.liste { display: flex; flex-direction: column; gap: 8px; }
+.duel {
+  display: flex; gap: 12px; align-items: center; background: var(--panneau); border-radius: 14px; padding: 10px 12px;
+}
+.duel .mini { width: 42px; flex: none; }
+.duel div.infos { flex: 1; }
+.duel b { display: block; font-family: var(--titre); font-size: 19px; }
+.duel span { font-size: 14px; color: var(--doux); }
+
+/* Maillot */
+.vitrine { display: flex; justify-content: center; gap: 18px; }
+.vitrine figure { margin: 0; width: 42%; max-width: 170px; text-align: center; }
+.vitrine figcaption { font-size: 13px; color: var(--doux); }
+label.champ { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+input[type=text], input[type=number], textarea {
+  font: 16px var(--texte); color: var(--blanc); background: rgba(0,0,0,.25); border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 12px; padding: 12px; min-height: 48px; width: 100%;
+}
+textarea { min-height: 96px; resize: vertical; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix button {
+  width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+}
+.choix button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--nuit), 0 0 0 6px var(--or); }
+.motifs button { width: 64px; height: 64px; border-radius: 12px; background: var(--panneau); }
+.motifs svg { width: 100%; height: 100%; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+
+/* Match */
+.tableau {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center;
+  background: linear-gradient(#0b1119, #04070b); border-radius: 14px; padding: 8px 10px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 6px 16px rgba(0,0,0,.35);
+}
+.equipe .nom { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+.equipe:last-child .nom { flex-direction: row-reverse; }
+.equipe .nom svg { width: 22px; height: 22px; flex: none; }
+.equipe { display: flex; flex-direction: column; gap: 3px; }
+.equipe:last-child { align-items: flex-end; text-align: right; }
+.equipe b { font-family: var(--titre); font-size: 18px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.points { display: flex; gap: 3px; flex-wrap: wrap; }
+.points i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.points i.b { background: var(--but); box-shadow: 0 0 6px var(--but); }
+.points i.r { background: var(--rate); box-shadow: 0 0 6px var(--rate); }
+.score { font: 800 34px/1 var(--titre); font-variant-numeric: tabular-nums; }
+.tableau .score { color: var(--or); text-shadow: 0 0 10px rgba(255,200,61,.55); background: #000; border-radius: 8px; padding: 4px 10px; }
+.consigne { text-align: center; font: 700 22px/1.15 var(--titre); min-height: 26px; }
+.consigne small { display: block; font: 15px var(--texte); color: var(--doux); }
+
+.scene {
+  position: relative; width: 100%; aspect-ratio: 3 / 3.7; border-radius: 16px; overflow: hidden; isolation: isolate;
+  background: #0a1424; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.scene canvas.trois { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene.en3d .camera > :not(.zones) { display: none; }
+.attente3d { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 9; padding: 4px 12px; border-radius: 99px;
+  background: rgba(11, 18, 32, .72); color: #fff; font: 600 12px/1.4 system-ui, sans-serif; pointer-events: none; white-space: nowrap; }
+.camera { position: absolute; inset: 0; transform-origin: 50% 40%; }
+.decor, .decor svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.foule { animation: none; }
+.scene.fete .foule { animation: saut .32s ease-in-out 6 alternate; }
+.scene.fete .foule.f2 { animation-delay: .16s; }
+@keyframes saut { to { transform: translateY(-1.6px); } }
+.photo { animation: crepite 3.2s steps(1) infinite; opacity: 0; }
+@keyframes crepite { 0% { opacity: 1; } 4% { opacity: 0; } }
+.cage, .zones { position: absolute; left: 6.7%; width: 86.6%; top: 21.6%; height: 28.4%; }
+.impact {
+  position: absolute; width: 34%; aspect-ratio: 1; border-radius: 50%; opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.3);
+  background: radial-gradient(circle, rgba(0,0,0,.18) 0 20%, rgba(255,255,255,.4) 23% 28%, rgba(255,255,255,.12) 40%, transparent 62%);
+}
+.chrono {
+  position: absolute; left: 50%; top: 2.5%; transform: translateX(-50%); z-index: 11; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; background: rgba(4,8,14,.82); border-radius: 999px; padding: 4px 12px 4px 6px;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.4);
+}
+.chrono b {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--or); color: var(--nuit);
+  font: 800 24px/1 var(--titre);
+}
+.chrono span { width: 90px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+.chrono i { display: block; height: 100%; background: var(--or); transform-origin: left; }
+.chrono.urgent b, .chrono.urgent i { background: var(--rate); color: #fff; }
+.chrono.urgent b { animation: bat .5s ease-in-out infinite alternate; }
+@keyframes bat { to { transform: scale(1.15); } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 9; }
+.eclats { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+.eclats i { position: absolute; width: 2.2%; height: 1.2%; border-radius: 1px; }
+.ombre-ballon { position: absolute; left: 46%; top: 75.3%; width: 8%; height: 1.6%; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(1px); z-index: 5; }
+.zones { display: flex; gap: 3px; z-index: 7; }
+.zones button {
+  flex: 1; height: 100%; min-height: 0; border-radius: 6px; background: transparent; color: var(--blanc); padding: 4px;
+  display: flex; align-items: flex-start; justify-content: center; font-size: 14px; opacity: 0; transition: opacity .2s, background .2s;
+}
+.zones.actives button { opacity: 1; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 0 0 1px rgba(0,0,0,.35); }
+.zones.actives button:hover, .zones.actives button:focus-visible { background: rgba(255,200,61,.35); outline: none; box-shadow: inset 0 0 0 3px var(--or); }
+.zones.actives button span { background: rgba(0,0,0,.65); border-radius: 6px; padding: 2px 6px; }
+.zones:not(.actives) { pointer-events: none; }
+.zones.attention { animation: appel 1.2s ease-in-out infinite; }
+@keyframes appel { 50% { filter: brightness(1.35); } }
+.gardien { position: absolute; left: 37.5%; width: 25%; bottom: 49.4%; transform-origin: 50% 85%; z-index: 3; }
+.gardien .anim { animation: guette 1.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes guette { 0% { transform: translateX(-4%) rotate(-1.5deg); } 100% { transform: translateX(4%) rotate(1.5deg); } }
+.gardien.plonge .anim { animation: none; }
+.tireur { position: absolute; left: 5%; width: 37%; top: 53%; z-index: 6; }
+.tireur .anim { animation: souffle 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes souffle { 50% { transform: scaleY(1.012); } }
+.ballon { position: absolute; left: 46.5%; top: 69.5%; width: 7%; aspect-ratio: 1; z-index: 6; }
+.ballon.vole svg { animation: tourne .35s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.ballon svg, .gardien svg, .tireur svg, .pers svg, .mini svg { display: block; width: 100%; height: auto; overflow: visible; }
+.annonce {
+  position: absolute; left: 0; right: 0; top: 34%; text-align: center; z-index: 10; pointer-events: none;
+  font: 800 76px/1 var(--titre); letter-spacing: .02em; font-style: italic;
+  text-shadow: 0 3px 0 rgba(0,0,0,.55), 0 0 24px rgba(0,0,0,.5), 0 0 2px #000;
+  transform: scale(.3) rotate(-8deg); opacity: 0; transition: transform .3s cubic-bezier(.3,1.7,.5,1), opacity .2s;
+}
+.annonce.vue { transform: scale(1) rotate(-4deg); opacity: 1; }
+.annonce.b { color: var(--but); }
+.annonce.r { color: var(--rate); }
+.annonce.o { color: var(--or); font-size: 46px; }
+.bandeau { background: var(--panneau); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.code { font: 600 13px/1.35 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; background: rgba(0,0,0,.3); border-radius: 10px; padding: 10px; user-select: all; -webkit-user-select: all; }
+.fin { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.fin .score { font-size: 56px; }
+
+.boite { position: fixed; inset: 0; background: rgba(5,12,20,.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+.boite > div { background: var(--nuit2); border-radius: 18px; padding: 18px; max-width: 460px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .annonce { transition-duration: .01s !important; }
+  .chrono.urgent b, .zones.attention, .gardien .anim, .tireur .anim, .scene.fete .foule, .photo, .ballon.vole svg { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<section class="ecran" id="accueil">
+  <div class="haut">
+    <h1><span class="logo" aria-hidden="true"></span>Tirs au but<small>Essai en 3D, nom provisoire</small></h1>
+    <button class="second petit" id="son" aria-pressed="true" aria-label="Son">🔊</button>
+  </div>
+  <div class="affiche" id="affiche" aria-hidden="true"></div>
+  <p class="doux" id="bonjour">Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : à chaque tir, trois choix, gauche, milieu ou droite.</p>
+  <nav class="menu" aria-label="Menu">
+    <button class="hub" id="b-ordi"><span class="hub-i" aria-hidden="true">🤖</span><span><b>Contre l'ordi</b><small>Une séance tout de suite : 5 tirs chacun, puis mort subite</small></span></button>
+    <button class="hub" id="b-defier"><span class="hub-i" aria-hidden="true">🤝</span><span><b>Défier un ami</b><small>Chacun son tour, quand il veut : vous vous envoyez un code</small></span></button>
+    <button class="hub" id="b-encours"><span class="hub-i" aria-hidden="true">📋</span><span><b>Matchs en cours<span class="pastille" id="pastille-encours" hidden></span></b><small id="encours-resume">Tes duels entre amis, et les codes reçus</small></span></button>
+    <button class="hub" id="b-maillot"><span class="hub-i" aria-hidden="true">👕</span><span><b>Mon maillot</b><small>Couleurs, motif, ton nom et ton numéro dans le dos</small></span></button>
+  </nav>
+</section>
+
+<!-- MATCHS EN COURS (duels entre amis) -->
+<section class="ecran" id="encours" hidden>
+  <div class="haut"><h2>Matchs en cours</h2><button class="second petit" id="e-retour">‹ Retour</button></div>
+  <button class="second" id="b-recu">📩 J'ai reçu un code</button>
+  <div class="liste" id="mes-duels"></div>
+</section>
+
+<!-- MAILLOT -->
+<section class="ecran" id="atelier" hidden>
+  <div class="haut"><h2>Mon maillot</h2><button class="second petit" id="m-retour">‹ Retour</button></div>
+  <div class="vitrine">
+    <figure><div id="m-face"></div><figcaption>Devant</figcaption></figure>
+    <figure><div id="m-dos"></div><figcaption>Dos</figcaption></figure>
+  </div>
+  <label class="champ">Mon nom (au dos)<input type="text" id="m-nom" maxlength="12" autocomplete="nickname" placeholder="Ton nom"></label>
+  <label class="champ">Numéro<input type="number" id="m-num" min="1" max="99" inputmode="numeric"></label>
+  <fieldset><legend>Motif</legend><div class="choix motifs" id="m-motifs"></div></fieldset>
+  <fieldset><legend>Couleur principale</legend><div class="choix" id="m-c1"></div></fieldset>
+  <fieldset><legend>Seconde couleur</legend><div class="choix" id="m-c2"></div></fieldset>
+  <fieldset><legend>Couleur du nom et du numéro</legend><div class="choix" id="m-c3"></div></fieldset>
+  <button id="m-ok">C'est mon maillot</button>
+</section>
+
+<!-- MATCH -->
+<section class="ecran" id="match" hidden>
+  <div class="haut">
+    <button class="second petit" id="j-quitter">‹ Accueil</button>
+    <span class="doux" id="j-mode"></span>
+  </div>
+  <div class="tableau" id="tableau"></div>
+  <p class="consigne" id="consigne" aria-live="polite"></p>
+  <div class="scene" id="scene">
+    <div class="camera" id="camera">
+    <div class="decor" id="decor"></div>
+    <div class="cage" id="cage">
+      <div class="impact" id="impact"></div>
+    </div>
+    <div class="zones" id="zones">
+      <button data-z="0"><span>Gauche</span></button>
+      <button data-z="1"><span>Milieu</span></button>
+      <button data-z="2"><span>Droite</span></button>
+    </div>
+    <div class="gardien" id="gardien"></div>
+    <div class="tireur" id="tireur"></div>
+    <div class="ombre-ballon" id="ombre"></div>
+    <div class="ballon" id="ballon"></div>
+    <div class="eclats" id="eclats"></div>
+    </div>
+    <div class="flash" id="flash"></div>
+    <div class="chrono" id="chrono" hidden aria-live="off"><b>3</b><span><i></i></span></div>
+    <div class="annonce" id="annonce"></div>
+  </div>
+  <div class="fin" id="fin" hidden></div>
+  <div class="bandeau" id="envoi" hidden></div>
+</section>
+
+<!-- BOÎTES -->
+<div class="boite" id="boite-recu" hidden role="dialog" aria-modal="true" aria-labelledby="r-titre">
+  <div>
+    <h2 id="r-titre">Coller le code reçu</h2>
+    <p class="doux">Colle ici le message ou le code que ton ami t'a envoyé.</p>
+    <textarea id="r-texte" placeholder="TAB1.…"></textarea>
+    <p class="doux" id="r-erreur" hidden style="color: var(--rate)"></p>
+    <div class="ligne"><button class="second" id="r-annuler">Annuler</button><button id="r-ok">Jouer</button></div>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Données ---------- */
+const COULEURS = ['#ffffff', '#111827', '#d62839', '#f26b21', '#ffc83d', '#2bb673', '#0f6e3a', '#3aa0ff', '#1d3fa6', '#6b2fa8', '#ff7eb6', '#8a5a2b', '#9aa5b1'];
+const MOTIFS = [
+  ['uni', 'Uni'], ['rayures', 'Rayures'], ['cerceaux', 'Cerceaux'], ['moitie', 'Moitié-moitié'],
+  ['echarpe', 'Écharpe'], ['damier', 'Damier'], ['manches', 'Manches'], ['chevron', 'Chevron'],
+];
+const ZONES = ['à gauche', 'au milieu', 'à droite'];
+/* Adversaires de l'ordi : un univers inventé, aucun vrai club ni joueur. */
+const RIVAUX = [
+  { nom: 'MOUSTIK', m: { c1: '#ffc83d', c2: '#111827', c3: '#111827', motif: 'rayures', num: 7 } },
+  { nom: 'GRANITE', m: { c1: '#9aa5b1', c2: '#d62839', c3: '#ffffff', motif: 'echarpe', num: 4 } },
+  { nom: 'PIVOINE', m: { c1: '#ff7eb6', c2: '#ffffff', c3: '#6b2fa8', motif: 'cerceaux', num: 10 } },
+  { nom: 'LE PHARE', m: { c1: '#1d3fa6', c2: '#ffffff', c3: '#ffffff', motif: 'chevron', num: 1 } },
+  { nom: 'CACTUS', m: { c1: '#0f6e3a', c2: '#ffc83d', c3: '#ffc83d', motif: 'damier', num: 9 } },
+  { nom: 'MANDARINE', m: { c1: '#f26b21', c2: '#111827', c3: '#ffffff', motif: 'manches', num: 11 } },
+];
+const PREFIXE = 'TAB1.';
+
+/* ---------- Sauvegarde sur le téléphone ---------- */
+const lire = (cle, defaut) => { try { const v = localStorage.getItem('tab-' + cle); return v ? JSON.parse(v) : defaut; } catch { return defaut; } };
+const ecrire = (cle, v) => { try { localStorage.setItem('tab-' + cle, JSON.stringify(v)); } catch { /* rien */ } };
+let moi = lire('moi', null);
+if (!moi) {
+  moi = { u: Math.random().toString(36).slice(2, 10), nom: '', m: { c1: '#3aa0ff', c2: '#ffffff', c3: '#ffffff', motif: 'rayures', num: 10 } };
+  ecrire('moi', moi);
+}
+let sonActif = lire('son', true);
+
+/* ---------- Petits outils ---------- */
+const $ = (id) => document.getElementById(id);
+const echap = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+const hasard = (n) => Math.floor(Math.random() * n);
+const nomDe = (j) => (j?.coequipier ? '' : (j && j.nom) || 'Joueur'); // un coéquipier n'a que son numéro dans le dos
+const couleurSure = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#ffffff');
+const maillotSur = (m) => ({
+  c1: couleurSure(m?.c1), c2: couleurSure(m?.c2), c3: couleurSure(m?.c3),
+  motif: MOTIFS.some(([k]) => k === m?.motif) ? m.motif : 'uni',
+  num: Math.min(99, Math.max(1, parseInt(m?.num, 10) || 1)),
+});
+let compteurId = 0;
+
+/* ---------- Dessins (SVG) ---------- */
+const CORPS_COURT = 'M30 10 L41 6 Q50 13 59 6 L70 10 L93 27 L83 42 L72 35 L73 64 Q50 68 27 64 L28 35 L17 42 L7 27 Z';
+const CORPS_LONG = 'M30 10 L41 6 Q50 13 59 6 L70 10 L93 27 L83 42 L72 35 L72 95 L28 95 L28 35 L17 42 L7 27 Z';
+function motifSVG(m) {
+  const { c1, c2, motif } = m;
+  switch (motif) {
+    case 'rayures': return `<rect width="100" height="100" fill="${c1}"/>` + [22, 38, 54, 70].map((x) => `<rect x="${x}" width="8" height="100" fill="${c2}"/>`).join('');
+    case 'cerceaux': return `<rect width="100" height="100" fill="${c1}"/>` + [20, 44, 68].map((y) => `<rect y="${y}" width="100" height="12" fill="${c2}"/>`).join('');
+    case 'moitie': return `<rect width="50" height="100" fill="${c1}"/><rect x="50" width="50" height="100" fill="${c2}"/>`;
+    case 'echarpe': return `<rect width="100" height="100" fill="${c1}"/><polygon points="20,0 42,0 90,100 68,100" fill="${c2}"/>`;
+    case 'damier': return `<rect width="100" height="100" fill="${c1}"/>` + [...Array(25)].map((_, i) => ((Math.floor(i / 5) + i) % 2 ? `<rect x="${(i % 5) * 20}" y="${Math.floor(i / 5) * 20}" width="20" height="20" fill="${c2}"/>` : '')).join('');
+    case 'manches': return `<rect width="100" height="100" fill="${c1}"/><polygon points="0,0 33,0 30,36 0,50" fill="${c2}"/><polygon points="100,0 67,0 70,36 100,50" fill="${c2}"/>`;
+    case 'chevron': return `<rect width="100" height="100" fill="${c1}"/><polygon points="20,22 50,44 80,22 80,36 50,58 20,36" fill="${c2}"/>`;
+    default: return `<rect width="100" height="100" fill="${c1}"/>`;
+  }
+}
+/* Le maillot seul, dans un carré 100 × 100 (avec ombre et plis pour le relief). */
+function maillotG(mBrut, { dos = false, nom = '', court = false } = {}) {
+  const m = maillotSur(mBrut);
+  const CORPS = court ? CORPS_COURT : CORPS_LONG;
+  const id = 'mc' + (++compteurId);
+  const col = dos ? `<path d="M41 6 Q50 10 59 6" stroke="${m.c2}" stroke-width="3" fill="none"/>` : `<path d="M41 6 Q50 18 59 6" stroke="${m.c2}" stroke-width="3.5" fill="none"/><path d="M42.5 7.5 Q50 15 57.5 7.5" stroke="rgba(0,0,0,.25)" stroke-width="1" fill="none"/>`;
+  const police = 'font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800"';
+  const texte = dos
+    ? `<text x="50" y="${court ? 27 : 30}" text-anchor="middle" ${police} font-size="${court ? (nom.length > 8 ? 7 : 8.5) : nom.length > 8 ? 8 : 10}" fill="${m.c3}" stroke="rgba(0,0,0,.5)" stroke-width=".9" paint-order="stroke">${echap(nom.toUpperCase())}</text>
+       <text x="50" y="${court ? 55 : 72}" text-anchor="middle" ${police} font-size="${court ? 27 : 38}" fill="${m.c3}" stroke="rgba(0,0,0,.55)" stroke-width="1.3" paint-order="stroke">${m.num}</text>`
+    : `<text x="61" y="34" text-anchor="middle" ${police} font-size="11" fill="${m.c3}" stroke="rgba(0,0,0,.25)" stroke-width=".4">${m.num}</text>
+       <path d="M35 27 l4 -3 l4 3 l-1 6 l-3 2 l-3 -2 Z" fill="${m.c3}" stroke="rgba(0,0,0,.25)" stroke-width=".5"/>`;
+  return `<defs><clipPath id="${id}"><path d="${CORPS}"/></clipPath>
+      <linearGradient id="${id}o" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs>
+    <g clip-path="url(#${id})">${motifSVG(m)}
+      <rect width="100" height="100" fill="url(#${id}o)"/>
+      <path d="M38 40 Q44 60 40 92 M62 46 Q57 66 61 92 M28 35 Q34 38 36 46" stroke="rgba(0,0,0,.14)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M7 27 L17 42 M93 27 L83 42" stroke="${m.c2}" stroke-width="5"/>
+    </g>
+    <path d="${CORPS}" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.5" stroke-linejoin="round"/>${col}${texte}`;
+}
+const svgMaillot = (m, opts) => `<svg viewBox="0 0 100 100" role="img" aria-label="Maillot">${maillotG(m, opts)}</svg>`;
+
+/* Apparence du joueur (peau, cheveux, coiffure), tirée de son identifiant : toujours la même pour un joueur. */
+const PEAUX = ['#f3cfae', '#e3ad80', '#c98d5e', '#9e6842', '#6f452b'];
+const CHEVEUX = ['#1d1612', '#3b2a1d', '#6b4423', '#b07a3c', '#e0c27a', '#2a2a2a', '#8c2f1a'];
+const COIFFURES = ['cheveux', 'cheveux_short03', 'cheveux_short04', 'cheveux_long01', 'cheveux_ponytail01', 'cheveux_braid01'];
+function graine(t) { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function apparence(j) {
+  const h = graine((j && (j.u || j.nom)) || 'x');
+  const peau = h % 5;
+  // visage (joueurs 3D) : mélange des variantes MakeHuman, toujours le même pour un joueur
+  let x = graine(((j && (j.u || j.nom)) || 'x') + '·visage');
+  const r = () => { x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; x = (x ^ (x >>> 13)) >>> 0; return x / 4294967296; };
+  const visage = {
+    africain: peau / 4 * (.5 + .6 * r()), europeen: (1 - peau / 4) * (.2 + .8 * r()), asiatique: peau < 3 && r() < .3 ? .5 + .5 * r() : 0,
+    carre: r() * 1.4 - .3, ovale: r() * 1.2 - .2, menton: r() * 1.5 - .5, nez_large: r() * 1.5 - .5, nez_bosse: r() * 1.3 - .3,
+    levres: r() * 1.4 - .4, machoire: r() * 1.4 - .4, age: r() * 1.2 - .2, sourcils_bas: r() * 1.2 - .2,
+  };
+  const fonces = [0, 1, 5]; // peau foncée : cheveux foncés le plus souvent
+  const cheveux = peau >= 3 && (h >>> 11) % 5 ? CHEVEUX[fonces[(h >>> 3) % 3]] : CHEVEUX[(h >>> 3) % 7];
+  // coiffure des joueurs 3D (cheveux MakeHuman, licence CC0) : courtes le plus souvent, longues ou attachées plus rarement
+  const poidsCoiffures = peau >= 3 ? [3, 2, 3, .6, .6, 2] : [3, 3, 2, 1.2, 1, .3];
+  let tirage = r() * poidsCoiffures.reduce((a, b) => a + b, 0), n = 0;
+  while (n < COIFFURES.length - 1 && (tirage -= poidsCoiffures[n]) > 0) n++;
+  return { peau: PEAUX[peau], cheveux, coupe: (h >>> 7) % 5, visage, coiffure: COIFFURES[n] };
+}
+/* Cinq tireurs par équipe (décision du 15 décembre) : le joueur lui-même tire en premier, puis quatre coéquipiers au même
+   maillot (autre visage, autre numéro, pas de nom), puis on recommence ; le gardien est encore un autre joueur (n° 1). */
+const NUMEROS = [10, 9, 11, 8, 4, 6, 5, 3, 2, 14, 17, 7, 21];
+function equipier(j, n) {
+  if (!j || n === 0) return j;
+  const m = maillotSur(j.m), id = (j.u || j.nom || 'x');
+  if (n === 'g') return { ...j, u: id + '·g', coequipier: true, m: { ...m, num: 1 } };
+  const libres = NUMEROS.filter((x) => x !== m.num).sort((a, b) => graine(id + a) - graine(id + b));
+  return { ...j, u: id + '·' + n, coequipier: true, m: { ...m, num: libres[n - 1] } };
+}
+// pour le tir n° k : [tireur, gardien]
+function acteurs(p, k, gardienParDefaut) {
+  const jt = p.joueurs[k % 2], jg = p.joueurs[1 - (k % 2)] || gardienParDefaut;
+  return [equipier(jt, Math.floor(k / 2) % 5), equipier(jg, 'g')];
+}
+function cheveuxSVG(a, vue) {
+  const c = a.cheveux;
+  const dessus = vue === 'dos'
+    ? `<path d="M37.5 16 A12.5 12.5 0 0 1 62.5 16 L61.5 24 Q50 28.5 38.5 24 Z" fill="${c}"/>`
+    : `<path d="M37.5 15 A12.5 12.5 0 0 1 62.5 15 Q60 9 52 9.5 Q44 10 40 14 Z" fill="${c}"/>`;
+  switch (a.coupe) {
+    case 1: return `<g fill="${c}">${[[39, 9], [45, 5], [52, 4.5], [58, 7], [62, 12], [37, 15], [63, 18]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.6"/>`).join('')}</g>` + (vue === 'dos' ? `<path d="M37 16 Q50 30 63 16 L63 22 Q50 29 37 22 Z" fill="${c}"/>` : '');
+    case 2: return vue === 'dos' ? `<path d="M37.5 16 A12.5 12.5 0 0 1 62.5 16 L61.5 24 Q50 28.5 38.5 24 Z" fill="${c}" opacity=".45"/>` : `<path d="M37.5 14 A12.5 12.5 0 0 1 62.5 14 Q50 8 37.5 14 Z" fill="${c}" opacity=".5"/>`;
+    case 3: return (vue === 'dos' ? `<path d="M47 24 Q44 34 48 40 Q52 34 53 24 Z" fill="${c}"/>` : '') + dessus;
+    case 4: return `<circle cx="50" cy="2.5" r="5.5" fill="${c}"/>` + dessus;
+    default: return dessus;
+  }
+}
+/* Un joueur entier (100 × 150) : de dos pour le tireur, de face pour le gardien (en position, bras levés). */
+function personnage(j, vue) {
+  const m = maillotSur(j?.m), a = apparence(j), id = 'p' + (++compteurId);
+  const short = m.c1 === '#111827' ? '#f5f7fa' : '#151b26';
+  const defs = `<defs><radialGradient id="${id}t" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
+    <linearGradient id="${id}j" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>`;
+  const jambe = (x1, y1, x2, y2, x3, y3) => `
+    <path d="M${x1} ${y1} L${x2} ${y2} L${x3} ${y3}" stroke="${a.peau}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M${(x2 + (x3 - x2) * .15).toFixed(1)} ${(y2 + (y3 - y2) * .15).toFixed(1)} L${x3} ${y3}" stroke="${m.c2}" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M${(x2 + (x3 - x2) * .15).toFixed(1)} ${(y2 + (y3 - y2) * .15).toFixed(1)} l${((x3 - x2) * .12).toFixed(1)} ${((y3 - y2) * .12).toFixed(1)}" stroke="${m.c1}" stroke-width="11.4" fill="none"/>
+    <ellipse cx="${x3}" cy="${y3 + 5}" rx="8.5" ry="4.6" fill="#0d0f14"/><path d="M${x3 - 6} ${y3 + 4} h12" stroke="${m.c3}" stroke-width="1.6" opacity=".9"/>`;
+  const jambes = vue === 'face'
+    ? jambe(41, 98, 28, 115, 31, 136) + jambe(59, 98, 72, 115, 69, 136)
+    : jambe(57, 98, 63, 115, 71, 127) + jambe(43, 98, 39, 117, 36, 136);
+  const forme = "M29 84 L71 84 L74 106 L53 107 L50 98 L47 107 L26 106 Z";
+  const shortSVG = `<path d="${forme}" fill="${short}"/><path d="M29 84 L26 106 M71 84 L74 106" stroke="${m.c2}" stroke-width="2.4"/><path d="${forme}" fill="url(#${id}j)"/>`;
+  const gant = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-7" y="-9" width="14" height="17" rx="6" fill="#f5f7fa" stroke="rgba(0,0,0,.35)"/><rect x="-7.5" y="4" width="15" height="5" rx="2" fill="${m.c2}"/><path d="M-3 -8 v6 M1 -9 v7 M5 -8 v6" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/></g>`;
+  const bras = vue === 'face'
+    ? `<path d="M17 60 L8 76 L12 88" stroke="${a.peau}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+       <path d="M83 60 L92 76 L88 88" stroke="${a.peau}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+    : `<path d="M14 62 L7 73 L9 84" stroke="${a.peau}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="9" cy="85" r="4.2" fill="${a.peau}"/>
+       <path d="M86 62 L93 71 L95 81" stroke="${a.peau}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="95" cy="82" r="4.2" fill="${a.peau}"/>`;
+  const visage = vue === 'face'
+    ? `<ellipse cx="45.5" cy="17" rx="2" ry="2.2" fill="#fff"/><ellipse cx="54.5" cy="17" rx="2" ry="2.2" fill="#fff"/>
+       <circle cx="45.7" cy="17.4" r="1.3" fill="#1b1b1b"/><circle cx="54.3" cy="17.4" r="1.3" fill="#1b1b1b"/>
+       <path d="M42.5 13.6 L48 14.6 M57.5 13.6 L52 14.6" stroke="${a.cheveux}" stroke-width="1.5" stroke-linecap="round"/>
+       <path d="M50 18 L49 21.5 L51 21.8" stroke="rgba(0,0,0,.25)" stroke-width="1" fill="none"/>
+       <path d="M46.5 24 Q50 25.5 53.5 24" stroke="#5a2a20" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="37.6" cy="18" rx="2" ry="3" fill="${a.peau}"/><ellipse cx="62.4" cy="18" rx="2" ry="3" fill="${a.peau}"/>`;
+  return `<svg viewBox="0 0 100 150" aria-hidden="true">${defs}
+    <ellipse cx="50" cy="146" rx="32" ry="4.5" fill="rgba(0,0,0,.35)"/>
+    ${jambes}${shortSVG}${bras}
+    <rect x="44" y="22" width="12" height="10" fill="${a.peau}"/><rect x="44" y="22" width="12" height="10" fill="rgba(0,0,0,.15)"/>
+    <g transform="translate(0 24)">${maillotG(m, { dos: vue === 'dos', nom: nomDe(j), court: true })}</g>
+    ${vue === 'face' ? gant(12, 92, 195) + gant(88, 92, 165) : ''}
+    <circle cx="50" cy="16" r="12.5" fill="${a.peau}"/>${visage}${cheveuxSVG(a, vue)}
+    <circle cx="50" cy="16" r="12.5" fill="url(#${id}t)"/>
+  </svg>`;
+}
+function ballonSVG() {
+  const id = 'b' + (++compteurId);
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e6ebf0"/><stop offset="1" stop-color="#9aa6b2"/></radialGradient>
+    <clipPath id="${id}c"><circle cx="20" cy="20" r="18.5"/></clipPath></defs>
+    <circle cx="20" cy="20" r="18.5" fill="url(#${id})"/>
+    <g clip-path="url(#${id}c)">
+      <path d="M-2 13 Q20 3 42 17 L42 22.5 Q20 9 -2 18.5 Z" fill="#d6263a"/>
+      <path d="M3 33 Q16 23 29 41 L24 42 Q15 29 7 37 Z" fill="#d6263a"/>
+      <path d="M33 26 Q38 30 40 36 L37 38 Q35 32 31 29 Z" fill="#d6263a"/>
+      <path d="M2 24 Q20 16 38 28 M20 2 Q12 20 20 38 M30 6 Q24 20 30 34" stroke="#a9b3bd" stroke-width=".7" fill="none"/>
+    </g>
+    <circle cx="20" cy="20" r="18.5" fill="none" stroke="#2b3340" stroke-width="1"/></svg>`;
+}
+
+/* Le stade (300 × 370), vu de derrière le tireur (d'après la photo du porteur du projet) : public, stadiers, mur blanc
+   avec photographes, grande cage au filet à mailles carrées, pelouse en perspective. */
+function decorSVG({ cage = true, pre = 'd', cadre = 'xMidYMid' } = {}) {
+  let g = 7; const rnd = () => (g = (g * 16807) % 2147483647) / 2147483647;
+  const habits = ['#2b3445', '#3a4558', '#4a5568', '#1f2633', '#d8dde4', '#b9374a', '#5b6b84', '#2d3a52', '#e6e9ee', '#7a8699', '#8c2f3c', '#c9d1db'];
+  const teints = ['#c99a77', '#a87b58', '#7a5238', '#dcb595', '#563724'];
+  const foule = ['', ''];
+  for (let r = 0; r < 15; r++) {
+    const e = .7 + r * .05, y = 2 + r * 8.2;
+    for (let x = -3 + rnd() * 3; x < 304; x += 5.6 * e + rnd() * 1.6) {
+      const hab = habits[Math.floor(rnd() * habits.length)], dy = rnd() * 1.5, xs = x.toFixed(1);
+      let p = `<path d="M${(x - 3.2 * e).toFixed(1)} ${(y + 8 * e + dy).toFixed(1)} Q${xs} ${(y + 1.2 * e + dy).toFixed(1)} ${(x + 3.2 * e).toFixed(1)} ${(y + 8 * e + dy).toFixed(1)} Z" fill="${hab}"/>`;
+      if (rnd() < .25) p += `<rect x="${(x - 1.6 * e).toFixed(1)}" y="${(y + 2.6 * e + dy).toFixed(1)}" width="${(3.2 * e).toFixed(1)}" height="${(1.3 * e).toFixed(1)}" fill="${rnd() < .5 ? '#e9edf2' : '#c23a4a'}"/>`;
+      p += `<circle cx="${xs}" cy="${(y + dy).toFixed(1)}" r="${(1.7 * e).toFixed(2)}" fill="${teints[Math.floor(rnd() * 5)]}"/>`;
+      foule[(r + Math.round(x / 11)) % 2] += p;
+    }
+  }
+  const photos = [...Array(10)].map(() => `<circle class="photo" cx="${(rnd() * 300).toFixed(0)}" cy="${(4 + rnd() * 110).toFixed(0)}" r="1.4" fill="#fff" style="animation-delay:${(rnd() * 3.2).toFixed(2)}s"/>`).join('');
+  const stadier = (x, c) => `<g><circle cx="${x}" cy="101" r="3.6" fill="#b98660"/><path d="M${x - 7} 124 L${x - 6.5} 108 Q${x} 104 ${x + 6.5} 108 L${x + 7} 124 Z" fill="${c}"/><path d="M${x - 6} 114 H${x + 6} M${x - 6.3} 118 H${x + 6.3}" stroke="#e8eef3" stroke-width="1.1"/></g>`;
+  const trepied = (x) => `<g stroke="#262b33" stroke-width="1.2" fill="none"><path d="M${x} 154 L${x - 6} 170 M${x} 154 L${x + 6} 170 M${x} 154 V170"/></g>
+    <rect x="${x - 5}" y="145" width="10" height="8" rx="1.2" fill="#262b33"/><circle cx="${x - 1}" cy="149" r="2.4" fill="#0e1116" stroke="#5c6672" stroke-width=".7"/><rect x="${x - 3}" y="142.5" width="4" height="2.6" fill="#262b33"/>`;
+  const bandes = []; const n = 10;
+  for (let i = 0; i < n; i++) { const y1 = 174 + 196 * (i / n) ** 1.3, y2 = 174 + 196 * ((i + 1) / n) ** 1.3; bandes.push(`<rect y="${y1.toFixed(1)}" width="300" height="${(y2 - y1 + .5).toFixed(1)}" fill="${i % 2 ? '#43902f' : '#4b9a36'}"/>`); }
+  const cageSVG = !cage ? '' : `
+    <polygon points="20,185 280,185 260,175 40,175" fill="rgba(0,0,0,.12)"/>
+    <rect x="40" y="86" width="220" height="89" fill="url(#filet)"/>
+    <polygon points="20,80 40,86 40,175 20,185" fill="url(#filet)"/><polygon points="280,80 260,86 260,175 280,185" fill="url(#filet)"/>
+    <polygon points="20,80 280,80 260,86 40,86" fill="url(#filet)"/><polygon points="20,80 280,80 260,86 40,86" fill="rgba(255,255,255,.18)"/>
+    <path d="M40 86 V175 M260 86 V175 M40 86 H260" stroke="#e8edf2" stroke-width="1" opacity=".75"/>
+    <ellipse cx="20" cy="186" rx="6" ry="1.6" fill="rgba(0,0,0,.35)"/><ellipse cx="280" cy="186" rx="6" ry="1.6" fill="rgba(0,0,0,.35)"/>
+    <rect x="16.5" y="77" width="7" height="108.5" rx="1.5" fill="url(#poteau)"/><rect x="276.5" y="77" width="7" height="108.5" rx="1.5" fill="url(#poteau)"/>
+    <rect x="16.5" y="76.5" width="267" height="7" rx="1.5" fill="url(#barre)"/>`;
+  return `<svg viewBox="0 0 300 370" preserveAspectRatio="${cadre} slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="gradin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e131b"/><stop offset="1" stop-color="#1e2632"/></linearGradient>
+    <linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f8"/><stop offset="1" stop-color="#d9dee5"/></linearGradient>
+    <linearGradient id="ombreHaut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <radialGradient id="lumiere" cx=".5" cy=".2" r=".8"><stop offset="0" stop-color="#f6ffe8" stop-opacity=".14"/><stop offset="1" stop-color="#f6ffe8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".5" r=".75"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>
+    <radialGradient id="use"><stop offset="0" stop-color="#7a7a4a" stop-opacity=".45"/><stop offset="1" stop-color="#6f7a40" stop-opacity="0"/></radialGradient>
+    <linearGradient id="poteau" x1="0" x2="1"><stop offset="0" stop-color="#c3cad2"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#b3bcc6"/></linearGradient>
+    <linearGradient id="barre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bfc7d0"/></linearGradient>
+    <pattern id="filet" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .3 H5 M.3 0 V5" stroke="#fff" stroke-opacity=".8" stroke-width=".6"/></pattern>
+    <filter id="herbe" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.3 .5" numOctaves="2" seed="4"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 .12  0 0 0 0 0  0 0 0 -1.7 1.05"/></filter>
+  </defs>
+  <rect width="300" height="370" fill="url(#gradin)"/>
+  <g class="foule">${foule[0]}</g><g class="foule f2">${foule[1]}</g>${photos}
+  <rect width="300" height="40" fill="url(#ombreHaut)"/>
+  ${stadier(98, '#f2702a')}${stadier(226, '#b6e83a')}
+  <rect y="124" width="300" height="48" fill="url(#mur)"/>
+  ${[14, 44, 78, 110, 190, 222, 256, 286].map(trepied).join('')}
+  <rect y="171" width="300" height="3.5" fill="#20262f"/>
+  ${bandes.join('')}
+  <rect y="174" width="300" height="196" filter="url(#herbe)" opacity=".6"/>
+  <ellipse cx="150" cy="278" rx="30" ry="7" fill="url(#use)"/><ellipse cx="150" cy="188" rx="70" ry="5" fill="url(#use)"/>
+  <rect y="174" width="300" height="196" fill="url(#lumiere)"/>
+  <path d="M0 185 H300" stroke="#f3f6f2" stroke-opacity=".92" stroke-width="1.8"/>
+  <path d="M0 212 H300" stroke="#f3f6f2" stroke-opacity=".85" stroke-width="2"/>
+  <ellipse cx="150" cy="277" rx="5" ry="2" fill="#f3f6f2" opacity=".9"/>
+  ${cageSVG}
+  <rect width="300" height="370" fill="url(#vignette)"/>
+</svg>`.replace(/id="(\w+)"/g, `id="${pre}$1"`).replace(/url\(#(\w+)\)/g, `url(#${pre}$1)`);
+}
+
+/* ---------- Sons (synthétisés, aucun fichier) ---------- */
+let ac = null;
+function audio() { if (!sonActif) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch { return null; } }
+function bruit(duree, frequence, volume, montee = .02) {
+  const a = audio(); if (!a) return;
+  const n = a.sampleRate * duree, tampon = a.createBuffer(1, n, a.sampleRate), d = tampon.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = tampon; f.type = 'bandpass'; f.frequency.value = frequence; f.Q.value = .8;
+  g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(volume, a.currentTime + montee); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + duree);
+  src.connect(f).connect(g).connect(a.destination); src.start();
+}
+function sifflet() {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), v = a.createOscillator(), vg = a.createGain(), g = a.createGain();
+  o.frequency.value = 2600; v.frequency.value = 28; vg.gain.value = 120;
+  v.connect(vg).connect(o.frequency); g.gain.setValueAtTime(.0001, a.currentTime); g.gain.linearRampToValueAtTime(.08, a.currentTime + .03); g.gain.setValueAtTime(.08, a.currentTime + .35); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .45);
+  o.connect(g).connect(a.destination); o.start(); v.start(); o.stop(a.currentTime + .5); v.stop(a.currentTime + .5);
+}
+const frappe = () => bruit(.12, 900, .5, .005);
+function tic(fort) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.frequency.value = fort ? 1320 : 880; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .12);
+  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .13);
+}
+const clameur = () => bruit(1.6, 700, .35, .25);
+const oh = () => bruit(.9, 350, .25, .15);
+const vibrer = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch { /* rien */ } };
+
+/* ---------- Règles ---------- */
+/* tirs : liste dans l'ordre ; le tir n° k est tiré par le joueur k % 2 (le 0 commence). s = zone du tir, d = zone du plongeon (null tant qu'inconnu). */
+function bilan(tirs) {
+  const buts = [0, 0], pris = [0, 0];
+  for (let k = 0; k < tirs.length; k++) {
+    const t = tirs[k]; if (t.d === null || t.d === undefined) break;
+    const j = k % 2; pris[j]++; if (t.s !== t.d) buts[j]++;
+  }
+  let gagnant = null;
+  if (pris[0] <= 5 && pris[1] <= 5) {
+    const reste = [5 - pris[0], 5 - pris[1]];
+    if (buts[0] > buts[1] + reste[1]) gagnant = 0;
+    else if (buts[1] > buts[0] + reste[0]) gagnant = 1;
+  } else if (pris[0] === pris[1] && buts[0] !== buts[1]) gagnant = buts[0] > buts[1] ? 0 : 1;
+  if (gagnant === null && pris[0] === 5 && pris[1] === 5 && buts[0] !== buts[1]) gagnant = buts[0] > buts[1] ? 0 : 1;
+  return { buts, pris, gagnant, fini: gagnant !== null };
+}
+
+/* ---------- Codes de duel (pour jouer chacun son tour, sans être connectés ensemble) ---------- */
+/* Le code est brouillé pour qu'on ne lise pas le tir de l'autre d'un coup d'œil (ce n'est pas un vrai secret : voir docs/tirs-au-but.md). */
+const CLE = 'tirsaubut-duel';
+function brouiller(octets) { return octets.map((o, i) => o ^ CLE.charCodeAt(i % CLE.length) ^ (i * 7 & 255)); }
+function versCode(duel) {
+  const brut = JSON.stringify({ v: 1, id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [])]) });
+  const octets = brouiller([...new TextEncoder().encode(brut)]);
+  let bin = ''; octets.forEach((o) => { bin += String.fromCharCode(o); });
+  return PREFIXE + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function depuisCode(texte) {
+  const trouve = String(texte).match(/TAB1\.([A-Za-z0-9_-]+)/);
+  if (!trouve) return null;
+  try {
+    const b64 = trouve[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    const octets = brouiller([...bin].map((c) => c.charCodeAt(0)));
+    const o = JSON.parse(new TextDecoder().decode(new Uint8Array(octets)));
+    if (o.v !== 1 || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
+    const zoneOk = (z) => z === 0 || z === 1 || z === 2;
+    const centieme = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
+    const tirs = o.t.map(([s, d, px, py]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null }));
+    if (!tirs.every((t, i) => zoneOk(t.s) && (zoneOk(t.d) || (t.d === null && i === tirs.length - 1)))) return null;
+    const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m) });
+    while (joueurs.length < 2) joueurs.push(null);
+    return { id: o.id.slice(0, 16), joueurs, tirs };
+  } catch { return null; }
+}
+function rangerDuel(duel) {
+  const duels = lire('duels', {});
+  const adv = duel.joueurs[1 - duel.moi];
+  const b = bilan(duel.tirs);
+  duels[duel.id] = { code: versCode(duel), adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: aQuiLeTour(duel) === duel.moi, fini: b.fini, quand: Date.now() };
+  ecrire('duels', duels);
+}
+function aQuiLeTour(duel) {
+  const k = duel.tirs.length, dernier = duel.tirs[k - 1];
+  if (bilan(duel.tirs).fini) return null;
+  if (dernier && dernier.d === null) return 1 - ((k - 1) % 2); // le gardien du tir en attente
+  return k % 2; // le prochain tireur
+}
+
+/* ---------- Écrans ---------- */
+function montrer(id) {
+  for (const e of ['accueil', 'atelier', 'match', 'encours']) $(e).hidden = e !== id;
+  window.scrollTo(0, 0);
+}
+
+let afficheJoueurs = null;
+function accueil() {
+  partie = null;
+  montrer('accueil');
+  const riv = RIVAUX[hasard(RIVAUX.length)];
+  afficheJoueurs = [moi, riv];
+  $('affiche').innerHTML = `<div class="fond">${decorSVG({ cage: false, pre: 'a', cadre: 'xMidYMin' })}</div><div class="pers">${personnage(moi, 'dos')}</div><div class="pers">${personnage(riv, 'face')}</div>`;
+  if (window.S3?.affiche) window.S3.affiche(moi, riv); // en 3D, si elle est chargée
+  $('bonjour').textContent = moi.nom ? 'Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : à chaque tir, trois choix, gauche, milieu ou droite.'
+    : 'Cinq tirs chacun, puis mort subite. Commence par créer ton maillot : il te suit dans tous tes duels.';
+  $('son').textContent = sonActif ? '🔊' : '🔇';
+  $('son').setAttribute('aria-pressed', String(sonActif));
+  // matchs en cours : ceux à jouer d'abord, puis ceux en attente de l'ami, puis les terminés
+  const rang = (d) => d.fini ? 2 : d.aMoi ? 0 : 1;
+  const duels = Object.entries(lire('duels', {})).sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 12);
+  const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
+  $('encours-resume').textContent = !enCours ? 'Aucun pour l\'instant. Tes duels entre amis s\'afficheront ici'
+    : `${enCours} match${enCours > 1 ? 's' : ''} en cours` + (aJouer ? ` · ${aJouer === 1 ? 'un est' : aJouer + ' sont'} à toi de jouer` : ' · en attente de tes amis');
+  $('pastille-encours').hidden = !aJouer; $('pastille-encours').textContent = aJouer;
+  $('mes-duels').innerHTML = !duels.length ? '<p class="doux">Pas encore de match entre amis. Touche « Défier un ami » sur l\'accueil, ou colle ici le code qu\'un ami t\'a envoyé.</p>' : duels.map(([id, d]) => {
+    const b = depuisCode(d.code); const sc = b ? bilan(b.tirs).buts : [0, 0];
+    const etat = d.fini ? 'Terminé' : d.aMoi ? 'À toi de jouer' : `En attente de ${echap(d.adv || 'ton ami')}`;
+    return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
+      <div class="infos"><b>${echap(d.adv || 'Ami (pas encore venu)')}</b><span>${etat}${b && b.tirs.length ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
+      <button class="second petit" data-duel="${echap(id)}">${d.fini ? 'Revoir' : d.aMoi ? 'Jouer' : 'Code'}</button></div>`;
+  }).join('');
+}
+
+/* --- Atelier du maillot --- */
+let brouillon = null, apresAtelier = null;
+function atelier(suite) {
+  apresAtelier = suite || null;
+  brouillon = { nom: moi.nom, m: { ...moi.m } };
+  $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num;
+  montrer('atelier'); dessinerAtelier();
+}
+function dessinerAtelier() {
+  const m = brouillon.m;
+  $('m-face').innerHTML = svgMaillot(m);
+  $('m-dos').innerHTML = svgMaillot(m, { dos: true, nom: brouillon.nom || 'TON NOM' });
+  $('m-motifs').innerHTML = MOTIFS.map(([k, nom]) => `<button data-motif="${k}" aria-label="${nom}" aria-pressed="${m.motif === k}">${svgMaillot({ ...m, motif: k, num: '' })}</button>`).join('');
+  for (const c of ['c1', 'c2', 'c3']) {
+    $('m-' + c).innerHTML = COULEURS.map((x) => `<button data-c="${c}" data-v="${x}" style="background:${x}" aria-label="Couleur ${x}" aria-pressed="${m[c] === x}"></button>`).join('');
+  }
+}
+$('atelier').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.motif) { brouillon.m.motif = b.dataset.motif; dessinerAtelier(); }
+  if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); }
+});
+$('m-nom').addEventListener('input', () => { brouillon.nom = $('m-nom').value.replace(/[<>]/g, '').slice(0, 12); $('m-dos').innerHTML = svgMaillot(brouillon.m, { dos: true, nom: brouillon.nom || 'TON NOM' }); });
+$('m-num').addEventListener('input', () => { brouillon.m.num = maillotSur({ ...brouillon.m, num: $('m-num').value }).num; dessinerAtelier(); });
+$('m-retour').addEventListener('click', () => accueil());
+$('m-ok').addEventListener('click', () => {
+  const nom = brouillon.nom.trim();
+  if (!nom) { $('m-nom').focus(); $('m-nom').placeholder = 'Écris ton nom'; return; }
+  moi = { ...moi, nom, m: maillotSur(brouillon.m) }; ecrire('moi', moi);
+  const suite = apresAtelier; apresAtelier = null;
+  if (suite) suite(); else accueil();
+});
+const avecMaillot = (suite) => (moi.nom ? suite() : atelier(suite));
+
+/* ---------- La partie ---------- */
+/* partie = { mode: 'ordi' | 'ami', id, joueurs: [j0, j1], moi: 0 | 1, tirs: [] } */
+let partie = null;
+
+function tableau() {
+  const p = partie, b = bilan(p.tirs);
+  const total = Math.max(5, Math.ceil((p.tirs.filter((t) => t.d !== null).length) / 2));
+  const pts = (j) => [...Array(total)].map((_, i) => {
+    const t = p.tirs[i * 2 + j];
+    return `<i class="${!t || t.d === null ? '' : t.s !== t.d ? 'b' : 'r'}"></i>`;
+  }).join('');
+  const nomAff = (j) => (j === p.moi ? 'Toi' : p.joueurs[j] ? nomDe(p.joueurs[j]) : 'Ton ami');
+  const gris = { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 };
+  const eq = (j) => `<div class="equipe"><div class="nom">${svgMaillot(p.joueurs[j] ? p.joueurs[j].m : gris)}<b>${echap(nomAff(j))}</b></div><div class="points">${pts(j)}</div></div>`;
+  $('tableau').innerHTML = `${eq(0)}<div class="score">${b.buts[0]}–${b.buts[1]}</div>${eq(1)}`;
+}
+function consigne(t, petit = '') { $('consigne').innerHTML = echap(t) + (petit ? `<small>${echap(petit)}</small>` : ''); }
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anime = (el, images, options) => el.animate(images, { fill: 'forwards', ...options });
+let dernierPlacement = null;
+function placer(tireur, gardien) {
+  dernierPlacement = [tireur, gardien];
+  if (!window.S3 && window.activer3D) window.activer3D(); // la 3D est prête : elle prend le relais entre deux tirs
+  if (window.S3) { window.S3.placer(tireur, gardien); $('annonce').className = 'annonce'; return; }
+  for (const id of ['tireur', 'gardien', 'ballon', 'ombre', 'camera', 'impact', 'flash']) $(id).getAnimations().forEach((x) => x.cancel());
+  $('tireur').innerHTML = `<div class="anim">${personnage(tireur, 'dos')}</div>`;
+  $('gardien').innerHTML = `<div class="anim">${personnage(gardien, 'face')}</div>`;
+  $('gardien').classList.remove('plonge'); $('ballon').classList.remove('vole'); $('eclats').innerHTML = '';
+  $('annonce').className = 'annonce';
+}
+/* Confettis (but) ou étincelles (arrêt), partis d'un point de la scène, en %. */
+function eclats(x, y, couleurs, nombre, force) {
+  if (calme) return;
+  const zone = $('eclats');
+  for (let i = 0; i < nombre; i++) {
+    const e = document.createElement('i'); e.style.left = x + '%'; e.style.top = y + '%'; e.style.background = couleurs[i % couleurs.length];
+    zone.appendChild(e);
+    const ang = Math.random() * Math.PI * 2, v = force * (.4 + Math.random() * .8);
+    const dx = Math.cos(ang) * v, dy = Math.sin(ang) * v * .7 - force * .5;
+    e.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) rotate(${hasard(360)}deg)`, opacity: 1, offset: .45 },
+      { transform: `translate(${dx * 1.3}px, ${dy + force * 1.6}px) rotate(${hasard(720)}deg)`, opacity: 0 }], { duration: 1300 + hasard(600), easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+  }
+}
+function secousse(force) {
+  if (calme) return;
+  anime($('camera'), [0, 1, 2, 3, 4, 5].map((i) => ({ transform: `scale(1.06) translate(${i % 2 ? force : -force}px, ${i % 3 ? -force / 2 : force / 2}px)` })).concat([{ transform: 'scale(1.06)' }]), { duration: 320, fill: 'forwards' });
+}
+function zonesActives(oui) { $('zones').classList.toggle('actives', oui); $('zones').classList.toggle('attention', oui); }
+let choixEnAttente = null;
+/* Compte à rebours : 5 secondes pour choisir ; trop tard = zone tirée au hasard. */
+const DELAI = 5;
+let chrono = null;
+function arreterChrono() { clearInterval(chrono); chrono = null; $('chrono').hidden = true; $('chrono').getAnimations({ subtree: true }).forEach((x) => x.cancel()); }
+function choisir(z) {
+  if (!choixEnAttente) return;
+  const r = choixEnAttente; choixEnAttente = null; arreterChrono(); zonesActives(false); audio(); r(z);
+}
+/* Endroit exact touché dans la cage (de 0 à 1, de gauche à droite et de haut en bas) : le ballon part là. Seule la case
+   compte pour le résultat ; null si le temps est écoulé (case tirée au hasard). */
+let pointChoisi = null;
+const choisirZone = () => new Promise((r) => {
+  zonesActives(true); choixEnAttente = r; pointChoisi = null;
+  let reste = DELAI; const c = $('chrono'), chiffre = c.querySelector('b');
+  c.hidden = false; c.classList.remove('urgent'); chiffre.textContent = reste;
+  c.querySelector('i').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: DELAI * 1000, easing: 'linear', fill: 'forwards' });
+  tic(false);
+  chrono = setInterval(async () => {
+    reste--;
+    if (reste > 0) { chiffre.textContent = reste; c.classList.toggle('urgent', reste === 1); tic(reste === 1); if (reste === 1) vibrer(40); return; }
+    if (choixEnAttente !== r) return;
+    choisir(hasard(3));
+  }, 1000);
+});
+$('zones').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-z]'); if (!b) return;
+  const r = $('zones').getBoundingClientRect(), dans = (v) => Math.min(1, Math.max(0, v));
+  if (e.clientX || e.clientY) pointChoisi = [dans((e.clientX - r.left) / r.width), dans((e.clientY - r.top) / r.height)];
+  choisir(Number(b.dataset.z));
+});
+
+async function annonce(texte, classe, ms = 1100) {
+  const a = $('annonce'); a.textContent = texte; a.className = 'annonce ' + classe;
+  void a.offsetWidth; a.classList.add('vue'); await attendre(ms); a.classList.remove('vue'); await attendre(200);
+}
+/* Joue un tir à l'écran : élan, frappe, plongeon, résultat. */
+async function jouerTir(k) {
+  const p = partie, t = p.tirs[k], [tireur, gardien] = acteurs(p, k);
+  placer(tireur, gardien);
+  if (window.S3) {
+    /* Version 3D : la scène joue l'élan, la frappe, le plongeon et la suite (filet, confettis, public). */
+    const but = t.s !== t.d;
+    await window.S3.tir({ s: t.s, d: t.d, but, frappe, p: t.p });
+    // gestes des joueurs (célébration ou dépit), en même temps que l'annonce ; plus marqués sur le tir de la victoire
+    const geste = window.S3.reaction ? window.S3.reaction(but, bilan(p.tirs.slice(0, k + 1)).fini) : null;
+    if (but) { if (!calme) anime($('flash'), [{ opacity: .45 }, { opacity: 0 }], { duration: 350 }); clameur(); vibrer(60); await annonce('BUT !', 'b'); }
+    else { oh(); vibrer([30, 40, 30]); await annonce('ARRÊT !', 'r'); }
+    if (geste) await geste;
+    tableau();
+    return but;
+  }
+  await attendre(250);
+  anime($('tireur'), [{ transform: 'none' }, { transform: 'translate(12%, -2%)', offset: .6 }, { transform: 'translate(22%, -4%) rotate(5deg)' }], { duration: 520, easing: 'ease-in' });
+  if (!calme) anime($('camera'), [{ transform: 'none' }, { transform: 'scale(1.06) translateY(2%)' }], { duration: 900, easing: 'ease-in-out' });
+  await attendre(500);
+  frappe();
+  const dans = (v, a, b) => Math.min(b, Math.max(a, v)), bord = [[8.5, 34], [37, 63], [66, 91.5]][t.s];
+  const centre = t.p ? dans(6.7 + t.p[0] * 86.6, ...bord) : [21.1, 50, 78.9][t.s], haut = t.p ? dans(19.2 + t.p[1] * 28.4, 22, 45) : 24 + hasard(14), but = t.s !== t.d;
+  const ballon = $('ballon'); ballon.classList.add('vole');
+  const fin = { left: (centre - 2.4) + '%', top: haut + '%', width: '4.8%' };
+  anime(ballon, [{ left: '46.5%', top: '69.5%', width: '7%' }, { left: (48 + (centre - 50) * .55 - 2.9) + '%', top: (haut - 4) + '%', width: '5.8%', offset: .55 }, fin], { duration: 480, easing: 'cubic-bezier(.3,.6,.5,1)' });
+  anime($('ombre'), [{ left: '46%', top: '75.3%', width: '8%', opacity: 1 }, { left: (centre - 3) + '%', top: '49.2%', width: '5%', opacity: .35 }], { duration: 480, easing: 'cubic-bezier(.3,.6,.5,1)' });
+  setTimeout(() => {
+    $('gardien').classList.add('plonge');
+    const fins = ['translate(-60%, -2%) rotate(-74deg)', 'translateY(-20%) scale(1.04)', 'translate(60%, -2%) rotate(74deg)'];
+    const milieux = ['translate(-36%, -14%) rotate(-40deg)', 'translateY(-24%) scale(1.04)', 'translate(36%, -14%) rotate(40deg)'];
+    anime($('gardien'), [{ transform: 'none' }, { transform: 'translateY(4%) scaleY(.93)', offset: .2 }, { transform: milieux[t.d], offset: .6 }, { transform: fins[t.d] }], { duration: 470, easing: 'ease-out' });
+  }, 60);
+  await attendre(500);
+  ballon.classList.remove('vole');
+  const ombreSur = (o) => anime($('ombre'), [{ opacity: .35 }, { opacity: o }], { duration: 200 });
+  if (but) {
+    anime(ballon, [fin, { left: (centre - 2) + '%', top: (haut - 1.5) + '%', width: '4%' }], { duration: 160, easing: 'ease-out' });
+    const imp = $('impact'); imp.style.left = ((centre - 6.7) / 86.6 * 100) + '%'; imp.style.top = ((haut + 2.4 - 21.6) / 28.4 * 100) + '%';
+    anime(imp, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1)', offset: .3 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.3)' }], { duration: 700 });
+    if (!calme) anime($('flash'), [{ opacity: .55 }, { opacity: 0 }], { duration: 350 });
+    const m = maillotSur(tireur?.m);
+    eclats(centre, haut + 2, [m.c1, m.c2, m.c3, '#ffc83d'], 46, 110);
+    secousse(4); ombreSur(0);
+    $('scene').classList.remove('fete'); void $('scene').offsetWidth; $('scene').classList.add('fete');
+    clameur(); vibrer(60);
+    await annonce('BUT !', 'b');
+  } else {
+    const rebond = centre + (t.s === 1 ? 9 : t.s === 0 ? 12 : -12);
+    anime(ballon, [fin, { left: (rebond - 3) + '%', top: (haut - 8) + '%', width: '5.4%', offset: .4 }, { left: (rebond - 3.5) + '%', top: '56%', width: '6.2%' }], { duration: 650, easing: 'ease-out' });
+    anime($('ombre'), [{ left: (centre - 3) + '%', top: '49.2%', opacity: .35 }, { left: (rebond - 4) + '%', top: '62%', width: '7%', opacity: .9 }], { duration: 650 });
+    eclats(centre, haut + 2, ['#ffffff', '#fff3c4', '#ffc83d'], 18, 55);
+    secousse(2);
+    oh(); vibrer([30, 40, 30]);
+    await annonce('ARRÊT !', 'r');
+  }
+  $('scene').classList.remove('fete');
+  tableau();
+  return but;
+}
+/* L'ordi : il retient un peu les habitudes du joueur. */
+function choixOrdi(historique) {
+  if (historique.length < 2 || Math.random() < .5) return hasard(3);
+  const compte = [0, 0, 0]; historique.slice(-6).forEach((z) => { compte[z]++; });
+  const max = Math.max(...compte); const favoris = [0, 1, 2].filter((z) => compte[z] === max);
+  return favoris[hasard(favoris.length)];
+}
+async function messageMortSubite() {
+  const p = partie;
+  if (p.tirs.length === 10 && !bilan(p.tirs).fini) { consigne('Mort subite !', 'Un tir chacun : le premier qui fait la différence gagne.'); await annonce('MORT SUBITE', 'o', 1400); }
+}
+
+async function partieOrdi() {
+  const riv = RIVAUX[hasard(RIVAUX.length)];
+  partie = { mode: 'ordi', id: '', joueurs: [{ u: moi.u, nom: moi.nom, m: moi.m }, { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
+  ouvrirMatch(`Contre l'ordi · ${riv.nom}`);
+  sifflet();
+  while (!bilan(partie.tirs).fini && partie) {
+    const k = partie.tirs.length, jeTire = k % 2 === 0;
+    placer(...acteurs(partie, k));
+    const mesTirs = partie.tirs.filter((_, i) => i % 2 === 0).map((t) => t.s);
+    if (jeTire) {
+      consigne('À toi de tirer', 'Touche la cage là où tu veux tirer, vite !');
+      const s = await choisirZone(); if (!partie) return;
+      partie.tirs.push({ s, d: choixOrdi(mesTirs), p: pointChoisi });
+    } else {
+      consigne(`${partie.joueurs[1].nom} va tirer`, 'Touche la cage là où tu plonges.');
+      const d = await choisirZone(); if (!partie) return;
+      partie.tirs.push({ s: hasard(3), d });
+    }
+    consigne(''); await jouerTir(k); if (!partie) return;
+    await messageMortSubite();
+  }
+  if (partie) finDeMatch();
+}
+
+function ouvrirMatch(titre) {
+  montrer('match'); $('j-mode').textContent = titre;
+  $('envoi').hidden = true; $('fin').hidden = true; $('scene').hidden = false;
+  placer(...acteurs(partie, partie.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
+  tableau();
+}
+
+function finDeMatch() {
+  const p = partie, b = bilan(p.tirs), gagne = b.gagnant === p.moi, adv = nomDe(p.joueurs[1 - p.moi]);
+  const mien = b.buts[p.moi], sien = b.buts[1 - p.moi];
+  consigne(''); sifflet(); setTimeout(sifflet, 380);
+  if (gagne) { clameur(); vibrer([60, 60, 120]); }
+  $('fin').hidden = false;
+  $('fin').innerHTML = `<h2>${gagne ? 'Victoire !' : 'Défaite…'}</h2>
+    <div class="score">${mien} – ${sien}</div>
+    <p class="doux">${gagne ? `Tu bats ${echap(adv)}` : `${echap(adv)} gagne cette fois`}${b.pris[0] > 5 ? ', en mort subite' : ''}.</p>
+    <div class="ligne" style="width:100%"><button class="second" id="f-accueil">Accueil</button><button id="f-revanche">Revanche</button></div>`;
+  $('f-accueil').addEventListener('click', () => accueil());
+  $('f-revanche').addEventListener('click', () => (p.mode === 'ordi' ? partieOrdi() : nouveauDuel()));
+  if (p.mode === 'ami') {
+    rangerDuel(p);
+    // Seul celui qui a plongé le dernier doit prévenir l'autre ; l'autre a déjà le résultat.
+    if (1 - ((p.tirs.length - 1) % 2) === p.moi) montrerEnvoi(true);
+  }
+}
+
+/* --- Duel entre amis, chacun son tour --- */
+function nouveauDuel() {
+  avecMaillot(() => {
+    partie = { mode: 'ami', id: Math.random().toString(36).slice(2, 10), joueurs: [{ u: moi.u, nom: moi.nom, m: moi.m }, null], moi: 0, tirs: [] };
+    tourAmi();
+  });
+}
+function ouvrirCode(texte) {
+  const d = depuisCode(texte); if (!d) return false;
+  avecMaillot(() => {
+    let mi = d.joueurs.findIndex((x) => x && x.u === moi.u);
+    if (mi === -1 && !d.joueurs[1]) { mi = 1; d.joueurs[1] = { u: moi.u, nom: moi.nom, m: moi.m }; }
+    if (mi === -1) mi = aQuiLeTour({ ...d }) ?? 1; // autre téléphone : on prend la place de celui qui doit jouer
+    d.joueurs[mi] = { u: moi.u, nom: moi.nom, m: moi.m };
+    partie = { mode: 'ami', ...d, moi: mi };
+    tourAmi();
+  });
+  return true;
+}
+async function tourAmi() {
+  const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
+  ouvrirMatch(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}`);
+  const k = p.tirs.length, dernier = p.tirs[k - 1];
+  // 1. Revoir mon dernier tir, maintenant que l'ami a plongé.
+  if (dernier && dernier.d !== null && (k - 1) % 2 === p.moi) {
+    consigne('Ton tir précédent…', `${adv()} a choisi où plonger.`);
+    await attendre(700); await jouerTir(k - 1); if (partie !== p) return;
+  } else if (k >= 2 && p.tirs[k - 2].d !== null && (k - 2) % 2 === p.moi && dernier && dernier.d === null) {
+    consigne('Ton tir précédent…', `${adv()} a choisi où plonger.`);
+    await attendre(700); await jouerTir(k - 2); if (partie !== p) return;
+  }
+  if (bilan(p.tirs).fini) { finDeMatch(); return; }
+  const tour = aQuiLeTour(p);
+  if (tour !== p.moi) { rangerDuel(p); consigne(`C'est à ${adv()} de jouer`); montrerEnvoi(false); return; }
+  // 2. Plonger sur le tir de l'ami.
+  const enAttente = p.tirs[p.tirs.length - 1];
+  if (enAttente && enAttente.d === null) {
+    placer(...acteurs(p, p.tirs.length - 1));
+    rangerDuel(p);
+    consigne(`${adv()} a tiré !`, 'Touche la cage là où tu plonges.');
+    enAttente.d = await choisirZone(); if (partie !== p) return;
+    consigne(''); await jouerTir(p.tirs.length - 1); if (partie !== p) return;
+    rangerDuel(p);
+    if (bilan(p.tirs).fini) { finDeMatch(); return; }
+    await messageMortSubite(); if (partie !== p) return;
+  } else if (k === 0) sifflet();
+  // 3. Mon tir, qu'il découvrira de son côté.
+  placer(...acteurs(p, p.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
+  consigne('À toi de tirer', p.joueurs[1 - p.moi] ? `${adv()} découvrira ton tir en plongeant.` : 'Ton ami découvrira ton tir en plongeant.');
+  const s = await choisirZone(); if (partie !== p) return;
+  p.tirs.push({ s, d: null, p: pointChoisi });
+  anime($('tireur'), [{ transform: 'none' }, { transform: 'translate(12%, -2%)' }], { duration: 400, easing: 'ease-out' });
+  consigne(`Tir préparé ${ZONES[s]}`, 'Le résultat, quand ton ami aura plongé.');
+  tableau(); rangerDuel(p); montrerEnvoi(false);
+}
+function montrerEnvoi(final) {
+  const p = partie, code = versCode(p), adv = p.joueurs[1 - p.moi] ? nomDe(p.joueurs[1 - p.moi]) : 'ton ami';
+  const message = final
+    ? `⚽ Tirs au but : le duel est fini, viens voir le résultat ! Dans le jeu, touche « J'ai reçu un code » et colle ce message.\n${code}`
+    : `⚽ Tirs au but : à toi de plonger contre ${moi.nom} ! Dans le jeu, touche « J'ai reçu un code » et colle ce message.\n${code}`;
+  const e = $('envoi'); e.hidden = false;
+  e.innerHTML = `<b>${final ? `Envoie le résultat à ${echap(adv)}` : `Envoie ce message à ${echap(adv)}`}</b>
+    <p class="doux">Copie-le, puis colle-le dans un SMS ou sur WhatsApp. ${final ? '' : 'Ton ami ne voit pas où tu as tiré.'}</p>
+    <div class="code" id="e-code"></div>
+    <div class="ligne"><button id="e-copier">Copier le message</button>${final ? '' : '<button class="second" id="e-accueil">Accueil</button>'}</div>`;
+  $('e-code').textContent = message;
+  $('e-copier').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(message); $('e-copier').textContent = 'Copié ✓'; }
+    catch { const sel = getSelection(); const r = document.createRange(); r.selectNodeContents($('e-code')); sel.removeAllRanges(); sel.addRange(r); $('e-copier').textContent = 'Sélectionné : copie-le'; }
+  });
+  if (!final) $('e-accueil').addEventListener('click', () => accueil());
+}
+
+/* ---------- Boutons ---------- */
+$('b-ordi').addEventListener('click', () => { audio(); avecMaillot(partieOrdi); });
+$('b-defier').addEventListener('click', () => { audio(); nouveauDuel(); });
+$('b-maillot').addEventListener('click', () => atelier());
+$('b-encours').addEventListener('click', () => { audio(); montrer('encours'); });
+$('e-retour').addEventListener('click', () => accueil());
+$('son').addEventListener('click', () => { sonActif = !sonActif; ecrire('son', sonActif); accueil(); });
+$('j-quitter').addEventListener('click', () => { const r = choixEnAttente; choixEnAttente = null; arreterChrono(); partie = null; zonesActives(false); accueil(); if (r) r(0); });
+$('b-recu').addEventListener('click', () => { $('r-texte').value = ''; $('r-erreur').hidden = true; $('boite-recu').hidden = false; $('r-texte').focus(); });
+$('r-annuler').addEventListener('click', () => { $('boite-recu').hidden = true; });
+$('r-ok').addEventListener('click', () => {
+  audio();
+  const ok = depuisCode($('r-texte').value);
+  if (!ok) { $('r-erreur').textContent = 'Code introuvable : colle bien tout le message, avec « TAB1. » au début du code.'; $('r-erreur').hidden = false; return; }
+  $('boite-recu').hidden = true; ouvrirCode($('r-texte').value);
+});
+$('mes-duels').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-duel]'); if (!b) return;
+  const d = lire('duels', {})[b.dataset.duel]; if (!d) return;
+  audio(); ouvrirCode(d.code);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('boite-recu').hidden) $('boite-recu').hidden = true;
+  if (choixEnAttente && ['ArrowLeft', 'ArrowUp', 'ArrowRight'].includes(e.key)) {
+    choisir({ ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2 }[e.key]);
+  }
+});
+
+window.TAB = { maillotSur, apparence, nomDe, calme, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
+$('ballon').innerHTML = ballonSVG();
+$('decor').innerHTML = decorSVG({ pre: 's' });
+document.querySelector('h1 .logo').innerHTML = ballonSVG();
+accueil();
+}
+</script>
+<script type="module">
+/* Essai 3D (Three.js) : la scène du penalty en vraie 3D. Si la 3D ne se charge pas, le jeu garde la scène dessinée. */
+import * as THREE from 'three';
+const T = THREE, TAB = window.TAB;
+const scene3 = document.getElementById('scene');
+const attente3D = document.createElement('div');
+attente3D.className = 'attente3d'; attente3D.textContent = 'Chargement de la 3D…';
+scene3.append(attente3D);
+try { await demarrer(); } catch (e) { console.warn('3D indisponible, scène dessinée gardée', e); attente3D.remove(); }
+
+async function demarrer() {
+  // le joueur 3D (3,4 Mo) se télécharge pendant qu'on prépare le reste ; en attendant, la scène dessinée sert
+  const fichierJoueur = fetch(new URL('joueur.json', location.href).href).then((r) => { if (!r.ok) throw new Error('joueur.json ' + r.status); return r.json(); });
+  fichierJoueur.catch(() => {});
+  const essai = document.createElement('canvas');
+  if (!essai.getContext('webgl2') && !essai.getContext('webgl')) throw new Error('pas de WebGL');
+  try { await document.fonts.load('800 80px "Barlow Condensed"'); } catch { /* police de secours */ }
+
+  /* ---------- Moteur ---------- */
+  const rendu = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  rendu.outputColorSpace = T.SRGBColorSpace;
+  rendu.toneMapping = T.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.05;
+  rendu.shadowMap.enabled = true; rendu.shadowMap.type = T.PCFSoftShadowMap;
+  rendu.domElement.className = 'trois';
+
+  const monde = new T.Scene();
+  monde.background = new T.Color('#0b1220');
+  monde.fog = new T.Fog('#0b1220', 40, 85);
+  const camera = new T.PerspectiveCamera(26, 3 / 3.7, .1, 200);
+  const CAM = { pos: new T.Vector3(.1, 2.6, 21), vise: new T.Vector3(0, -1.22, 0) };
+
+  monde.add(new T.HemisphereLight('#d8e8ff', '#35512a', .9));
+  const soleil = new T.DirectionalLight('#fff4e2', 2.6);
+  soleil.position.set(7, 20, 16); soleil.castShadow = true;
+  soleil.shadow.mapSize.set(2048, 2048);
+  Object.assign(soleil.shadow.camera, { left: -9, right: 9, top: 12, bottom: -12, near: 1, far: 60 });
+  soleil.shadow.bias = -.0004; soleil.shadow.normalBias = .02;
+  soleil.target.position.set(0, 0, 6); monde.add(soleil, soleil.target);
+  const contre = new T.DirectionalLight('#bcd4ff', .7); contre.position.set(-10, 12, -14); monde.add(contre);
+
+  /* ---------- Textures dessinées ---------- */
+  const toile = (l, h) => { const c = document.createElement('canvas'); c.width = l; c.height = h; return [c, c.getContext('2d')]; };
+  const aniso = rendu.capabilities.getMaxAnisotropy();
+  function texture(c, srgb = true) { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; return t; }
+
+  // Pelouse : 40 m × 44 m (x de -20 à 20, z de -6 à 38), bandes tondues, grain, lignes.
+  function texturePelouse() {
+    const [c, g] = toile(2048, 2048), px = 2048 / 40, Z0 = -6;
+    const X = (x) => (x + 20) * px, Zp = (z) => (z - Z0) * (2048 / 44);
+    for (let i = 0; i < 11; i++) { g.fillStyle = i % 2 ? '#3f8a2e' : '#4a9736'; g.fillRect(0, Zp(i * 4 - 6), 2048, Zp(4) - Zp(0) + 1); }
+    const img = g.getImageData(0, 0, 2048, 2048), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 26; d[i] += n * .6; d[i + 1] += n; d[i + 2] += n * .4; }
+    g.putImageData(img, 0, 0);
+    g.strokeStyle = 'rgba(245,248,242,.95)'; g.lineWidth = .12 * px;
+    const ligne = (pts) => { g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(X(x), Zp(z)) : g.moveTo(X(x), Zp(z)))); g.stroke(); };
+    ligne([[-20, 0], [20, 0]]);
+    ligne([[-9.16, 0], [-9.16, 5.5], [9.16, 5.5], [9.16, 0]]);
+    ligne([[-20.16, 0], [-20.16, 16.5], [20.16, 16.5], [20.16, 0]]);
+    g.beginPath(); g.ellipse(X(0), Zp(11), .14 * px, .14 * 2048 / 44, 0, 0, Math.PI * 2); g.fillStyle = '#f5f8f2'; g.fill();
+    g.beginPath(); const a = Math.acos(5.5 / 9.15);
+    for (let i = 0; i <= 40; i++) { const t = -Math.PI / 2 + a + (Math.PI - 2 * a) * i / 40; const x = Math.cos(t) * 9.15, z = 11 + Math.sin(t) * 9.15; i ? g.lineTo(X(x), Zp(z)) : g.moveTo(X(x), Zp(z)); }
+    g.stroke();
+    // terre usée au point de penalty et devant la cage
+    for (const [x, z, r] of [[0, 11, 1.3], [0, .8, 2.4]]) {
+      const gr = g.createRadialGradient(X(x), Zp(z), 0, X(x), Zp(z), r * px);
+      gr.addColorStop(0, 'rgba(110,100,60,.55)'); gr.addColorStop(1, 'rgba(110,100,60,0)'); g.fillStyle = gr; g.fillRect(X(x) - r * px, Zp(z) - r * px, 2 * r * px, 2 * r * px);
+    }
+    return texture(c);
+  }
+  function textureGrain() {
+    const [c, g] = toile(256, 256); const img = g.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    g.putImageData(img, 0, 0); const t = texture(c, false); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(120, 130); return t;
+  }
+  function textureFilet() {
+    const [c, g] = toile(64, 64); g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(0, 0, 64, 64);
+    const t = texture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+  }
+
+  /* Le maillot, en texture enroulée autour du buste : dos au milieu (nom et numéro), devant sur les bords. */
+  function textureMaillot(j) {
+    const m = TAB.maillotSur(j?.m), nom = TAB.nomDe(j).toUpperCase();
+    const [c, g] = toile(1024, 512);
+    g.fillStyle = m.c1; g.fillRect(0, 0, 1024, 512); g.fillStyle = m.c2;
+    switch (m.motif) {
+      case 'rayures': for (let x = 0; x < 1024; x += 86) g.fillRect(x + 43, 0, 43, 512); break;
+      case 'cerceaux': for (let y = 40; y < 512; y += 130) g.fillRect(0, y, 1024, 62); break;
+      case 'moitie': g.fillRect(0, 0, 256, 512); g.fillRect(512, 0, 256, 512); break;
+      case 'echarpe': for (const o of [0, 512]) { g.beginPath(); g.moveTo(o + 120, 0); g.lineTo(o + 230, 0); g.lineTo(o + 470, 512); g.lineTo(o + 360, 512); g.fill(); } break;
+      case 'damier': for (let y = 0; y < 512; y += 85) for (let x = 0; x < 1024; x += 85) if (((x + y) / 85) % 2 === 0) g.fillRect(x, y, 85, 85); break;
+      case 'chevron': for (const o of [0, 512]) { g.beginPath(); g.moveTo(o + 40, 120); g.lineTo(o + 256, 260); g.lineTo(o + 472, 120); g.lineTo(o + 472, 190); g.lineTo(o + 256, 330); g.lineTo(o + 40, 190); g.fill(); } break;
+      default: break;
+    }
+    // ombre douce sur les côtés, pour le relief
+    const gr = g.createLinearGradient(0, 0, 1024, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,.18)'); gr.addColorStop(.25, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.06)'); gr.addColorStop(.75, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.18)');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    // col
+    g.fillStyle = m.c2; g.fillRect(0, 0, 1024, 22);
+    // dos : nom et numéro (texte à l'endroit vu de derrière)
+    const police = (t) => `800 ${t}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    g.textAlign = 'center'; g.lineJoin = 'round';
+    g.font = police(nom.length > 9 ? 50 : 62); g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.45)'; g.strokeText(nom, 512, 110); g.fillStyle = m.c3; g.fillText(nom, 512, 110);
+    g.font = police(270); g.lineWidth = 14; g.strokeText(String(m.num), 512, 380); g.fillText(String(m.num), 512, 380);
+    // devant : petit numéro sur le cœur et écusson
+    g.font = police(80); g.lineWidth = 6; g.strokeText(String(m.num), 70, 170); g.fillText(String(m.num), 70, 170);
+    g.beginPath(); g.moveTo(950, 110); g.lineTo(990, 95); g.lineTo(1018, 110); g.lineTo(1012, 160); g.lineTo(985, 180); g.lineTo(956, 160); g.closePath(); g.fill();
+    return texture(c);
+  }
+  function textureBallon() {
+    const [c, g] = toile(512, 256); g.fillStyle = '#f4f6f8'; g.fillRect(0, 0, 512, 256);
+    g.fillStyle = '#d6263a';
+    for (const o of [0, 256]) { g.beginPath(); g.moveTo(o, 70); g.bezierCurveTo(o + 80, 20, o + 170, 140, o + 256, 90); g.lineTo(o + 256, 120); g.bezierCurveTo(o + 170, 170, o + 80, 50, o, 100); g.fill(); }
+    g.strokeStyle = 'rgba(40,50,60,.35)'; g.lineWidth = 3;
+    for (let x = 0; x < 512; x += 128) { g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 40, 90, x - 30, 170, x + 20, 256); g.stroke(); }
+    return texture(c);
+  }
+
+  /* ---------- Matériaux ---------- */
+  const mat = (couleur, o = {}) => new T.MeshStandardMaterial({ color: couleur, roughness: .75, metalness: 0, ...o });
+  const blanc = mat('#ffffff', { roughness: .35 });
+
+  /* ---------- Terrain ---------- */
+  const pelouse = new T.Mesh(new T.PlaneGeometry(40, 44), new T.MeshStandardMaterial({ map: texturePelouse(), bumpMap: textureGrain(), bumpScale: 1.2, roughness: .95 }));
+  pelouse.rotation.x = -Math.PI / 2; pelouse.position.set(0, 0, 16); pelouse.receiveShadow = true; monde.add(pelouse);
+  const autour = new T.Mesh(new T.PlaneGeometry(200, 200), mat('#2f6b25', { roughness: 1 }));
+  autour.rotation.x = -Math.PI / 2; autour.position.y = -.01; monde.add(autour);
+
+  /* ---------- Cage (7,32 m × 2,44 m) et filet ---------- */
+  const L = 7.32, H = 2.44, P = 2.0, R = .06;
+  const cage = new T.Group(); monde.add(cage);
+  const tube = (long, x, y, z, rx = 0, rz = 0, m = blanc, r = R) => { const t = new T.Mesh(new T.CylinderGeometry(r, r, long, 20), m); t.position.set(x, y, z); t.rotation.set(rx, 0, rz); t.castShadow = true; cage.add(t); return t; };
+  tube(H + R, -L / 2 - R, H / 2, 0); tube(H + R, L / 2 + R, H / 2, 0); tube(L + 4 * R, 0, H + R, 0, 0, Math.PI / 2);
+  const gris = mat('#c9d0d8', { roughness: .5 });
+  tube(L, 0, 2.2, -P, 0, Math.PI / 2, gris, .025); tube(2.2, -L / 2, 1.1, -P, 0, 0, gris, .025); tube(2.2, L / 2, 1.1, -P, 0, 0, gris, .025);
+  const texFilet = textureFilet();
+  const matFilet = (rx, ry) => { const t = texFilet.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new T.MeshStandardMaterial({ map: t, alphaMap: null, transparent: true, alphaTest: .35, side: T.DoubleSide, roughness: .9 }); };
+  // Le fond du filet : assez de points pour qu'il se gonfle sur un but.
+  const fondGeo = new T.PlaneGeometry(L, 2.2, 48, 16);
+  const fond = new T.Mesh(fondGeo, matFilet(L / .13, 2.2 / .13)); fond.position.set(0, 1.1, -P); cage.add(fond);
+  const fondRepos = fondGeo.attributes.position.array.slice();
+  const toit = new T.Mesh(new T.PlaneGeometry(L, Math.hypot(P, .24)), matFilet(L / .13, P / .13));
+  toit.rotation.x = -Math.PI / 2 + Math.atan2(.24, P); toit.position.set(0, 2.32, -P / 2); cage.add(toit);
+  for (const cote of [-1, 1]) {
+    const g = new T.BufferGeometry(); const x = cote * L / 2;
+    g.setAttribute('position', new T.Float32BufferAttribute([x, 0, 0, x, 0, -P, x, 2.2, -P, x, H, 0], 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, P / .13, 0, P / .13, 2.2 / .13, 0, H / .13], 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals();
+    const m = matFilet(1, 1); m.map.repeat.set(1, 1); cage.add(new T.Mesh(g, m));
+  }
+
+  /* ---------- Derrière la cage : mur blanc, photographes, tribunes, public ---------- */
+  const mur = new T.Mesh(new T.BoxGeometry(46, 1.05, .2), mat('#eef1f5', { roughness: .6 })); mur.position.set(0, .52, -4.6); mur.receiveShadow = true; monde.add(mur);
+  const noir = mat('#22262d', { roughness: .5 });
+  for (const x of [-9.5, -7, -5.2, -3.1, -1.2, 1.4, 3.3, 5.5, 7.4, 9.8]) {
+    const t = new T.Group(); t.position.set(x, 0, -4.1);
+    for (let i = 0; i < 3; i++) { const p = new T.Mesh(new T.CylinderGeometry(.012, .012, 1.05, 6), noir); const a = i * 2.1; p.position.set(Math.cos(a) * .14, .5, Math.sin(a) * .14); p.rotation.set(Math.sin(a) * .25, 0, -Math.cos(a) * .25); t.add(p); }
+    const boite = new T.Mesh(new T.BoxGeometry(.2, .16, .14), noir); boite.position.y = 1.08; t.add(boite);
+    const obj = new T.Mesh(new T.CylinderGeometry(.05, .06, .22, 12), noir); obj.rotation.x = Math.PI / 2; obj.position.set(0, 1.08, .14); t.add(obj);
+    monde.add(t);
+  }
+  const gradin = mat('#2a313c', { roughness: .95 });
+  const RANGS = 16, rangs = [];
+  for (let i = 0; i < RANGS; i++) { const b = new T.Mesh(new T.BoxGeometry(60, .5, .9), gradin); b.position.set(0, 1.2 + i * .5, -5.6 - i * .9); monde.add(b); rangs.push(b); }
+  const habits = ['#2b3445', '#3a4558', '#4a5568', '#1f2633', '#d8dde4', '#b9374a', '#5b6b84', '#2d3a52', '#e6e9ee', '#7a8699', '#8c2f3c', '#c9d1db'];
+  const teints = ['#c99a77', '#a87b58', '#7a5238', '#dcb595', '#563724'];
+  const places = [];
+  for (let i = 0; i < RANGS; i++) for (let x = -26; x < 26; x += .62) if (Math.random() < .93) places.push([x + Math.random() * .2, 1.45 + i * .5, -5.5 - i * .9, Math.random() * 6.28]);
+  const corps = new T.InstancedMesh(new T.CapsuleGeometry(.2, .32, 3, 8), mat('#ffffff', { roughness: .9 }), places.length);
+  const tetes = new T.InstancedMesh(new T.SphereGeometry(.12, 10, 8), mat('#ffffff', { roughness: .8 }), places.length);
+  const tmp = new T.Object3D(), coul = new T.Color();
+  function placerFoule(saut, t) {
+    places.forEach(([x, y, z, ph], i) => {
+      const dy = saut ? Math.max(0, Math.sin(t * 13 + ph)) * .22 * saut : 0;
+      tmp.position.set(x, y + .2 + dy, z); tmp.updateMatrix(); corps.setMatrixAt(i, tmp.matrix);
+      tmp.position.set(x, y + .62 + dy, z); tmp.updateMatrix(); tetes.setMatrixAt(i, tmp.matrix);
+    });
+    corps.instanceMatrix.needsUpdate = true; tetes.instanceMatrix.needsUpdate = true;
+  }
+  places.forEach((_, i) => { corps.setColorAt(i, coul.set(habits[(Math.random() * habits.length) | 0])); tetes.setColorAt(i, coul.set(teints[(Math.random() * 5) | 0])); });
+  placerFoule(0, 0); monde.add(corps, tetes);
+  for (const [x, c] of [[-4.2, '#f2702a'], [5.6, '#b6e83a']]) { // stadiers en gilet
+    const s = new T.Mesh(new T.CapsuleGeometry(.22, .5, 3, 10), mat(c, { roughness: .6 })); s.position.set(x, 1.85, -5.15); monde.add(s);
+    const tt = new T.Mesh(new T.SphereGeometry(.13, 12, 10), mat('#b98660')); tt.position.set(x, 2.38, -5.15); monde.add(tt);
+  }
+
+  /* ---------- Les joueurs (pantins articulés) ---------- */
+  function joueur(j, gardien) {
+    const m = TAB.maillotSur(j?.m), a = TAB.apparence(j);
+    const peau = mat(a.peau, { roughness: .6 }), cheveux = mat(a.cheveux, { roughness: .9 });
+    const maillot = mat('#ffffff', { map: textureMaillot(j), roughness: .7 });
+    const manche = mat(m.motif === 'manches' ? m.c2 : m.c1, { roughness: .7 });
+    const short = mat(m.c1 === '#111827' ? '#f1f3f6' : '#151b26', { roughness: .7 });
+    const chaussette = mat(m.c2, { roughness: .8 }), bande = mat(m.c1, { roughness: .8 }), chaussure = mat('#15171c', { roughness: .4 });
+    const ombre = (o) => { o.traverse((x) => { if (x.isMesh) x.castShadow = true; }); return o; };
+    const capsule = (r, l, materiau) => new T.Mesh(new T.CapsuleGeometry(r, l, 4, 12), materiau);
+    const racine = new T.Group(), corpsG = new T.Group(); racine.add(corpsG);
+    const bassin = new T.Group(); bassin.position.y = .95; corpsG.add(bassin);
+    // buste : dos au milieu de la texture, face à +z (la caméra voit le dos du tireur)
+    const buste = new T.Mesh(new T.CylinderGeometry(.215, .18, .6, 32, 1, false, Math.PI), maillot);
+    buste.scale.z = .62; buste.position.y = .36; bassin.add(buste);
+    const epaules = new T.Mesh(new T.SphereGeometry(.215, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), manche); epaules.scale.set(1, .35, .62); epaules.position.y = .66; bassin.add(epaules);
+    const sh = new T.Mesh(new T.CylinderGeometry(.19, .2, .22, 24), short); sh.scale.z = .7; sh.position.y = -.02; bassin.add(sh);
+    const cou = new T.Mesh(new T.CylinderGeometry(.055, .06, .1, 12), peau); cou.position.y = .72; bassin.add(cou);
+    const tete = new T.Group(); tete.position.y = .88; bassin.add(tete);
+    tete.add(new T.Mesh(new T.SphereGeometry(.115, 24, 18), peau));
+    const coupe = [() => new T.SphereGeometry(.122, 24, 12, 0, Math.PI * 2, 0, Math.PI * .55), () => new T.SphereGeometry(.15, 16, 12), () => new T.SphereGeometry(.118, 24, 12, 0, Math.PI * 2, 0, Math.PI * .5), () => new T.SphereGeometry(.122, 24, 12, 0, Math.PI * 2, 0, Math.PI * .55), () => new T.SphereGeometry(.122, 24, 12, 0, Math.PI * 2, 0, Math.PI * .55)][a.coupe]();
+    const ch = new T.Mesh(coupe, cheveux); ch.rotation.x = .25; ch.position.y = .015; tete.add(ch);
+    if (a.coupe === 3) { const q = capsule(.035, .14, cheveux); q.position.set(0, -.04, .12); q.rotation.x = .4; tete.add(q); }
+    if (a.coupe === 4) { const ch2 = new T.Mesh(new T.SphereGeometry(.05, 12, 10), cheveux); ch2.position.set(0, .12, .05); tete.add(ch2); }
+    for (const x of [-.04, .04]) { const oe = new T.Mesh(new T.SphereGeometry(.014, 8, 6), mat('#1a1a1a')); oe.position.set(x, .015, -.105); tete.add(oe); }
+    for (const x of [-.115, .115]) { const or = new T.Mesh(new T.SphereGeometry(.025, 8, 6), peau); or.position.set(x, 0, 0); tete.add(or); }
+    const membres = {};
+    for (const cote of [-1, 1]) {
+      const n = cote < 0 ? 'g' : 'd';
+      // jambe
+      const hanche = new T.Group(); hanche.position.set(cote * .1, -.05, 0); bassin.add(hanche);
+      const cuisse = capsule(.075, .3, peau); cuisse.position.y = -.2; hanche.add(cuisse);
+      const genou = new T.Group(); genou.position.y = -.42; hanche.add(genou);
+      const tibia = capsule(.06, .3, chaussette); tibia.position.y = -.2; genou.add(tibia);
+      const b = new T.Mesh(new T.CylinderGeometry(.068, .068, .05, 14), bande); b.position.y = -.06; genou.add(b);
+      const g2 = new T.Mesh(new T.CylinderGeometry(.062, .062, .07, 14), peau); g2.position.y = -.01; genou.add(g2);
+      const pied = new T.Mesh(new T.BoxGeometry(.11, .08, .27), chaussure); pied.position.set(0, -.42, -.06); genou.add(pied);
+      // bras
+      const epaule = new T.Group(); epaule.position.set(cote * .25, .6, 0); bassin.add(epaule);
+      const mch = capsule(.075, .12, manche); mch.position.y = -.08; epaule.add(mch);
+      const bras = capsule(.05, .14, peau); bras.position.y = -.2; epaule.add(bras);
+      const coude = new T.Group(); coude.position.y = -.3; epaule.add(coude);
+      const avb = capsule(.045, .2, peau); avb.position.y = -.14; coude.add(avb);
+      const main = gardien ? new T.Mesh(new T.BoxGeometry(.13, .16, .07), mat('#f2f4f6', { roughness: .6 })) : new T.Mesh(new T.SphereGeometry(.05, 12, 10), peau);
+      main.position.y = -.32; coude.add(main);
+      if (gardien) { const poignet = new T.Mesh(new T.CylinderGeometry(.06, .06, .05, 12), mat(m.c2)); poignet.position.y = -.25; coude.add(poignet); }
+      Object.assign(membres, { ['hanche' + n]: hanche, ['genou' + n]: genou, ['epaule' + n]: epaule, ['coude' + n]: coude });
+    }
+    return { racine: ombre(racine), corps: corpsG, bassin, ...membres };
+  }
+  /* Poses : angles des articulations. */
+  function poseDebout(p) {
+    p.bassin.position.y = .95; p.bassin.rotation.set(0, 0, 0); p.corps.rotation.set(0, 0, 0); p.corps.position.set(0, 0, 0);
+    for (const n of ['g', 'd']) { p['hanche' + n].rotation.set(0, 0, 0); p['genou' + n].rotation.set(0, 0, 0); p['epaule' + n].rotation.set(0, 0, n === 'g' ? -.2 : .2); p['coude' + n].rotation.set(-.2, 0, 0); }
+  }
+  function poseGardienPret(p, t) {
+    poseDebout(p);
+    const balance = Math.sin(t * 2.4) * .09;
+    p.bassin.position.y = .78; p.bassin.rotation.x = -.35; p.corps.position.x = balance;
+    for (const [n, c] of [['g', -1], ['d', 1]]) {
+      p['hanche' + n].rotation.set(-.75, 0, c * -.32); p['genou' + n].rotation.set(1.15, 0, 0);
+      p['epaule' + n].rotation.set(-.55, 0, c * .55); p['coude' + n].rotation.set(-.6, 0, 0);
+    }
+  }
+  function poseCourse(p, phase, penche = .18) {
+    poseDebout(p);
+    const s = Math.sin(phase), c2 = Math.cos(phase);
+    p.bassin.rotation.x = penche; p.bassin.position.y = .93 + Math.abs(c2) * .04;
+    p.hanched.rotation.x = s * .8; p.hancheg.rotation.x = -s * .8;
+    p.genoud.rotation.x = Math.max(0, -s) * 1.3 + .15; p.genoug.rotation.x = Math.max(0, s) * 1.3 + .15;
+    p.epauled.rotation.x = -s * .7; p.epauleg.rotation.x = s * .7; p.couded.rotation.x = -1.1; p.coudeg.rotation.x = -1.1;
+  }
+
+  /* ---------- Ballon ---------- */
+  const ballon = new T.Mesh(new T.SphereGeometry(.11, 32, 24), mat('#ffffff', { map: textureBallon(), roughness: .35 }));
+  ballon.castShadow = true; monde.add(ballon);
+  const SPOT = new T.Vector3(0, .11, 11);
+
+  /* ---------- Confettis ---------- */
+  const NC = 160;
+  const confettis = new T.InstancedMesh(new T.PlaneGeometry(.09, .05), new T.MeshBasicMaterial({ side: T.DoubleSide }), NC);
+  confettis.visible = false; monde.add(confettis);
+  let vols = [];
+  function lancerConfettis(o, couleurs) {
+    if (TAB.calme) return;
+    vols = [...Array(NC)].map((_, i) => {
+      confettis.setColorAt(i, coul.set(couleurs[i % couleurs.length]));
+      return { p: o.clone(), v: new T.Vector3((Math.random() - .5) * 5, 2 + Math.random() * 4, 1 + Math.random() * 3.5), r: new T.Euler(Math.random() * 6, Math.random() * 6, 0), w: (Math.random() - .5) * 14 };
+    });
+    confettis.instanceColor.needsUpdate = true; confettis.visible = true;
+  }
+  function majConfettis(dt) {
+    if (!confettis.visible) return;
+    vols.forEach((c, i) => {
+      c.v.y -= 4.2 * dt; c.v.multiplyScalar(.985); c.p.addScaledVector(c.v, dt); c.r.x += c.w * dt; c.r.y += c.w * .7 * dt;
+      if (c.p.y < .01) { c.p.y = .01; c.v.set(0, 0, 0); }
+      tmp.position.copy(c.p); tmp.rotation.copy(c.r); tmp.updateMatrix(); confettis.setMatrixAt(i, tmp.matrix);
+    });
+    confettis.instanceMatrix.needsUpdate = true;
+  }
+
+  /* ---------- Joueurs réalistes : corps, visage et cheveux de MakeHuman (licence CC0, libre et gratuit), animations de
+     Quaternius (CC0) et frappe enregistrée sur un vrai joueur (capture de mouvement de l'université Carnegie Mellon) ---------- */
+  let modele = null;
+  try {
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const SU = await import('three/addons/utils/SkeletonUtils.js');
+    // le fichier contient le modèle .glb écrit en base64 (la page d'essai n'accepte pas les fichiers .glb)
+    const b64 = (await fichierJoueur).glb, octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const gltf = await new GLTFLoader().parseAsync(octets.buffer, '');
+    let peau = null; gltf.scene.traverse((o) => { if (o.material?.name === 'corps') peau = o.material.map; });
+    modele = { gltf, SU, peau, clip: (n) => gltf.animations.find((a) => a.name === n) };
+  } catch (e) { console.warn('Modèle de joueur indisponible : figurines gardées', e); }
+
+  /* Frappe enregistrée (base de capture de mouvement de l'université Carnegie Mellon, enregistrement 11_01) : dans
+     l'enregistrement, le pied droit touche le ballon à 1,47 s, ballon en (-0,98 ; 2,22) au sol, tir dans la direction
+     (-0,13 ; 1). On tourne et on place le joueur pour que ce point tombe sur le point de penalty, tir vers la cage. */
+  const CAPTURE = (() => {
+    const dir = new T.Vector3(-.13, 0, 1).normalize(), angle = Math.PI - Math.atan2(dir.x, dir.z);
+    const b = new T.Vector3(-.98, 0, 2.22).applyAxisAngle(new T.Vector3(0, 1, 0), angle);
+    return { contact: 1.48, angle, depart: new T.Vector3(SPOT.x - b.x, 0, SPOT.z - b.z) };
+  })();
+  const MOTIF_N = { uni: 0, rayures: 1, cerceaux: 2, moitie: 3, echarpe: 4, damier: 5, manches: 6, chevron: 7 };
+  function textureDos(j) {
+    const m = TAB.maillotSur(j?.m), nom = TAB.nomDe(j).toUpperCase();
+    const [c, g] = toile(512, 512);
+    const police = (t) => `800 ${t}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.45)'; g.fillStyle = m.c3;
+    g.font = police(nom.length > 9 ? 74 : 96); g.lineWidth = 9; g.strokeText(nom, 256, 100); g.fillText(nom, 256, 100);
+    g.font = police(300); g.lineWidth = 14; g.strokeText(String(m.num), 256, 400); g.fillText(String(m.num), 256, 400);
+    return texture(c);
+  }
+  /* La tenue est peinte sur le corps selon la position (pose de référence en T, 1,84 m) : maillot, short, chaussettes,
+     chaussures ; la peau et le visage viennent de la texture du modèle (peau claire), teintés selon le joueur. */
+  const KIT = `
+    vec3 P = vBind; float ax = abs(P.x); vec3 peau = clamp(diffuseColor.rgb * uPeau / vec3(.76, .42, .27), 0., 1.);
+    vec3 col = peau; float rug = .6;
+    if (ax > .2 && P.y > 1.36) {
+      float manche = uGardien > .5 ? .73 : .37;
+      if (ax < manche) { col = uMotif == 6. ? uC2 : uC1; rug = .75; }
+      if (uGardien > .5 && ax > .74) col = vec3(.9, .92, .95);
+      if (uGardien > .5 && ax > .7 && ax < .74) col = uC2;
+    } else if (P.y > 1.52 || (P.y > 1.47 && length(vec2(P.x, P.z - .01)) < .07)) {
+      col = peau;
+    } else if (P.y > .97) {
+      col = uC1; rug = .75;
+      if (uMotif == 1.) col = mod(floor(P.x * 13. + .5), 2.) > .5 ? uC2 : uC1;
+      else if (uMotif == 2.) col = mod(floor(P.y * 8.5), 2.) > .5 ? uC2 : uC1;
+      else if (uMotif == 3.) col = P.x > 0. ? uC2 : uC1;
+      else if (uMotif == 4.) col = abs(P.x + (P.y - 1.2) * .9) < .07 ? uC2 : uC1;
+      else if (uMotif == 5.) col = mod(floor(P.x * 11.) + floor(P.y * 11.), 2.) > .5 ? uC2 : uC1;
+      else if (uMotif == 7.) col = abs(P.y - (1.32 - ax * .9)) < .045 ? uC2 : uC1;
+      if (P.y > 1.44 && length(vec2(P.x, P.z - .01)) < .095) col = uC2;
+      if (P.z < -.02 && ax < .2) {
+        vec2 uv = vec2(.5 - P.x / .34, (P.y - 1.02) / .44);
+        if (uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) { vec4 t = texture2D(uDos, uv); col = mix(col, t.rgb, t.a); }
+      }
+      if (P.y < 1.) col *= .82;
+    } else if (P.y > .66) { col = uShort; rug = .7; if (ax > .17 && ax < .2 && P.y > .72) col = uC2; }
+    else if (P.y > .47) col = peau;
+    else if (P.y > .125) { col = P.y > .42 ? uC1 : uC2; rug = .85; }
+    else { col = vec3(.03); rug = .35; if (P.y > .055 && P.y < .075) col = uC3; }
+    diffuseColor.rgb = col;`;
+  /* Le maillot ne colle pas à la peau : au tronc, on gonfle un peu la taille et on adoucit les reliefs des muscles,
+     pour un dos d'un seul tenant (sans cassure sous les omoplates). */
+  const AMPLE = `float ampleW = smoothstep(.9, .99, position.y) * (1. - smoothstep(1.3, 1.46, position.y)) * (1. - smoothstep(.19, .24, abs(position.x)));`;
+  const AMPLE_N = AMPLE + `
+    vec3 cyl = normalize(vec3(position.x, 0., (position.z + .01) * 1.25));
+    objectNormal = normalize(mix(objectNormal, cyl, ampleW * .6));`;
+  const AMPLE_P = `{ ${AMPLE}
+    float gonfle = ampleW * (.09 * (1. - smoothstep(1.12, 1.4, position.y)) + .02);
+    transformed.xz = vec2(0., -.01) + (transformed.xz - vec2(0., -.01)) * (1. + gonfle); }`;
+  function materiauTenue(j, gardien) {
+    const m = TAB.maillotSur(j?.m), a = TAB.apparence(j);
+    const u = {
+      uC1: { value: new T.Color(m.c1) }, uC2: { value: new T.Color(m.c2) }, uC3: { value: new T.Color(m.c3) },
+      uPeau: { value: new T.Color(a.peau) }, uCheveux: { value: new T.Color(a.cheveux) },
+      uShort: { value: new T.Color(m.c1 === '#111827' ? '#f1f3f6' : '#151b26') },
+      uMotif: { value: MOTIF_N[m.motif] ?? 0 }, uGardien: { value: gardien ? 1 : 0 }, uDos: { value: textureDos(j) },
+    };
+    const mt = new T.MeshStandardMaterial({ roughness: .68, metalness: 0, map: modele.peau });
+    mt.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = 'varying vec3 vBind;\n' + sh.vertexShader
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + AMPLE_N)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind = position;\n' + AMPLE_P);
+      sh.fragmentShader = 'varying vec3 vBind;\nuniform vec3 uC1, uC2, uC3, uPeau, uCheveux, uShort;\nuniform float uMotif, uGardien;\nuniform sampler2D uDos;\n'
+        + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + KIT);
+    };
+    mt.customProgramCacheKey = () => 'tenue';
+    mt.userData.dos = u.uDos.value;
+    return mt;
+  }
+  function joueurModele(j, gardien) {
+    const racine = new T.Group(), corps = modele.SU.clone(modele.gltf.scene);
+    const mt = materiauTenue(j, gardien);
+    const app = TAB.apparence(j), cheveux = new T.Color(app.cheveux), poils = [];
+    corps.traverse((o) => {
+      if (!o.isMesh) return;
+      o.frustumCulled = false;
+      const nomMat = o.material.name;
+      // une seule coiffure visible : celle du joueur (le fichier les contient toutes)
+      if (nomMat.startsWith('cheveux') && nomMat !== (app.coiffure || 'cheveux')) { o.visible = false; return; }
+      if (nomMat === 'corps') { o.material = mt; o.castShadow = true; }
+      else if (nomMat.startsWith('cheveux') || nomMat === 'sourcils') {
+        // cheveux et sourcils : on garde le dessin des mèches, dans la couleur du joueur
+        const m = o.material.clone(), fonce = nomMat === 'sourcils' ? .5 : 1;
+        m.onBeforeCompile = (sh) => {
+          sh.uniforms.uCheveux = { value: cheveux };
+          sh.fragmentShader = 'uniform vec3 uCheveux;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+            `#include <color_fragment>\n diffuseColor.rgb = uCheveux * ${fonce.toFixed(1)} * clamp(dot(diffuseColor.rgb, vec3(.3, .59, .11)) / .048, .3, 1.7);`);
+        };
+        o.material = m; o.castShadow = nomMat !== 'sourcils'; poils.push(m);
+      }
+    });
+    // visage propre au joueur (variantes MakeHuman du fichier, mélangées)
+    const visage = app.visage || {};
+    corps.traverse((o) => { if (o.morphTargetDictionary) for (const [n, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = visage[n] || 0; });
+    racine.add(corps);
+    const os = {}; corps.traverse((o) => { if (o.isBone) os[o.name] = o; });
+    const mixer = new T.AnimationMixer(corps), actions = {};
+    for (const n of ['Idle_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Dance_Loop', 'Frappe']) { const c = modele.clip(n); if (c) actions[n] = mixer.clipAction(c); }
+    if (actions.Frappe) { actions.Frappe.setLoop(T.LoopOnce); actions.Frappe.clampWhenFinished = true; }
+    let courante = null;
+    const jouer = (n, fondu = .2, vitesse = 1) => { const a = actions[n]; if (!a || a === courante) return; a.reset().setEffectiveTimeScale(vitesse).play(); if (courante) a.crossFadeFrom(courante, fondu, false); courante = a; };
+    const liberer = () => { mixer.stopAllAction(); mt.userData.dos?.dispose(); mt.dispose(); poils.forEach((m) => m.dispose()); };
+    const poids = (n) => (actions[n] ? actions[n].getEffectiveWeight() : 0);
+    return { racine, corps, os, mixer, jouer, poids, liberer, modele: true, capture: !gardien && !!actions.Frappe };
+  }
+  /* Poses dessinées à la main par-dessus l'animation : on oriente un membre (os → os suivant) vers une direction
+     donnée dans le repère du joueur (x : sa gauche, y : le haut, z : devant lui). */
+  const vA = new T.Vector3(), vB = new T.Vector3(), vC = new T.Vector3(), qA = new T.Quaternion(), qB = new T.Quaternion(), qR = new T.Quaternion();
+  const CHAINE = { thigh_l: 'calf_l', calf_l: 'foot_l', thigh_r: 'calf_r', calf_r: 'foot_r', upperarm_l: 'lowerarm_l', lowerarm_l: 'hand_l', upperarm_r: 'lowerarm_r', lowerarm_r: 'hand_r', spine_01: 'neck_01' };
+  function viser(j, nom, dir, poids) {
+    const o = j.os[nom], c = j.os[CHAINE[nom]]; if (!o || !c || poids <= 0) return;
+    o.getWorldPosition(vA); c.getWorldPosition(vB); vB.sub(vA).normalize();
+    vC.copy(dir).normalize().applyQuaternion(j.racine.getWorldQuaternion(qR));
+    qA.setFromUnitVectors(vB, vC);
+    o.getWorldQuaternion(qB).premultiply(qA).premultiply(o.parent.getWorldQuaternion(qR).invert());
+    o.quaternion.slerp(qB, Math.min(1, poids)); o.updateMatrixWorld(true);
+  }
+  const V = (x, y, z) => new T.Vector3(x, y, z).normalize();
+  const entre = (a, b, x) => new T.Vector3().lerpVectors(a, b, x).normalize();
+  /* Pose : liste [os, direction] ; une pose « entre » deux autres se mélange membre par membre. */
+  function poser(j, pose, poids) { j.racine.updateMatrixWorld(true); for (const [n, d] of pose) viser(j, n, d, poids); }
+  function melanger(a, b, x) { return a.map(([n, d], i) => [n, entre(d, b[i][1], x)]); }
+  // Frappe du pied droit : armer, toucher le ballon, accompagner.
+  const BRAS_FRAPPE = [['upperarm_l', V(.9, -.15, .35)], ['lowerarm_l', V(.8, -.3, .5)], ['upperarm_r', V(-.45, -.8, -.35)], ['lowerarm_r', V(-.35, -.85, -.1)]];
+  const APPUI = [['thigh_l', V(.02, -.96, .26)], ['calf_l', V(0, -.99, .1)]];
+  const ARMER = [...APPUI, ['thigh_r', V(-.06, -.82, -.55)], ['calf_r', V(-.05, -.15, -.98)], ...BRAS_FRAPPE];
+  const IMPACT = [...APPUI, ['thigh_r', V(-.03, -.85, .5)], ['calf_r', V(-.03, -.97, .22)], ...BRAS_FRAPPE];
+  const ACCOMPAGNER = [...APPUI, ['thigh_r', V(-.1, -.2, .97)], ['calf_r', V(-.1, -.05, .99)], ['upperarm_l', V(.85, .1, -.1)], ['lowerarm_l', V(.8, 0, .2)], ['upperarm_r', V(-.5, -.75, .3)], ['lowerarm_r', V(-.3, -.8, .5)]];
+  function poseFrappe(j, f) {
+    if (f < .5) return poser(j, ARMER, lisse(f / .5));
+    if (f < 1) return poser(j, melanger(ARMER, IMPACT, lisse((f - .5) / .5)), 1);
+    if (f < 2) return poser(j, melanger(IMPACT, ACCOMPAGNER, lisse(Math.min(1, (f - 1) / .5))), 1);
+    poser(j, ACCOMPAGNER, 1 - lisse(Math.min(1, f - 2)));
+  }
+  // Plongeon : bras tendus vers le ballon, jambes allongées (la jambe d'appel se replie un peu).
+  const BRAS_HAUT = [['upperarm_l', V(.12, .97, .15)], ['lowerarm_l', V(.06, .98, .12)], ['upperarm_r', V(-.12, .97, .15)], ['lowerarm_r', V(-.06, .98, .12)]];
+  const ETIRE = [['spine_01', V(0, 1, .05)], ...BRAS_HAUT, ['thigh_l', V(.16, -.98, .05)], ['calf_l', V(.14, -.98, -.05)], ['thigh_r', V(-.14, -.97, .12)], ['calf_r', V(-.1, -.75, -.6)]];
+  const SAUT = [...BRAS_HAUT];
+  /* Gestes après le tir, sans en faire trop : célébrations quand c'est but (poing serré, index vers le ciel, poings
+     rageurs, bras levés pour la victoire), dépit quand c'est arrêté (mains sur la tête, mains sur le visage, bras ballants
+     et tête basse). poings : mains fermées ; index : main fermée, index tendu ; tete : tête relevée (< 0) ou baissée (> 0). */
+  const CELEBRATIONS = {
+    poing: { pose: [['spine_01', V(0, 1, .15)], ['upperarm_r', V(-.25, -.95, -.1)], ['lowerarm_r', V(0, .62, .78)], ['upperarm_l', V(.2, -.97, .05)], ['lowerarm_l', V(.15, -.95, .25)]], poings: 'r', tete: -.1 },
+    index: { pose: [['spine_01', V(0, 1, -.05)], ['upperarm_r', V(-.15, .98, .1)], ['lowerarm_r', V(-.08, .99, .1)], ['upperarm_l', V(.2, -.97, .05)], ['lowerarm_l', V(.15, -.95, .2)]], poings: 'l', index: 'r', tete: -.45 },
+    rageur: { pose: [['spine_01', V(0, .97, .25)], ['upperarm_l', V(.88, -.4, .25)], ['lowerarm_l', V(.3, .75, .58)], ['upperarm_r', V(-.88, -.4, .25)], ['lowerarm_r', V(-.3, .75, .58)]], poings: 'lr', tete: -.35 },
+  };
+  const VICTOIRE = { pose: [['spine_01', V(0, 1, -.08)], ['upperarm_l', V(.55, .82, .1)], ['lowerarm_l', V(.4, .9, .1)], ['upperarm_r', V(-.55, .82, .1)], ['lowerarm_r', V(-.4, .9, .1)]], poings: 'lr', tete: -.35 };
+  const DEPITS = {
+    tete: { pose: [['spine_01', V(0, 1, .05)], ['upperarm_l', V(.75, .6, .25)], ['lowerarm_l', V(-.92, .39, -.09)], ['upperarm_r', V(-.75, .6, .25)], ['lowerarm_r', V(.92, .39, -.09)]], tete: .2 },
+    visage: { pose: [['spine_01', V(0, .95, .3)], ['upperarm_l', V(.25, -.6, .76)], ['lowerarm_l', V(-.6, .75, -.2)], ['upperarm_r', V(-.25, -.6, .76)], ['lowerarm_r', V(.6, .75, -.2)]], tete: .5 },
+    ballants: { pose: [['spine_01', V(0, .93, .35)], ['upperarm_l', V(.15, -.98, .05)], ['lowerarm_l', V(.1, -.97, .2)], ['upperarm_r', V(-.15, -.98, .05)], ['lowerarm_r', V(-.1, -.97, .2)]], tete: .6 },
+  };
+  const AXE_X = new T.Vector3(1, 0, 0), AXE_Y = new T.Vector3(0, 1, 0), AXE_Z = new T.Vector3(0, 0, 1);
+  function serrer(j, c, e, indexTendu) { // ferme la main (doigts repliés vers la paume)
+    const sens = c === 'l' ? -1 : 1;
+    for (const d of ['index', 'middle', 'ring', 'pinky']) {
+      if (indexTendu && d === 'index') continue;
+      for (const k of [1, 2, 3]) { const o = j.os[`${d}_0${k}_${c}`]; if (o) o.quaternion.slerp(qA.setFromAxisAngle(AXE_Z, sens * (k === 1 ? 1.25 : 1.45)), e); }
+    }
+    for (const k of [2, 3]) { const o = j.os[`thumb_0${k}_${c}`]; if (o) o.quaternion.slerp(qA.setFromAxisAngle(AXE_Z, sens * .6), e); }
+  }
+  function appliquerGeste(j) {
+    const g = j.geste; if (!g || g.e <= 0) return;
+    if (g.pose) poser(j, g.pose, g.e);
+    if (g.ciel) { // bras tendu vers le ciel, quel que soit le corps (gardien au sol)
+      const haut = AXE_Y.clone().applyQuaternion(j.racine.getWorldQuaternion(new T.Quaternion()).invert());
+      viser(j, 'upperarm_' + g.ciel, haut, g.e); viser(j, 'lowerarm_' + g.ciel, haut, g.e);
+    }
+    for (const c of g.poings || '') serrer(j, c, g.e, false);
+    if (g.index) serrer(j, g.index, g.e, true);
+    if (g.ciel) serrer(j, g.ciel, g.e, false);
+    if (g.tete && j.os.Head) { // inclinaison mesurée depuis la tête au début du geste (sinon elle s'ajoute à chaque image)
+      g.teteBase ??= j.os.Head.quaternion.clone();
+      j.os.Head.quaternion.copy(g.teteBase).multiply(qA.setFromAxisAngle(AXE_X, g.tete * g.e));
+    }
+  }
+  function auHasard(liste) { const v = Object.values(liste); return v[Math.floor(Math.random() * v.length)]; }
+  /* Après le tir : le tireur se retourne (à demi s'il a raté) et fait son geste ; le gardien qui a arrêté lève le poing. */
+  function reaction(but, fin) {
+    const t = tireur, g = gardien; if (!t?.modele) return null;
+    const geste = but ? (fin ? VICTOIRE : auHasard(CELEBRATIONS)) : auHasard(DEPITS);
+    const duree = fin ? 2.4 : 1.5;
+    return (async () => {
+      await tache(.45, () => {});
+      if (t !== tireur) return;
+      t.racine.updateMatrixWorld(true);
+      const P = t.os.pelvis.getWorldPosition(new T.Vector3()), Lp = t.racine.worldToLocal(P.clone());
+      const r0 = t.racine.rotation.y, face = Math.atan2(camera.position.x - P.x, camera.position.z - P.z) + (Math.random() - .5) * .5;
+      const dr = Math.atan2(Math.sin(face - r0), Math.cos(face - r0)) * (but ? 1 : .45);
+      // il revient en position debout (fin de la frappe → attente) : le bassin reste sur place pendant le fondu
+      t.jouer('Idle_Loop', .35);
+      t.geste = { ...geste, e: 0 };
+      if (!but && g.modele) g.geste = g.cotePlonge ? { ciel: g.cotePlonge > 0 ? 'r' : 'l', e: 0 } : { ...CELEBRATIONS.poing, e: 0 };
+      await tache(duree, (x) => {
+        const s = x * duree, r = t.racine.rotation.y = r0 + dr * lisse(Math.min(1, s / .55));
+        const v = Lp.clone().multiplyScalar(1 - t.poids('Idle_Loop')).applyAxisAngle(AXE_Y, r); t.racine.position.x = P.x - v.x; t.racine.position.z = P.z - v.z;
+        t.geste.e = lisse(Math.min(1, s / .45)); if (g.geste) g.geste.e = lisse(Math.min(1, s / .5));
+        if (fin && but && !TAB.calme) t.racine.position.y = s > .4 && s < 1.9 ? Math.abs(Math.sin((s - .4) * Math.PI * 1.35)) * .2 : 0; // sauts de joie
+      });
+    })();
+  }
+  /* Plongeon d'un côté (c = 1 : vers sa gauche, -1 : vers sa droite). Côté ballon : jambe « proche » ; l'autre : « loin ». */
+  function posesPlongeon(c) {
+    const [P, F] = c > 0 ? ['l', 'r'] : ['r', 'l'];
+    const bras = (dirP, dirF, avP, avF) => [['upperarm_' + P, dirP], ['lowerarm_' + P, avP], ['upperarm_' + F, dirF], ['lowerarm_' + F, avF]];
+    return {
+      appel: [['spine_01', V(c * .15, .95, .3)], ...bras(V(c * .45, -.2, .85), V(-c * .15, -.25, .95), V(c * .35, .2, .9), V(-c * .05, .1, .99)),
+        ['thigh_' + P, V(c * .45, -.75, .5)], ['calf_' + P, V(c * .3, -.9, -.3)], ['thigh_' + F, V(-c * .12, -.72, .68)], ['calf_' + F, V(-c * .08, -.88, -.45)]],
+      poussee: [['spine_01', V(c * .05, 1, .1)], ...bras(V(c * .3, .9, .35), V(c * .1, .85, .5), V(c * .2, .95, .2), V(c * .15, .9, .35)),
+        ['thigh_' + P, V(-c * .2, -.97, -.05)], ['calf_' + P, V(-c * .2, -.97, -.12)], ['thigh_' + F, V(c * .15, -.45, .88)], ['calf_' + F, V(-c * .05, -.95, .25)]],
+      vol: [['spine_01', V(0, 1, .08)], ...bras(V(c * .12, .97, .2), V(-c * .05, .96, .28), V(c * .1, .98, .15), V(c * .05, .97, .25)),
+        ['thigh_' + P, V(-c * .06, -.99, -.08)], ['calf_' + P, V(-c * .06, -.98, -.18)], ['thigh_' + F, V(-c * .22, -.95, .15)], ['calf_' + F, V(-c * .2, -.85, -.45)]],
+      sol: [['spine_01', V(0, 1, .2)], ...bras(V(c * .05, .8, .6), V(-c * .1, .75, .65), V(-c * .2, .3, .93), V(c * .3, .3, .9)),
+        ['thigh_' + P, V(0, -.97, .2)], ['calf_' + P, V(0, -.9, -.4)], ['thigh_' + F, V(-c * .1, -.8, .6)], ['calf_' + F, V(-c * .1, -.95, -.3)]],
+    };
+  }
+
+  /* ---------- Animation : petites « tâches » avec durée ---------- */
+  let taches = [], horloge = performance.now() / 1000, temps = 0;
+  const tache = (duree, maj) => new Promise((ok) => taches.push({ debut: temps, duree, maj, ok }));
+  const lisse = (x) => x * x * (3 - 2 * x);
+
+  /* ---------- État de la scène ---------- */
+  let tireur = null, gardien = null, mode = 'attente', fete = 0, bulle = null;
+  const etat = { course: 0 };
+  function vider(o) { if (!o) return; monde.remove(o.racine); if (o.modele) { o.liberer(); return; } o.racine.traverse((x) => { if (x.isMesh) { x.geometry.dispose(); } }); }
+  function placer(jt, jg) {
+    vider(tireur); vider(gardien); taches.forEach((t) => t.ok()); taches = [];
+    if (modele) {
+      tireur = joueurModele(jt, false); gardien = joueurModele(jg, true);
+      if (tireur.capture) { tireur.racine.position.copy(CAPTURE.depart); tireur.racine.rotation.y = CAPTURE.angle; }
+      else { tireur.racine.position.set(-.75, 0, 14.1); tireur.racine.rotation.y = Math.PI - .18; }
+      tireur.jouer('Idle_Loop', 0);
+      gardien.racine.position.set(0, 0, .3); gardien.jouer('Crouch_Idle_Loop', 0);
+    } else {
+      tireur = joueur(jt, false); gardien = joueur(jg, true);
+      tireur.racine.position.set(-.75, 0, 14.1); tireur.racine.rotation.y = -.18; poseDebout(tireur);
+      gardien.racine.position.set(0, 0, .25); gardien.racine.rotation.y = Math.PI;
+    }
+    monde.add(tireur.racine, gardien.racine);
+    ballon.position.copy(SPOT); ballon.rotation.set(0, 0, 0);
+    mode = 'attente'; confettis.visible = false; fete = 0; bulle = null; remettreFilet();
+    camera.position.copy(CAM.pos); camera.lookAt(CAM.vise); zones();
+  }
+  function remettreFilet() { fondGeo.attributes.position.array.set(fondRepos); fondGeo.attributes.position.needsUpdate = true; }
+  function gonflerFilet(x, y, force) {
+    const a = fondGeo.attributes.position.array;
+    for (let i = 0; i < a.length; i += 3) { const dx = fondRepos[i] - x, dy = fondRepos[i + 1] - (y - 1.1); a[i + 2] = fondRepos[i + 2] - force * Math.exp(-(dx * dx + dy * dy) / .5); }
+    fondGeo.attributes.position.needsUpdate = true;
+  }
+
+  /* Les trois cases suivent la cage à l'écran. */
+  function zones() {
+    const z = document.getElementById('zones'); if (!z) return;
+    camera.updateMatrixWorld(); // la caméra vient peut-être d'être replacée : sans ça, les cases suivraient son ancienne position
+    const proj = (x, y) => new T.Vector3(x, y, 0).project(camera);
+    const a = proj(-L / 2, H), b = proj(L / 2, 0);
+    const l = (a.x + 1) / 2 * 100, r = (b.x + 1) / 2 * 100, t = (1 - a.y) / 2 * 100, bas = (1 - b.y) / 2 * 100;
+    Object.assign(z.style, { left: l + '%', width: (r - l) + '%', top: t + '%', height: (bas - t) + '%' });
+  }
+
+  /* Un tir : élan, frappe, plongeon ; la promesse se termine quand le ballon arrive (but ou arrêt). */
+  async function tir({ s, d, but, frappe, p }) {
+    mode = 'tir';
+    // le ballon va là où le tireur a touché (gardé dans sa case et dans la cage), sinon au hasard dans la case
+    const dans = (v, a, b) => Math.min(b, Math.max(a, v)), gauche = -L / 2 + s * L / 3;
+    const cible = p ? new T.Vector3(dans(-L / 2 + p[0] * L, Math.max(gauche + .12, -L / 2 + .3), Math.min(gauche + L / 3 - .12, L / 2 - .3)), dans(H * (1 - p[1]), .2, H - .25), 0)
+      : new T.Vector3([-2.55, 0, 2.55][s] + (Math.random() - .5) * .5, .35 + Math.random() * 1.75, 0);
+    const depart = tireur.racine.position.clone(), arrivee = new T.Vector3(-.14, 0, 11.36);
+    const camDepart = camera.position.clone(), camFin = new T.Vector3(.05, 2.55, 20.2);
+    // élan et frappe enregistrés sur un vrai joueur (capture de mouvement)
+    if (tireur.capture) {
+      tireur.jouer('Frappe', .3);
+      await tache(CAPTURE.contact, (x) => { if (!TAB.calme) { camera.position.lerpVectors(camDepart, camFin, lisse(x)); camera.lookAt(CAM.vise); } });
+    } else {
+    // élan
+    if (tireur.modele) { tireur.jouer('Sprint_Loop', .12, 1.15); tireur.racine.rotation.y = Math.atan2(arrivee.x - depart.x, arrivee.z - depart.z); }
+    await tache(.62, (x) => {
+      tireur.racine.position.lerpVectors(depart, arrivee, x);
+      if (tireur.modele && x > .72) tireur.frappe = (x - .72) / .28 * .5;
+      if (!tireur.modele) poseCourse(tireur, x * Math.PI * 3.2);
+      if (!TAB.calme) { camera.position.lerpVectors(camDepart, camFin, lisse(x)); camera.lookAt(CAM.vise); }
+    });
+    // frappe : la jambe droite part vers l'avant
+    if (tireur.modele) {
+      tireur.jouer('Idle_Loop', .15);
+      const p0 = tireur.racine.position.clone();
+      const r0 = tireur.racine.rotation.y;
+      await tache(.13, (x) => { tireur.frappe = .5 + x * .5; tireur.racine.position.z = p0.z - x * .15; tireur.racine.rotation.y = r0 + (Math.PI - .12 - r0) * x; });
+    }
+    else await tache(.12, (x) => { poseCourse(tireur, Math.PI * 3.2, .1); tireur.hanched.rotation.x = .9 - x * 2.2; tireur.genoud.rotation.x = 1.2 * (1 - x); });
+    }
+    frappe && frappe();
+    // vol du ballon et plongeon du gardien
+    const duree = .55, p0 = SPOT.clone();
+    const plonge = gardienPlonge(d, cible);
+    let rebond = null;
+    // la caméra glisse un peu sur le côté du plongeon et monte : le tireur ne cache plus le gardien
+    const camVol = camera.position.clone(), cote = d === 0 ? -1 : d === 2 ? 1 : (cible.x < 0 ? -1 : 1);
+    await tache(duree, (x) => {
+      if (!TAB.calme) { const e = lisse(Math.min(1, x * 1.6)); camera.position.set(camVol.x + cote * 1.4 * e, camVol.y + .5 * e, camVol.z); }
+      const e = 1 - (1 - x) * (1 - x) * .35;
+      ballon.position.lerpVectors(p0, cible, Math.min(1, x * e + x * (1 - e)));
+      ballon.position.y += Math.sin(Math.PI * x) * .35;
+      ballon.rotation.x -= .5; ballon.rotation.z += .2;
+      if (tireur.capture) { /* l'enregistrement continue tout seul */ } else if (tireur.modele) tireur.frappe = 1 + x; else tireur.hanched.rotation.x = -1.3 + x * .9;
+      plonge(x);
+      if (!TAB.calme) camera.lookAt(new T.Vector3().lerpVectors(CAM.vise, new T.Vector3(cible.x * .2, -1.22, 0), lisse(x)));
+    });
+    mode = 'suite';
+    if (tireur.modele && !tireur.capture) tache(.8, (x) => { tireur.frappe = 2 + x; });
+    if (gardien.chute) tache(.45, gardien.chute);
+    if (but) {
+      // le ballon finit dans le filet, qui se gonfle
+      const p1 = ballon.position.clone(), p2 = new T.Vector3(cible.x * .95, Math.max(.2, cible.y - .2), -P + .15);
+      tache(.18, (x) => { ballon.position.lerpVectors(p1, p2, x); gonflerFilet(cible.x, cible.y, x * .45); })
+        .then(() => tache(.9, (x) => { gonflerFilet(cible.x, cible.y, .45 * (1 - lisse(x))); ballon.position.y = Math.max(.11, p2.y - x * x * p2.y); }));
+      const m = TAB.maillotSur(tireur && dernier[0]?.m);
+      lancerConfettis(new T.Vector3(cible.x, 2.6, -.5), [m.c1, m.c2, m.c3, '#ffc83d']);
+      fete = 1;
+    } else {
+      // repoussé par le gardien
+      const p1 = ballon.position.clone(), v = new T.Vector3(-cible.x * .5 + (Math.random() - .5) * 2, 3.2, 7.5);
+      rebond = tache(1.1, (x) => { const t = x * 1.1; ballon.position.set(p1.x + v.x * t, Math.max(.11, p1.y + v.y * t - 4.9 * t * t), p1.z + v.z * t); ballon.rotation.x += .3; });
+    }
+    return rebond ? undefined : undefined;
+  }
+  function gardienPlonge(d, cible) {
+    const g = gardien, cote = d === 0 ? -1 : d === 2 ? 1 : 0, x0 = 0;
+    g.cotePlonge = cote;
+    if (g.modele) {
+      g.jouer(cote === 0 ? 'Jump_Loop' : 'Jump_Start', .08, cote === 0 ? 1 : .6);
+      if (cote === 0) return (x) => { const k = Math.min(1, x / .85); g.plonge = { pose: SAUT, e: lisse(Math.min(1, k * 2)) }; g.racine.position.y = Math.sin(Math.PI * Math.min(1, k * 1.1)) * .5; };
+      /* Plongeon en trois temps, comme un vrai gardien : petit pas d'appel du côté du ballon, poussée sur cette jambe
+         (l'autre genou monte), puis vol allongé, bras tendus vers le ballon. C'est le bassin qui suit une courbe en l'air
+         (le corps tourne autour de lui, pas autour des pieds), puis le gardien retombe sur le côté. */
+      const vise = Math.sign(cible.x) === cote ? cible : new T.Vector3(cote * 2.4, .9, 0);
+      const L = 1.25, H0 = .93, hx = Math.abs(vise.x), hy = Math.max(.15, vise.y);
+      const angle = Math.min(1.42, Math.max(.45, Math.atan2(hx, Math.max(.05, hy - .5))));
+      const fin = new T.Vector3(Math.min(1.75, Math.max(.6, hx - Math.sin(angle) * L)), Math.max(.4, hy - Math.cos(angle) * L), 0);
+      const z0 = g.racine.position.z, poses = posesPlongeon(cote);
+      const bassin = g.os.pelvis ? g.os.pelvis.getWorldPosition(new T.Vector3()).y : .75, y0 = Math.min(.85, Math.max(.6, bassin));
+      const etat = { px: 0, py: y0, a: 0 };
+      const placerCorps = (auSol) => { // racine (pieds) déduite du bassin et de l'inclinaison ; pieds jamais sous la pelouse
+        g.racine.rotation.z = -cote * etat.a;
+        const y = etat.py - Math.cos(etat.a) * H0;
+        g.racine.position.set(cote * (etat.px - Math.sin(etat.a) * H0), auSol ? Math.max(0, y) : y, z0);
+      };
+      let depart = null;
+      g.chute = (x) => { // réception sur le côté, ballon ramené contre soi
+        if (!depart) depart = { ...etat };
+        const e = lisse(x), f = x * x;
+        etat.a = depart.a + (1.5 - depart.a) * e; etat.px = depart.px + .12 * e; etat.py = depart.py + (.2 - depart.py) * f;
+        g.plonge = { pose: melanger(poses.vol, poses.sol, e), e: 1 };
+        placerCorps();
+      };
+      return (x) => {
+        const k = Math.min(1, x / .85);
+        if (k < .2) { // appel : on fléchit et on ouvre la jambe côté ballon
+          const t = lisse(k / .2);
+          etat.px = .18 * t; etat.py = y0 - .06 * t; etat.a = .12 * t;
+          g.plonge = { pose: poses.appel, e: t };
+        } else { // poussée puis vol
+          const t = (k - .2) / .8, v = 1 - (1 - t) * (1 - t);
+          etat.px = .18 + (fin.x - .18) * v;
+          etat.py = y0 - .06 + (fin.y - y0 + .06) * t + Math.sin(Math.PI * t) * (.22 + fin.y * .15);
+          etat.a = .12 + (angle - .12) * lisse(Math.min(1, t * 1.3));
+          g.plonge = { pose: t < .35 ? melanger(poses.appel, poses.poussee, lisse(t / .35)) : melanger(poses.poussee, poses.vol, lisse((t - .35) / .65)), e: 1 };
+        }
+        g.racine.rotation.y = -cote * .12 * Math.min(1, k * 2);
+        placerCorps(k < .3);
+      };
+    }
+    return (x) => {
+      const k = Math.min(1, x / .85);
+      if (cote === 0) {
+        poseGardienPret(g, 0); const saut = Math.sin(Math.PI * Math.min(1, k * 1.1)) * .55;
+        g.racine.position.y = saut;
+        for (const n of ['g', 'd']) { g['epaule' + n].rotation.set(-2.9 * lisse(k), 0, (n === 'g' ? -1 : 1) * -.3 * k); g['coude' + n].rotation.x = -.2; g['hanche' + n].rotation.x = -.3 * (1 - k); g['genou' + n].rotation.x = .5 * (1 - k); }
+        g.bassin.position.y = .78 + .17 * k; g.bassin.rotation.x = -.35 * (1 - k);
+        return;
+      }
+      poseGardienPret(g, 0);
+      const e = lisse(k);
+      g.racine.position.x = x0 + cote * 1.15 * e;
+      g.racine.position.y = Math.sin(Math.PI * k) * .55 + e * .25;
+      g.racine.rotation.z = -cote * 1.25 * e;
+      g.bassin.rotation.x = -.35 * (1 - e); g.bassin.position.y = .78 + .17 * e;
+      // bras tendus vers le ballon, jambes qui s'allongent
+      for (const n of ['g', 'd']) {
+        g['epaule' + n].rotation.set(-.55 * (1 - e), 0, (n === 'g' ? -1 : 1) * (.55 + 2.2 * e) * (n === (cote < 0 ? 'd' : 'g') ? 1 : 1));
+        g['coude' + n].rotation.x = -.6 * (1 - e);
+        g['hanche' + n].rotation.set(-.75 * (1 - e), 0, (n === 'g' ? 1 : -1) * .32 * (1 - e));
+        g['genou' + n].rotation.x = 1.15 * (1 - e) + .2 * e;
+      }
+    };
+  }
+
+  /* ---------- Boucle d'affichage ---------- */
+  let dernier = [null, null];
+  function taille() {
+    const r = scene3.getBoundingClientRect(); if (!r.width) return;
+    rendu.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); zones();
+  }
+  new ResizeObserver(taille).observe(scene3);
+  function boucle(ms) {
+    requestAnimationFrame(boucle);
+    const maintenant = ms / 1000, dt = Math.min(.05, maintenant - horloge); horloge = maintenant;
+    if (scene3.offsetParent === null) return; // écran de match caché
+    temps += dt;
+    taches = taches.filter((t) => { const x = Math.min(1, (temps - t.debut) / t.duree); t.maj(x); if (x >= 1) { t.ok(); return false; } return true; });
+    if (tireur?.modele) {
+      tireur.mixer.update(dt); gardien.mixer.update(dt);
+      if (tireur.frappe !== undefined) poseFrappe(tireur, tireur.frappe);
+      if (gardien.plonge) poser(gardien, gardien.plonge.pose, gardien.plonge.e);
+      appliquerGeste(tireur); appliquerGeste(gardien);
+    } else if (mode === 'attente' && gardien) { poseGardienPret(gardien, temps); poseDebout(tireur); tireur.bassin.position.y = .95 + Math.sin(temps * 2) * .006; }
+    if (fete > 0) { fete = Math.max(0, fete - dt * .35); placerFoule(Math.min(1, fete * 2), temps); if (fete === 0) placerFoule(0, 0); }
+    majConfettis(dt);
+    rendu.render(monde, camera);
+  }
+
+  /* Affiche de l'accueil : ton joueur et le gardien adverse en 3D, devant la cage. On dessine une seule image
+     (avec le moteur du match, qu'on remet ensuite à la taille de la scène). */
+  function affiche(jm, jr) {
+    const el = document.getElementById('affiche'), r = el.getBoundingClientRect(); if (!r.width) return;
+    const a = joueurModele(jm, false), b = joueurModele(jr, true);
+    a.racine.position.set(-.5, 0, 3.4); a.racine.rotation.y = .28; a.jouer('Idle_Loop', 0); a.mixer.update(.9);
+    b.racine.position.set(.52, 0, 3.2); b.racine.rotation.y = -.32; b.jouer('Idle_Loop', 0); b.mixer.update(1.7);
+    const caches = [tireur, gardien].filter(Boolean).map((o) => [o.racine, o.racine.visible]);
+    caches.forEach(([o]) => { o.visible = false; });
+    const ballonVu = ballon.visible; ballon.visible = false;
+    monde.add(a.racine, b.racine);
+    const cam = new T.PerspectiveCamera(30, r.width / r.height, .1, 200);
+    cam.position.set(0, 1.15, 7.75); cam.lookAt(0, .98, 3);
+    rendu.setSize(r.width, r.height, false); rendu.render(monde, cam);
+    const c = document.createElement('canvas'), pr = rendu.getPixelRatio();
+    c.width = Math.round(r.width * pr); c.height = Math.round(r.height * pr); c.className = 'affiche3d';
+    c.getContext('2d').drawImage(rendu.domElement, 0, 0, c.width, c.height);
+    monde.remove(a.racine, b.racine); a.liberer(); b.liberer();
+    caches.forEach(([o, v]) => { o.visible = v; }); ballon.visible = ballonVu;
+    taille();
+    el.replaceChildren(c);
+  }
+
+  /* La 3D remplace la scène dessinée tout de suite si aucun match n'est en cours, sinon au tir suivant
+     (jamais au milieu d'un tir). */
+  window.activer3D = () => {
+    window.activer3D = null;
+    scene3.prepend(rendu.domElement); scene3.classList.add('en3d'); attente3D.remove();
+    // les cases sont dans la « caméra » de la scène dessinée : on retire le zoom qu'elle a pu garder (sinon elles sont décalées)
+    document.getElementById('camera')?.getAnimations().forEach((a) => a.cancel());
+    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, affiche: modele ? affiche : null };
+    taille();
+  };
+  if (scene3.offsetParent === null) {
+    window.activer3D();
+    const d = TAB.dernierPlacement(); if (d) window.S3.placer(d[0], d[1]);
+    const a = TAB.affiche(); if (a && window.S3.affiche) window.S3.affiche(a[0], a[1]);
+  }
+  requestAnimationFrame(boucle);
+}
+</script>
+</body>
+</html>
