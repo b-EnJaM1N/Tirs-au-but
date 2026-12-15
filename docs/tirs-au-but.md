@@ -1,0 +1,210 @@
+# Tirs au but (nom provisoire) – jeu à part
+
+Jeu à part, inspiré de HandSlam, lancé le 14 décembre à la demande du porteur du projet. Comme Chifoumania – Riposte
+(voir [`invaders.md`](invaders.md)) : **un projet séparé, suivi dans une session Claude à part. Les sessions HandSlam n'y
+touchent pas, et ce projet ne touche pas à HandSlam** (ni à `app/`, ni à la base, ni à la mise en ligne). La feuille de route
+de HandSlam n'y renvoie que par un lien.
+
+- Prototype (un seul fichier) : [`prototypes/tirs-au-but.html`](prototypes/tirs-au-but.html).
+- Page privée Claude pour l'essayer sur le téléphone : https://claude.ai/artifact/6MLZsK6XQhYDsnTjbAqX47 (visible seulement
+  par le porteur du projet ; il peut la partager depuis son menu « Partager »). À republier à chaque changement du prototype.
+  On l'essaie là, pas sur https://handslam.fr/preview/.
+
+## Décisions du porteur du projet (14 décembre)
+- **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
+  zone = arrêt, zone différente = but.
+- **On tire puis on garde, à tour de rôle.**
+- **5 tirs chacun, puis mort subite** (un tir chacun jusqu'à ce que l'un marque et pas l'autre). La séance s'arrête dès qu'un
+  joueur ne peut plus être rattrapé (par exemple 3-0 après trois tirs chacun), comme dans le vrai règlement.
+- **Des maillots à personnaliser** (à la place des gants de HandSlam).
+- **Un univers original** : pas d'équipes, de clubs ni de joueurs réels (pas de noms, logos, couleurs « officielles »).
+- **Duels entre amis à tour de rôle, sans être connectés en même temps.**
+
+## Ce que fait le prototype (14 décembre)
+- **Accueil** : « Jouer contre l'ordi », « Défier un ami », « J'ai reçu un code », « Mon maillot », la liste « Mes duels
+  entre amis » (à toi de jouer / en attente de… / terminé), et le son (coupable).
+- **Mon maillot** : nom au dos (12 lettres), numéro (1 à 99), 8 motifs (uni, rayures, cerceaux, moitié-moitié, écharpe,
+  damier, manches, chevron), couleur principale, seconde couleur, couleur du nom et du numéro (13 couleurs). Aperçu devant et
+  dos. On le crée au premier match ; il est gardé sur le téléphone et suit le joueur dans tous ses duels (le gardien porte
+  le même maillot, avec des gants de la seconde couleur).
+- **Le match** : vue de derrière le tireur (on voit son nom et son numéro dans le dos), le gardien adverse dans la cage. On
+  touche la cage là où on tire, ou là où on plonge. Élan, frappe, plongeon, « BUT ! » ou « ARRÊT ! », filet qui tremble,
+  clameur ou « oh » du public, vibration. Tableau en haut : nom, score, une pastille par tir (verte = but, rouge = raté).
+  Bandeau « MORT SUBITE » après 5 tirs chacun à égalité.
+- **Contre l'ordi** : un adversaire tiré au sort parmi 6 personnages inventés (Moustik, Granite, Pivoine, Le Phare, Cactus,
+  Mandarine), chacun avec son maillot. L'ordi joue au hasard une fois sur deux, sinon il vise ou plonge du côté que le joueur
+  a le plus choisi dans ses derniers tirs.
+- **Duel entre amis (chacun son tour)** : chaque tour tient en un message.
+  1. Alice lance le duel et choisit son premier tir ; le jeu lui donne un message à copier (avec un code « TAB1.… ») qu'elle
+     envoie par SMS ou WhatsApp.
+  2. Bob ouvre le jeu, touche « J'ai reçu un code », colle le message. Il crée son maillot s'il n'en a pas, plonge sur le tir
+     d'Alice (il voit tout de suite si c'est but), puis choisit son propre tir, et renvoie le message.
+  3. Alice colle le message : elle revoit son tir (Bob a plongé), plonge sur celui de Bob, tire, renvoie… et ainsi de suite.
+  4. À la fin, celui qui a fait le dernier plongeon envoie le résultat : l'autre revoit son dernier tir et l'écran de fin.
+  Le code contient tout le duel (les deux maillots et tous les tirs) ; le tir pas encore joué y est brouillé pour qu'on ne le
+  lise pas d'un coup d'œil. **Ce n'est pas un vrai secret** : quelqu'un de très motivé pourrait le décoder. Pour une vraie
+  appli, il faudra un serveur (voir plus bas).
+- Pourquoi un code à copier plutôt qu'un lien : la page privée Claude ne laisse pas passer un lien avec le duel dedans, ni
+  le bouton « Partager » du téléphone. Dans une vraie appli, ce serait un lien qui ouvre directement le duel.
+
+## Nouveau cadrage (14 décembre, d'après une image envoyée par le porteur du projet)
+- Image de modèle : une capture d'un jeu de football connu (vue de derrière le tireur). **Elle sert seulement d'inspiration
+  pour l'ambiance et le cadrage, on ne la recopie pas** (ni joueur, ni club, ni maillot réels).
+- **Gros plan sur le tireur** : il est grand, en bas à gauche, de dos ; on lit bien son nom et son numéro. Le ballon est sur le
+  point de penalty, à sa droite.
+- **La cage au fond prend presque toute la largeur**, avec un filet à mailles carrées bien visible ; derrière, un **mur blanc**
+  avec des photographes sur trépieds, et les tribunes au-dessus. Pelouse plus réaliste (grain, terre usée au point de
+  penalty et devant la cage).
+- **Les trois cases (gauche, milieu, droite) se voient en entier** : trois cadres blancs sur toute la cage, au-dessus du
+  gardien (on le voit à travers), avec leur nom en haut ; la case touchée s'allume en jaune.
+  15 décembre : il signale des cases décalées sur la cage (débord à gauche, vide à droite). Deux causes, corrigées : les
+  cases étaient calées sur l'ancienne position de la caméra (elle bouge pendant le tir), et le petit zoom de la scène
+  dessinée, jouée pendant le chargement de la 3D, restait appliqué aux cases.
+- **5 cases ? (15 décembre)** : essayé (4 coins + milieu, environ 80 % de buts comme en vrai), puis **on reste à 3 cases**,
+  décision du porteur du projet : avec 5 cases, chaque choix pèse moins et les habitudes de l'adversaire se lisent moins
+  bien. **Idée pour plus tard** : un mode de jeu à part avec 5 cases et des règles plus variées (par exemple, gardien du bon
+  côté mais à la mauvaise hauteur = petite chance d'arrêt « du bout des doigts » ; coins du haut un peu risqués).
+- **Le ballon part là où on touche (15 décembre, demande du porteur du projet)** : quand on tire, l'endroit exact touché
+  dans la case (haut, bas, près du poteau…) donne la trajectoire du ballon. La règle ne change pas : seule la case compte
+  (le gardien arrête s'il part du bon côté). Entre amis, ce point voyage dans le code du duel (deux nombres de 0 à 100 en
+  plus pour chaque tir ; les anciens codes restent lisibles). Si le temps est écoulé, le point est pris au hasard dans la case.
+- **Célébrations et dépit (15 décembre, demande du porteur du projet ; « sans être exagéré »)** : après chaque tir, le
+  tireur se retourne vers la caméra et fait un geste tiré au hasard. But : poing serré, index vers le ciel ou poings
+  rageurs. Raté : mains sur la tête, mains sur le visage, ou bras ballants tête basse (il ne se retourne qu'à moitié). Le
+  gardien qui arrête lève le poing au ciel (couché au sol s'il a plongé). Tir de la victoire : les deux bras levés et des
+  petits sauts. Gestes dessinés dans le code (`CELEBRATIONS`, `DEPITS`, `VICTOIRE`) ; environ une demi-seconde de plus par
+  tir. Les sauts sont coupés si le téléphone demande moins d'animations.
+- **5 tireurs par équipe et visages variés (15 décembre, décision du porteur du projet)** : le joueur tire en premier, puis
+  quatre coéquipiers au même maillot (autre visage, autre numéro, pas de nom dans le dos), puis on recommence en mort
+  subite ; le gardien est un sixième joueur (n° 1). Tout se déduit de l'identifiant du joueur (`equipier`, `acteurs`) :
+  rien de plus dans les codes de duel. Visages : 12 variantes MakeHuman dans `joueur.json` (traits africains, asiatiques,
+  européens, tête carrée ou ovale, menton, nez large ou busqué, lèvres, mâchoire, âge, sourcils), mélangées différemment
+  pour chaque joueur (`apparence(j).visage`) ; peau foncée → cheveux foncés le plus souvent.
+- **Coiffures (15 décembre, demande du porteur du projet)** : six coiffures MakeHuman, licence CC0 (trouvées dans une copie
+  publique des fichiers de MakeHuman sur GitHub) : trois courtes (`cheveux`, `cheveux_short03`, `cheveux_short04`),
+  cheveux longs (`cheveux_long01`), queue de cheval (`cheveux_ponytail01`) et une longue tresse (`cheveux_braid01`).
+  Toutes sont dans `joueur.json` ; le jeu n'affiche que celle du joueur (`apparence(j).coiffure`, courtes le plus
+  souvent, plus de tresses pour les peaux foncées), teintée dans sa couleur de cheveux. La coiffure « afro » de MakeHuman
+  a été écartée (elle ressemblait à une coupe courte et alourdissait le fichier). Pour garder `joueur.json` léger
+  (4,4 Mo au lieu de 6,4) : poids des os et rotations des animations en entiers, indices sur 16 bits, déformations du
+  visage ignorées sur les cheveux en dessous de 1,5 mm.
+
+**Retour du porteur du projet (même jour)** : il préfère **la cage d'avant** (stade de nuit, projecteurs, panneaux
+lumineux, cage en relief avec filet en losanges) : elle est remise, sans le mur blanc ni les photographes. On garde le **gros
+plan sur le tireur** et les **trois cases visibles en entier**. Le maillot des joueurs faisait « une robe » : il est
+raccourci, on voit le short en dessous (dans l'atelier, le maillot seul garde sa taille).
+
+**Encore un retour (même jour)** : **cage agrandie** (elle prend presque toute la largeur, le gardien est plus grand) et
+**maillot encore raccourci** (il s'arrête à la taille, nom et numéro un peu plus petits dans le dos).
+
+**Photo de modèle (même jour)** : le porteur du projet a envoyé une image d'un penalty (vue de derrière le tireur) en
+disant « je voudrais que ça ressemble à ça ». Fait, en gardant la grande cage : **public jusqu'au mur** (plus de projecteurs
+ni de panneaux lumineux), **deux stadiers en gilet** (orange, vert fluo), **mur blanc avec photographes** derrière le filet,
+**filet à mailles carrées**, pelouse plus verte avec du grain ; **gardien accroupi**, bras écartés vers le bas, prêt à
+plonger ; **tireur qui court** vers le ballon ; **ballon blanc à bandes rouges** (dessin original). On ne reprend ni le joueur,
+ni le maillot, ni le club de la photo. Le jeu reste dessiné : un rendu « comme une vraie photo » demanderait des images 3D
+faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus lourd et payant, à décider plus tard).
+
+## Essai en 3D (14 décembre, choix du porteur du projet)
+- Après la photo de modèle, le dessin à plat « ne convient pas ». Trois pistes proposées (3D, fond en image réaliste, dessin
+  animé soigné) : **il choisit la 3D**.
+- Essai sur une page à part, pour comparer : [`prototypes/tirs-au-but-3d.html`](prototypes/tirs-au-but-3d.html), page privée
+  https://claude.ai/artifact/2fzD4PH9ygJASwEzopeh4S . La version dessinée ne bouge pas.
+- Technique : **Three.js** (bibliothèque 3D gratuite, chargée depuis cdn.jsdelivr.net, version 0.170.0). Tout est fait dans
+  le code, sans fichier 3D à acheter : pelouse avec bandes, grain et lignes, cage aux vraies mesures (7,32 m × 2,44 m) avec
+  filet qui se gonfle, mur blanc et photographes, tribunes et environ 1 300 spectateurs qui sautent sur un but, deux
+  stadiers, lumière et ombres. Joueurs en 3D articulés (style « figurine »), avec **le maillot personnalisé enroulé sur le
+  buste** (nom et numéro dans le dos). Caméra derrière le tireur, cadrée comme la photo ; le tireur prend son élan et frappe,
+  le gardien plonge vraiment, le ballon tourne, confettis aux couleurs du tireur.
+- Si la 3D ne se charge pas (vieux téléphone), le jeu reprend tout seul la scène dessinée.
+- L'accueil reste dessiné pour l'instant. À vérifier sur son téléphone : la fluidité.
+- Figurines jugées « ridicules » (il veut un niveau « PES sur PlayStation 2 », pas plus) : **vrais personnages 3D gratuits**
+  à la place, validés sur images et vidéos (14 décembre). Corps : « Universal Base Characters » (homme) et animations :
+  « Universal Animation Library » (attente, course, sprint, accroupi, saut), toutes deux de **Quaternius, licence CC0**
+  (domaine public : gratuit, sans mention obligatoire ; on le crédite quand même). Les animations, faites pour un autre
+  squelette, sont transférées sur ce corps une fois pour toutes ; le tout tient dans `prototypes/joueur.json` (3,4 Mo ; format
+  glTF en JSON, car la page d'essai n'accepte pas les fichiers `.glb`).
+  - Un premier mannequin (pièces assemblées) a été écarté : « le buste fait de 3 morceaux ».
+  - Tenue peinte par le jeu sur le corps (maillot, short, chaussettes, chaussures, cheveux), visage et peau de la texture du
+    modèle teintés selon le joueur ; maillot un peu ample à la taille et reliefs adoucis, pour un dos homogène (demande).
+  - Frappe et plongeon dessinés dans le code par-dessus l'animation : armer, pied d'appui posé à côté du ballon (demande),
+    frappe, accompagnement ; le gardien plonge bras tendus vers le ballon, à la bonne hauteur, puis retombe.
+  - Page d'essai mise à jour le 14 décembre au soir. Reste à voir sur son téléphone : fluidité et temps de chargement.
+  - Premier essai sur son téléphone : « le gardien ne part pas là où on clique ». Cause : pendant le téléchargement du joueur,
+    le match tournait déjà mais l'écran montrait une scène 3D figée. Désormais la scène dessinée reste affichée (avec
+    « Chargement de la 3D… ») et la 3D prend le relais entre deux tirs, une fois prête.
+- 15 décembre : encore jugés « caricaturaux » (visages et frappe). Il demande plus de réalisme et choisit de commencer
+  par la **capture de mouvement** et **MakeHuman** :
+  - **Corps, visage, yeux, sourcils et cheveux : MakeHuman** (logiciel libre, éléments en **licence CC0**), homme jeune un
+    peu musclé, 1,84 m, peau claire teintée selon le joueur, cheveux courts dans sa couleur. Construit une fois pour toutes
+    par un script (hors du dépôt) : pose en T, squelette ramené aux mêmes noms d'os qu'avant ; les orteils sont fondus en
+    une forme de chaussure. Matériaux nommés `corps`, `yeux`, `sourcils`, `cheveux`.
+  - **Frappe : vraie capture de mouvement** (base de l'université Carnegie Mellon, enregistrement 11_01 « soccer kick »,
+    libre d'utilisation), de l'élan à l'accompagnement ; le jeu place le joueur pour que son pied arrive sur le ballon
+    (`CAPTURE` dans le prototype). Le plongeon du gardien reste dessiné dans le code (validé ; pas de plongeon dans la base).
+  - Les autres animations (attente, sprint, accroupi, saut) restent celles de Quaternius, transférées sur ce corps.
+  - `joueur.json` : 2,8 Mo. **Validé le 15 décembre** (« c'est très bien, on peut garder cette animation ») ; page d'essai mise à jour.
+  - 15 décembre, à sa demande : **plongeon du gardien refait** (toujours dessiné dans le code, la base de capture n'a
+    pas de plongeon de gardien). En trois temps : pas d'appel côté ballon depuis la position accroupie, poussée sur cette
+    jambe (l'autre genou monte), vol allongé bras tendus vers le ballon ; c'est le bassin qui suit une courbe en l'air
+    (le corps ne pivote plus autour des pieds), puis réception sur le côté, ballon ramené contre soi (`posesPlongeon`).
+    Pendant le vol du ballon, la caméra glisse un peu du côté du plongeon et monte, pour que le tireur ne cache plus le
+    gardien. Validé par le porteur du projet ; page d'essai mise à jour le 15 décembre.
+
+## Compte à rebours (14 décembre, décision du porteur du projet)
+- Pour tirer comme pour plonger, on a **5 secondes** (contre l'ordi comme entre amis ; 3 au départ, passé à 5 le 14 décembre à sa demande) : une pastille « 5, 4, 3, 2, 1 » et une barre
+  qui se vide en haut de la scène, un petit « tic » chaque seconde, en rouge avec une vibration à la dernière. Trop tard : la
+  zone est tirée au hasard. La durée se règle en une ligne (`DELAI` dans le prototype) ; à ajuster d'après les essais.
+
+## Image de départ (proposé le 14 décembre)
+- Le porteur du projet peut envoyer une photo ou une image pour améliorer les graphismes : soit elle sert de modèle (style,
+  couleurs, ambiance) et les dessins sont refaits à la main dans le jeu, soit elle est mise directement dans le jeu (seulement
+  une image à lui ou libre de droits, sans stade, club, marque ni joueur réels reconnaissables).
+
+## Graphismes revus (14 décembre, demande du porteur du projet)
+- **Stade de nuit** : ciel étoilé, deux projecteurs avec halos et faisceaux, tribunes pleines (public qui saute après un but,
+  flashs d'appareils photo), panneaux lumineux autour du terrain, pelouse tondue en bandes, en perspective.
+- **Cage en relief** (poteaux arrondis, filets sur les côtés, au fond et au-dessus).
+- **Joueurs plus détaillés** : ombres et plis sur le maillot, chaussettes et chaussures, gants de gardien, visage ; couleur de
+  peau, de cheveux et coiffure propres à chaque joueur (toujours les mêmes pour lui). Le gardien bouge en attendant le tir.
+- **Animations** : élan du tireur, ballon qui tourne et monte en courbe avec son ombre au sol, gardien qui se ramasse puis
+  plonge, caméra qui avance vers la cage ; sur un but : flash, filet qui se gonfle, confettis aux couleurs du tireur, écran qui
+  tremble ; sur un arrêt : étincelles et ballon repoussé.
+- **Tableau des scores** façon panneau lumineux, avec le maillot de chacun. Ballon dessiné en logo à l'accueil, et le stade
+  derrière les deux joueurs.
+- Les mouvements sont coupés si le téléphone demande moins d'animations (réglage d'accessibilité).
+
+## Vérifié le 14 décembre
+- Une partie complète contre l'ordi, et un duel complet entre deux téléphones simulés (11 messages échangés, 4-5 à la fin,
+  les deux joueurs voient le même résultat), sans erreur, dans un navigateur.
+- Les règles de fin : 3-0 après trois tirs chacun (fini), 5-5 (mort subite), 6-5 après le 6e tir d'Alice (pas fini tant que
+  Bob n'a pas tiré), 6-5 après les deux (fini), 0-4 après quatre tirs chacun (fini).
+
+## À décider par le porteur du projet
+- **Le nom** (difficile à changer ensuite ; vérifier marque à l'INPI, nom sur le Play Store, nom de domaine). « Tirs au
+  but » est un nom de travail, trop générique pour une marque.
+- **Football ou un autre sport ?** Le prototype est du football (cage, ballon rond). Un univers plus décalé est possible
+  (des animaux, des objets…) tant qu'il reste original.
+- **Faut-il un serveur ?** Pour un vrai jeu entre amis (lien direct, notification « à toi de jouer », tirs vraiment cachés,
+  liste de ses amis) il en faut un. Réutiliser celui de HandSlam (Supabase) ou en faire un à part : à décider, et à ne pas
+  faire depuis une session HandSlam.
+  - **Son souhait (15 décembre)** : ne plus passer par un code. Une fois le duel accepté et commencé, chacun a **24 h pour
+    jouer son tour**, et une **notification** prévient quand c'est son tour. Cela demande le serveur (comptes ou pseudos,
+    duels enregistrés, délai de 24 h, notifications) : choix à valider avec lui avant de commencer.
+  - **15 décembre : il choisit un serveur à part** (Supabase, séparé de HandSlam) et commence à créer l'organisation de son
+    côté.
+  - **15 décembre : projet Supabase du jeu créé** (organisation « Tirs au but », offre gratuite, Europe ; code du projet
+    `oihfdivzcayhabwyfzvf`). Identifiant anonyme par téléphone (« Allow anonymous sign-ins »). Étape 1 du serveur :
+    [`serveur/etape-1-duels.sql`](../serveur/etape-1-duels.sql) (table `duels`
+    fermée, fonctions `tab_creer`, `tab_duel`, `tab_rejoindre`, `tab_jouer`, `tab_mes_duels` ; tir caché à celui qui doit
+    plonger ; 24 h pour jouer sinon forfait ; défi non accepté en 24 h annulé), tests dans `tests-etape-1.sql`. Le jeu ne
+    s'en sert pas encore. **La page d'essai Claude ne peut pas parler à un serveur** : il faut une vraie adresse ;
+    proposé : un dépôt GitHub public à part avec GitHub Pages (gratuit), en attente de sa réponse. Notifications : plus tard.
+
+## Idées pour plus tard (rien de décidé)
+- Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
+- Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).
+- Des maillots à débloquer en gagnant (motifs rares), des chaussures, des gants de gardien, des stades (de nuit, sous la
+  neige, sur la plage) ; toujours de l'apparence, jamais d'avantage pour gagner.
+- Un petit championnat entre amis (classement des victoires), un tournoi à 8.
+- Commentaires et chants de supporters (sur le modèle des voix de HandSlam).
