@@ -138,10 +138,11 @@ begin
   return tab_vue(x, qui);
 end $$;
 
--- Jouer son tour : plonger sur le tir en attente (d), puis tirer le sien (s) si la séance continue.
+-- Jouer son tour : plonger sur le tir en attente (d), puis tirer le sien (s) si la séance continue. Les deux peuvent se
+-- faire en un appel ou en deux (d'abord le plongeon, pour voir le résultat, puis le tir).
 create or replace function public.tab_jouer(duel uuid, d int, s int default null, px int default null, py int default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare qui uuid := auth.uid(); x duels; moi int; n int; g smallint;
+declare qui uuid := auth.uid(); x duels; moi int; n int; g smallint; plonge boolean := false;
 begin
   if qui is null then raise exception 'non connecté'; end if;
   perform tab_echeances(qui);
@@ -153,9 +154,10 @@ begin
   if n > 0 and (x.tirs->-1->'d' is null or x.tirs->-1->'d' = 'null'::jsonb) then
     if not tab_zone(d) then raise exception 'zone invalide'; end if;
     x.tirs := jsonb_set(x.tirs, array[(n - 1)::text, 'd'], to_jsonb(d));
+    plonge := true;
   end if;
   g := tab_bilan(x.tirs);
-  if g is null then
+  if g is null and (s is not null or not plonge) then
     if not tab_zone(s) then raise exception 'zone invalide'; end if;
     x.tirs := x.tirs || jsonb_build_array(tab_tir(s, px, py));
   end if;

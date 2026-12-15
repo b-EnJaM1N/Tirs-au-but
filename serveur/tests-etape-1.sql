@@ -46,6 +46,15 @@ do $$ declare id uuid := (select (j->>'id')::uuid from v where k='c'); r jsonb; 
   end loop;
   perform pg_temp.ok((r->>'fini')::boolean and (r->>'gagnant')::int = 0 and jsonb_array_length(r->'tirs') = 6, 'victoire 3-0 après trois tirs chacun');
 end $$;
+-- plongeon puis tir en deux appels
+select pg_temp.qui('11111111-1111-1111-1111-111111111111');
+insert into v select 'c3', tab_creer('{"nom":"A"}', 2);
+select pg_temp.qui('22222222-2222-2222-2222-222222222222');
+select tab_rejoindre((j->>'id')::uuid, '{"nom":"B"}') from v where k='c3' \g /dev/null
+insert into v select 'p1', tab_jouer((j->>'id')::uuid, 0) from v where k='c3';
+select pg_temp.ok((select jsonb_array_length(j->'tirs') = 1 and (j->'tirs'->0->>'s')::int = 2 and (j->>'tour')::int = 1 from v where k='p1'), 'plongeon seul : résultat visible, toujours à B de tirer');
+insert into v select 'p2', tab_jouer((j->>'id')::uuid, null, 1) from v where k='c3';
+select pg_temp.ok((select jsonb_array_length(j->'tirs') = 2 and (j->>'tour')::int = 0 from v where k='p2'), 'puis le tir : à A');
 -- forfait après 24 h
 select pg_temp.qui('11111111-1111-1111-1111-111111111111');
 insert into v select 'c2', tab_creer('{"nom":"A"}', 1);

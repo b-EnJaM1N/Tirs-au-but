@@ -198,8 +198,17 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     [`serveur/etape-1-duels.sql`](../serveur/etape-1-duels.sql) (table `duels`
     fermée, fonctions `tab_creer`, `tab_duel`, `tab_rejoindre`, `tab_jouer`, `tab_mes_duels` ; tir caché à celui qui doit
     plonger ; 24 h pour jouer sinon forfait ; défi non accepté en 24 h annulé), tests dans `tests-etape-1.sql`. Le jeu ne
-    s'en sert pas encore. **La page d'essai Claude ne peut pas parler à un serveur** : il faut une vraie adresse ;
-    proposé : un dépôt GitHub public à part avec GitHub Pages (gratuit), en attente de sa réponse. Notifications : plus tard.
+    s'en sert pas encore. **La page d'essai Claude ne peut pas parler à un serveur** : il faut une vraie adresse.
+  - **15 décembre : le jeu a son propre dépôt public** (b-EnJaM1N/Tirs-au-but, choix du porteur du projet), en ligne sur
+    GitHub Pages : https://b-enjam1n.github.io/Tirs-au-but/ (officielle, branche `main`) et `/preview/` (autres branches).
+    Le robot de mise en ligne teste d'abord le serveur (`serveur/tests-etape-1.sql`). Les fichiers du prototype restent
+    aussi dans le dépôt de HandSlam (docs/prototypes) tant qu'il n'a pas décidé de les y retirer.
+  - **15 décembre : duels en ligne branchés.** « Défier un ami » : on tire, puis on envoie un **lien** (`?duel=…`) ; l'ami
+    l'ouvre, crée son maillot s'il n'en a pas, plonge et tire ; ensuite chacun retrouve le duel dans « Matchs en cours »
+    (« Jouer » quand c'est son tour). Plongeon et tir partent en deux appels (`tab_jouer` avec `d` seul, puis `s`), pour
+    voir le résultat avant de tirer. 24 h pour jouer, sinon forfait ; défi non accepté en 24 h : annulé. Sans serveur
+    (page d'essai Claude, pas de réseau), le jeu revient aux codes à recopier. Testé avec deux téléphones simulés et la
+    vraie base SQL en local. Reste : les **notifications** « à toi de jouer » (pour l'instant, il faut ouvrir le jeu).
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
