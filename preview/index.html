@@ -221,7 +221,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <p class="doux" id="bonjour">Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : à chaque tir, trois choix, gauche, milieu ou droite.</p>
   <nav class="menu" aria-label="Menu">
     <button class="hub" id="b-ordi"><span class="hub-i" aria-hidden="true">🤖</span><span><b>Contre l'ordi</b><small>Une séance tout de suite : 5 tirs chacun, puis mort subite</small></span></button>
-    <button class="hub" id="b-defier"><span class="hub-i" aria-hidden="true">🤝</span><span><b>Défier un ami</b><small>Chacun son tour, quand il veut : vous vous envoyez un code</small></span></button>
+    <button class="hub" id="b-defier"><span class="hub-i" aria-hidden="true">🤝</span><span><b>Défier un ami</b><small>Chacun son tour, 24 h pour jouer : envoie-lui un lien</small></span></button>
     <button class="hub" id="b-encours"><span class="hub-i" aria-hidden="true">📋</span><span><b>Matchs en cours<span class="pastille" id="pastille-encours" hidden></span></b><small id="encours-resume">Tes duels entre amis, et les codes reçus</small></span></button>
     <button class="hub" id="b-maillot"><span class="hub-i" aria-hidden="true">👕</span><span><b>Mon maillot</b><small>Couleurs, motif, ton nom et ton numéro dans le dos</small></span></button>
   </nav>
@@ -624,6 +624,7 @@ function depuisCode(texte) {
   } catch { return null; }
 }
 function rangerDuel(duel) {
+  if (duel.enLigne) return; // les duels en ligne sont gardés par le serveur
   const duels = lire('duels', {});
   const adv = duel.joueurs[1 - duel.moi];
   const b = bilan(duel.tirs);
@@ -637,6 +638,64 @@ function aQuiLeTour(duel) {
   return k % 2; // le prochain tireur
 }
 
+/* ---------- Serveur des duels (Supabase à part, voir serveur/ dans le dépôt) ---------- */
+/* Chaque téléphone a un identifiant anonyme. La clé « publishable » est publique par nature (aucun secret ici). Sans
+   serveur (pas de réseau, page d'essai), le jeu revient aux codes à recopier. */
+const SERVEUR = 'https://oihfdivzcayhabwyfzvf.supabase.co', CLE_PUBLIQUE = 'sb_publishable_a7CHGy0_jFtDaRopZfYR9A_T0v8L1MX';
+let session = lire('session', null);
+async function appel(chemin, corps, jeton) {
+  const r = await fetch(SERVEUR + chemin, { method: 'POST', body: JSON.stringify(corps),
+    headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json', ...(jeton ? { Authorization: 'Bearer ' + jeton } : {}) } });
+  const texte = await r.text(); let o = null;
+  try { o = texte ? JSON.parse(texte) : null; } catch { /* rien */ }
+  if (!r.ok) { const e = new Error(o?.message || o?.msg || o?.error_description || 'erreur ' + r.status); e.statut = r.status; throw e; }
+  return o;
+}
+function garderSession(o) {
+  session = { access_token: o.access_token, refresh_token: o.refresh_token, expires_at: o.expires_at || Date.now() / 1000 + (o.expires_in || 3600) };
+  ecrire('session', session); return session.access_token;
+}
+async function connecte() {
+  if (session && session.expires_at > Date.now() / 1000 + 60) return session.access_token;
+  if (session?.refresh_token) {
+    try { return garderSession(await appel('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token })); }
+    catch (e) { if (!e.statut || e.statut >= 500) throw e; } // jeton refusé : nouvel identifiant
+  }
+  return garderSession(await appel('/auth/v1/signup', { data: {} }));
+}
+async function serveur(nom, args) {
+  try { return await appel('/rest/v1/rpc/' + nom, args, await connecte()); }
+  catch (e) { if (e.statut !== 401) throw e; session = { ...session, expires_at: 0 }; return appel('/rest/v1/rpc/' + nom, args, await connecte()); }
+}
+const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m });
+const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
+/* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
+const depuisServeur = (v) => ({
+  mode: 'ami', enLigne: true, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m) }),
+  tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null })),
+});
+let duelsEnLigne = lire('duels-en-ligne', []);
+function rafraichirDuels() {
+  if (!session) return;
+  serveur('tab_mes_duels', {}).then((l) => {
+    duelsEnLigne = Array.isArray(l) ? l : []; ecrire('duels-en-ligne', duelsEnLigne);
+    if (!$('accueil').hidden || !$('encours').hidden) dessinerDuels();
+  }).catch(() => { /* hors ligne : on garde la dernière liste */ });
+}
+function lienDuel(id) { return location.origin + location.pathname + '?duel=' + id; }
+function ouvrirDuelEnLigne(id) {
+  avecMaillot(async () => {
+    try {
+      let v = await serveur('tab_duel', { duel: id });
+      if (v && v.moi === null) v = await serveur('tab_rejoindre', { duel: id, profil: monProfil() });
+      if (!v) { accueil('Ce duel est introuvable.'); return; }
+      if (v.moi === null) { accueil(v.fini ? 'Ce duel est terminé.' : 'Ce duel a déjà ses deux joueurs.'); return; }
+      partie = depuisServeur(v); tourAmi();
+    } catch { accueil('Pas de connexion au serveur des duels : réessaie dans un moment.'); }
+  });
+}
+
 /* ---------- Écrans ---------- */
 function montrer(id) {
   for (const e of ['accueil', 'atelier', 'match', 'encours']) $(e).hidden = e !== id;
@@ -644,7 +703,7 @@ function montrer(id) {
 }
 
 let afficheJoueurs = null;
-function accueil() {
+function accueil(message) {
   partie = null;
   montrer('accueil');
   const riv = RIVAUX[hasard(RIVAUX.length)];
@@ -653,21 +712,30 @@ function accueil() {
   if (window.S3?.affiche) window.S3.affiche(moi, riv); // en 3D, si elle est chargée
   $('bonjour').textContent = moi.nom ? 'Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : à chaque tir, trois choix, gauche, milieu ou droite.'
     : 'Cinq tirs chacun, puis mort subite. Commence par créer ton maillot : il te suit dans tous tes duels.';
+  if (message) $('bonjour').textContent = message;
   $('son').textContent = sonActif ? '🔊' : '🔇';
   $('son').setAttribute('aria-pressed', String(sonActif));
+  dessinerDuels(); rafraichirDuels();
+}
+function dessinerDuels() {
   // matchs en cours : ceux à jouer d'abord, puis ceux en attente de l'ami, puis les terminés
   const rang = (d) => d.fini ? 2 : d.aMoi ? 0 : 1;
-  const duels = Object.entries(lire('duels', {})).sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 12);
+  const enLigne = duelsEnLigne.map((v) => {
+    const adv = v.joueurs[1 - v.moi], t = v.tirs.map((x) => ({ s: x.s, d: x.d }));
+    return ['L' + v.id, { enLigne: true, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && v.tour === v.moi, fini: v.fini,
+      quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !adv, forfait: v.forfait, annule: v.fini && !adv }];
+  });
+  const duels = [...enLigne, ...Object.entries(lire('duels', {}))].sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 15);
   const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
   $('encours-resume').textContent = !enCours ? 'Aucun pour l\'instant. Tes duels entre amis s\'afficheront ici'
     : `${enCours} match${enCours > 1 ? 's' : ''} en cours` + (aJouer ? ` · ${aJouer === 1 ? 'un est' : aJouer + ' sont'} à toi de jouer` : ' · en attente de tes amis');
   $('pastille-encours').hidden = !aJouer; $('pastille-encours').textContent = aJouer;
   $('mes-duels').innerHTML = !duels.length ? '<p class="doux">Pas encore de match entre amis. Touche « Défier un ami » sur l\'accueil, ou colle ici le code qu\'un ami t\'a envoyé.</p>' : duels.map(([id, d]) => {
-    const b = depuisCode(d.code); const sc = b ? bilan(b.tirs).buts : [0, 0];
-    const etat = d.fini ? 'Terminé' : d.aMoi ? 'À toi de jouer' : `En attente de ${echap(d.adv || 'ton ami')}`;
+    const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
+    const etat = d.annule ? 'Annulé : ton ami n\'est pas venu à temps' : d.fini ? (d.forfait ? 'Terminé (forfait)' : 'Terminé') : d.aMoi ? 'À toi de jouer' : `En attente de ${echap(d.adv || 'ton ami')}`;
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
-      <div class="infos"><b>${echap(d.adv || 'Ami (pas encore venu)')}</b><span>${etat}${b && b.tirs.length ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
-      <button class="second petit" data-duel="${echap(id)}">${d.fini ? 'Revoir' : d.aMoi ? 'Jouer' : 'Code'}</button></div>`;
+      <div class="infos"><b>${echap(d.adv || 'Ami (pas encore venu)')}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
+      <button class="second petit" data-duel="${echap(id)}">${d.fini ? 'Revoir' : d.aMoi ? 'Jouer' : d.enLigne ? (d.attente ? 'Lien' : 'Voir') : 'Code'}</button></div>`;
   }).join('');
 }
 
@@ -913,10 +981,17 @@ function finDeMatch() {
 
 /* --- Duel entre amis, chacun son tour --- */
 function nouveauDuel() {
-  avecMaillot(() => {
-    partie = { mode: 'ami', id: Math.random().toString(36).slice(2, 10), joueurs: [{ u: moi.u, nom: moi.nom, m: moi.m }, null], moi: 0, tirs: [] };
+  avecMaillot(async () => {
+    let enLigne = false;
+    try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
+    partie = { mode: 'ami', enLigne, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
     tourAmi();
   });
+}
+/* Envoie un coup au serveur et met la partie à jour ; en cas d'échec, on le dit et on revient à l'accueil. */
+async function coupEnLigne(p, nom, args) {
+  try { const v = await serveur(nom, args); Object.assign(p, depuisServeur(v)); return true; }
+  catch { if (partie === p) accueil('Le coup n\'a pas pu être envoyé (pas de connexion ?). Rouvre le duel pour rejouer ce tour.'); return false; }
 }
 function ouvrirCode(texte) {
   const d = depuisCode(texte); if (!d) return false;
@@ -934,6 +1009,12 @@ async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
   ouvrirMatch(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}`);
   const k = p.tirs.length, dernier = p.tirs[k - 1];
+  if (p.enLigne && p.fini && !bilan(p.tirs).fini) { // délai de 24 h dépassé
+    const gagne = p.gagnant === p.moi;
+    consigne(p.gagnant === null ? 'Duel annulé' : gagne ? 'Victoire par forfait' : 'Défaite par forfait',
+      p.gagnant === null ? 'Ton ami n\'a pas répondu à temps.' : gagne ? `${adv()} n'a pas joué à temps.` : 'Tu n\'as pas joué à temps (24 h).');
+    return;
+  }
   // 1. Revoir mon dernier tir, maintenant que l'ami a plongé.
   if (dernier && dernier.d !== null && (k - 1) % 2 === p.moi) {
     consigne('Ton tir précédent…', `${adv()} a choisi où plonger.`);
@@ -951,7 +1032,9 @@ async function tourAmi() {
     placer(...acteurs(p, p.tirs.length - 1));
     rangerDuel(p);
     consigne(`${adv()} a tiré !`, 'Touche la cage là où tu plonges.');
-    enAttente.d = await choisirZone(); if (partie !== p) return;
+    const d = await choisirZone(); if (partie !== p) return;
+    if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d }))) return; } // le serveur révèle son tir
+    else enAttente.d = d;
     consigne(''); await jouerTir(p.tirs.length - 1); if (partie !== p) return;
     rangerDuel(p);
     if (bilan(p.tirs).fini) { finDeMatch(); return; }
@@ -961,12 +1044,17 @@ async function tourAmi() {
   placer(...acteurs(p, p.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
   consigne('À toi de tirer', p.joueurs[1 - p.moi] ? `${adv()} découvrira ton tir en plongeant.` : 'Ton ami découvrira ton tir en plongeant.');
   const s = await choisirZone(); if (partie !== p) return;
-  p.tirs.push({ s, d: null, p: pointChoisi });
+  if (p.enLigne) {
+    const [px, py] = enCentiemes(pointChoisi);
+    if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: monProfil(), s, px, py })))) return;
+    if (partie !== p) return;
+  } else p.tirs.push({ s, d: null, p: pointChoisi });
   anime($('tireur'), [{ transform: 'none' }, { transform: 'translate(12%, -2%)' }], { duration: 400, easing: 'ease-out' });
   consigne(`Tir préparé ${ZONES[s]}`, 'Le résultat, quand ton ami aura plongé.');
   tableau(); rangerDuel(p); montrerEnvoi(false);
 }
 function montrerEnvoi(final) {
+  if (partie?.enLigne) { montrerLien(final); return; }
   const p = partie, code = versCode(p), adv = p.joueurs[1 - p.moi] ? nomDe(p.joueurs[1 - p.moi]) : 'ton ami';
   const message = final
     ? `⚽ Tirs au but : le duel est fini, viens voir le résultat ! Dans le jeu, touche « J'ai reçu un code » et colle ce message.\n${code}`
@@ -982,6 +1070,31 @@ function montrerEnvoi(final) {
     catch { const sel = getSelection(); const r = document.createRange(); r.selectNodeContents($('e-code')); sel.removeAllRanges(); sel.addRange(r); $('e-copier').textContent = 'Sélectionné : copie-le'; }
   });
   if (!final) $('e-accueil').addEventListener('click', () => accueil());
+}
+
+/* Duel en ligne : l'ami reçoit un lien (une seule fois) ; ensuite chacun retrouve le duel dans « Matchs en cours ». */
+function montrerLien(final) {
+  const p = partie, e = $('envoi'), ami = p.joueurs[1 - p.moi];
+  if (final) { e.hidden = true; return; }
+  e.hidden = false;
+  if (ami) {
+    e.innerHTML = `<b>C'est à ${echap(nomDe(ami))} de jouer</b>
+      <p class="doux">Il a 24 h pour jouer, sinon il perd par forfait. Tu retrouveras le duel dans « Matchs en cours ».</p>
+      <div class="ligne"><button class="second" id="e-accueil">Accueil</button></div>`;
+  } else {
+    const message = `⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`;
+    e.innerHTML = `<b>Envoie ce lien à ton ami</b>
+      <p class="doux">Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.</p>
+      <div class="code" id="e-code"></div>
+      <div class="ligne">${navigator.share ? '<button id="e-partager">Envoyer</button>' : ''}<button ${navigator.share ? 'class="second" ' : ''}id="e-copier">Copier</button><button class="second" id="e-accueil">Accueil</button></div>`;
+    $('e-code').textContent = message;
+    if (navigator.share) $('e-partager').addEventListener('click', () => navigator.share({ text: message }).catch(() => { /* annulé */ }));
+    $('e-copier').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(message); $('e-copier').textContent = 'Copié ✓'; }
+      catch { const sel = getSelection(); const r = document.createRange(); r.selectNodeContents($('e-code')); sel.removeAllRanges(); sel.addRange(r); $('e-copier').textContent = 'Sélectionné : copie-le'; }
+    });
+  }
+  $('e-accueil').addEventListener('click', () => accueil());
 }
 
 /* ---------- Boutons ---------- */
@@ -1002,8 +1115,14 @@ $('r-ok').addEventListener('click', () => {
 });
 $('mes-duels').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-duel]'); if (!b) return;
+  audio();
+  if (b.dataset.duel.startsWith('L')) {
+    const v = duelsEnLigne.find((x) => 'L' + x.id === b.dataset.duel);
+    if (v && !v.fini && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch('Duel contre un ami'); montrerLien(false); consigne('En attente de ton ami'); return; }
+    ouvrirDuelEnLigne(b.dataset.duel.slice(1)); return;
+  }
   const d = lire('duels', {})[b.dataset.duel]; if (!d) return;
-  audio(); ouvrirCode(d.code);
+  ouvrirCode(d.code);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('boite-recu').hidden) $('boite-recu').hidden = true;
@@ -1016,7 +1135,9 @@ window.TAB = { maillotSur, apparence, nomDe, calme, dernierPlacement: () => dern
 $('ballon').innerHTML = ballonSVG();
 $('decor').innerHTML = decorSVG({ pre: 's' });
 document.querySelector('h1 .logo').innerHTML = ballonSVG();
-accueil();
+const invitation = new URLSearchParams(location.search).get('duel');
+if (invitation && /^[0-9a-f-]{36}$/.test(invitation)) { try { history.replaceState(null, '', location.pathname); } catch { /* rien */ } accueil(); ouvrirDuelEnLigne(invitation); }
+else accueil();
 }
 </script>
 <script type="module">
