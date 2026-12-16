@@ -160,6 +160,9 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .effectif > button small { display: block; color: var(--doux); font-size: 13px; }
 .effectif > button::after { content: '▾'; color: var(--or); font-size: 20px; transition: transform .2s; }
 .effectif > button[aria-expanded=true] { box-shadow: 0 0 0 3px var(--or); } .effectif > button[aria-expanded=true]::after { transform: rotate(180deg); }
+.jauge { width: 100%; accent-color: var(--or); height: 34px; }
+.jauge-v { color: var(--or); font-family: var(--titre); }
+#j-num { max-width: 110px; }
 .j-editeur { background: rgba(255,255,255,.035); border-radius: 12px; padding: 4px 12px 12px; margin-bottom: 6px; }
 .portrait { align-self: center; width: 220px; height: 280px; border-radius: 16px; overflow: hidden; background: #0d2a18; }
 .portrait canvas, .portrait svg { width: 100%; height: 100%; display: block; }
@@ -450,9 +453,11 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <div class="j-editeur" id="j-editeur" hidden>
     <div class="portrait" id="j-portrait"></div>
     <label class="champ"><span id="j-nom-titre">Nom (au dos)</span><input type="text" id="j-nom" maxlength="12" placeholder="Sans nom : juste son numéro"></label>
+    <label class="champ">Numéro<input type="number" id="j-num" min="1" max="99" inputmode="numeric"></label>
+    <p class="doux" id="j-num-msg" aria-live="polite"></p>
     <fieldset><legend>Niveau <small class="doux" id="j-budget"></small></legend><div class="choix etoiles" id="j-niv"></div><p class="doux" id="j-niv-effet"></p></fieldset>
-    <fieldset><legend>Taille</legend><div class="choix mots" id="j-t"></div></fieldset>
-    <fieldset><legend>Corpulence</legend><div class="choix mots" id="j-c"></div></fieldset>
+    <fieldset><legend>Taille <b class="jauge-v" id="j-t-v"></b></legend><input type="range" class="jauge" id="j-t" min="155" max="215" step="1" aria-label="Taille en centimètres"></fieldset>
+    <fieldset><legend>Poids <b class="jauge-v" id="j-po-v"></b> <small class="doux" id="j-silhouette"></small></legend><input type="range" class="jauge" id="j-po" min="45" max="130" step="1" aria-label="Poids en kilos"></fieldset>
     <fieldset><legend>Coiffure</legend><div class="choix mots" id="j-co"></div></fieldset>
     <fieldset><legend>Couleur des cheveux</legend><div class="choix" id="j-ch"></div></fieldset>
     <fieldset><legend>Couleur de peau</legend><div class="choix" id="j-p"></div></fieldset>
@@ -644,10 +649,18 @@ const CHEVEUX = ['#1d1612', '#3b2a1d', '#6b4423', '#b07a3c', '#e0c27a', '#2a2a2a
 const COIFFURES = ['cheveux', 'cheveux_short03', 'cheveux_short04', 'cheveux_long01', 'cheveux_ponytail01', 'cheveux_braid01'];
 function graine(t) { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* Équipe personnalisée (choix du 16 décembre) : un nom d'équipe et 6 joueurs, les 5 tireurs dans l'ordre puis le gardien.
-   Chaque joueur : [nom, taille 0-2, corpulence 0-2, coiffure 0-6, couleur des cheveux 0-6, peau 0-4, célébration 0-3, niveau 1-5]
-   (même format sur le téléphone, dans les codes de duel et sur le serveur). */
-const TAILLES = ['Petit', 'Moyen', 'Grand']; // tireurs 1,62 / 1,69 / 1,76 m ; gardien 1,98 / 2,06 / 2,14 m
-const CORPULENCES = ['Mince', 'Normal', 'Costaud'];
+   Chaque joueur : [nom, taille, poids, coiffure 0-6, couleur des cheveux 0-6, peau 0-4, célébration 0-7, niveau 1-5,
+   place dans l'effectif 0-7, numéro 1-99] (même format sur le téléphone, dans les codes de duel et sur le serveur).
+   Taille en cm (155 à 215) et poids en kg (45 à 130), au choix depuis le 16 décembre, seulement pour l'apparence ;
+   avant : taille 0-2 (petit, moyen, grand) et corpulence 0-2 (mince, normal, costaud), encore comprises (`mesures`). */
+const TAILLE_MIN = 155, TAILLE_MAX = 215, POIDS_MIN = 45, POIDS_MAX = 130;
+const mesure = (v, min, max) => (Number.isInteger(v) && (v >= 0 && v <= 2 || v >= min && v <= max) ? v : 1);
+// taille (cm) et poids (kg) d'un joueur ; une ancienne valeur 0-2 est convertie (le gardien était plus grand)
+function mesures(perso, gardien) {
+  const t = perso?.[1] ?? 1, p = perso?.[2] ?? 1;
+  const cm = t <= 2 ? (gardien ? [198, 206, 214] : [162, 169, 176])[t] : t;
+  return { cm, kg: p <= 2 ? Math.round([19, 23, 29][p] * (cm / 100) ** 2) : p };
+}
 const COIFFURES_NOMS = ['Courts', 'Mèche', 'Très courts', 'Longs', 'Queue de cheval', 'Tresses', 'Rasé'];
 const COUPES_2D = [0, 0, 2, 3, 3, 4, 2]; // dessin des cheveux de l'affiche dessinée, pour chaque coiffure
 const CELEBRATIONS_NOMS = [['', 'Au hasard'], ['poing', 'Poing serré'], ['index', 'Index vers le ciel'], ['rageur', 'Poings rageurs'], ['glissade', 'Glissade à genoux'], ['avion', "L'avion"], ['saut', 'Saut poing levé'], ['oreille', "Main à l'oreille"]];
@@ -656,8 +669,9 @@ function entier(v, max, defaut) { return Number.isInteger(v) && v >= 0 && v <= m
 function texteSur(t, n) { return String(t ?? '').replace(/[<>&"]/g, '').trim().slice(0, n); }
 function joueurSur(x) {
   const a = Array.isArray(x) ? x : [], niv = entier(a[7], 5, 3);
-  return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
+  return [texteSur(a[0], 12), mesure(a[1], TAILLE_MIN, TAILLE_MAX), mesure(a[2], POIDS_MIN, POIDS_MAX), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
 }
+const numeroSur = (v) => (Number.isInteger(v) && v >= 1 && v <= 99 ? v : 0);
 /* L'équipe d'un profil (celle d'un match) : les 6 joueurs alignés, 5 tireurs dans l'ordre de passage puis le gardien ;
    chacun porte en 9e case sa place dans l'effectif (0 à 4, 6 et 7 : joueurs de champ ; 5 : le gardien). */
 function equipeSure(e) {
@@ -666,7 +680,8 @@ function equipeSure(e) {
   // niveaux : 18 points pour les 6 joueurs alignés ; au-delà, tout le monde revient à 3
   if (j.reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 3; });
   const places = e.j.slice(0, 6).map((x) => (Array.isArray(x) ? entier(x[8], 7, -1) : -1));
-  if (places.every((q, i) => q >= 0 && (i === 5) === (q === 5)) && new Set(places).size === 6) j.forEach((x, i) => x.push(places[i]));
+  const ok = places.every((q, i) => q >= 0 && (i === 5) === (q === 5)) && new Set(places).size === 6;
+  j.forEach((x, i) => { const num = numeroSur(e.j[i]?.[9]); if (ok || num) x.push(ok ? places[i] : null); if (num) x.push(num); });
   return { n: texteSur(e.n, 16), j };
 }
 /* L'effectif (sur le téléphone, décision du 16 décembre) : 8 joueurs, 7 de champ (places 0 à 4, 6 et 7) et le gardien
@@ -676,12 +691,22 @@ function effectifSur(e, qui) {
   if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
   const defaut = e.j.length < 8 ? equipeParDefaut(qui) : null; // effectif d'avant la compo : 2 remplaçants en plus
   const j = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => joueurSur(e.j[i] ?? defaut.j[i]));
+  // taille et poids en clair (les anciennes valeurs 0-2 converties) ; chaque joueur garde sa place (9e case)
+  j.forEach((x, i) => { const m = mesures(x, i === 5); x[1] = m.cm; x[2] = m.kg; x[8] = i; });
+  // numéros : le joueur lui-même porte celui de son maillot ; deux joueurs n'ont jamais le même
+  const pris = new Set([maillotSur(qui.m).num]);
+  j[0][9] = maillotSur(qui.m).num;
+  [5, 1, 2, 3, 4, 6, 7].forEach((i) => {
+    let n = numeroSur(e.j[i]?.[9]) || equipier({ ...qui, e: null }, i === 5 ? 'g' : i).m.num;
+    for (let k = 1; pris.has(n); k++) n = k;
+    pris.add(n); j[i][9] = n;
+  });
   const o = Array.isArray(e.o) && e.o.length === 5 && new Set(e.o).size === 5 && e.o.every((q) => TERRAIN.includes(q)) ? [...e.o] : [0, 1, 2, 3, 4];
   // 18 points pour les 6 joueurs alignés ; au-delà, les alignés reviennent à 3
   if ([...o, 5].reduce((t, i) => t + j[i][7], 0) > BUDGET) [...o, 5].forEach((i) => { j[i][7] = 3; });
   return { n: texteSur(e.n, 16), j, o };
 }
-const alignee = (e) => ({ n: e.n, j: [...e.o.map((i) => [...e.j[i], i]), [...e.j[5], 5]] });
+const alignee = (e) => ({ n: e.n, j: [...e.o, 5].map((i) => [...e.j[i].slice(0, 8), i, e.j[i][9]]) });
 const banc = (e) => TERRAIN.filter((i) => !e.o.includes(i));
 const etoilesAlignees = (e, o = e.o) => [...o, 5].reduce((t, i) => t + e.j[i][7], 0);
 // le joueur choisi pour ce rôle (tireur 1 à 5 ou gardien), s'il a une équipe personnalisée
@@ -703,10 +728,12 @@ function apparence(j) {
   const poidsCoiffures = peau >= 3 ? [3, 2, 3, .6, .6, 2] : [3, 3, 2, 1.2, 1, .3];
   let tirage = r() * poidsCoiffures.reduce((a, b) => a + b, 0), n = 0;
   while (n < COIFFURES.length - 1 && (tirage -= poidsCoiffures[n]) > 0) n++;
-  if (!perso) return { peau: PEAUX[peau], cheveux, coupe: (h >>> 7) % 5, visage, coiffure: COIFFURES[n], taille: 1, celebration: '' };
-  // corpulence : variantes « mince » et « costaud » du fichier des joueurs 3D
-  visage.mince = perso[2] === 0 ? 1 : 0; visage.costaud = perso[2] === 2 ? 1 : 0;
-  return { peau: PEAUX[peau], cheveux, coupe: COUPES_2D[perso[3]], visage, coiffure: COIFFURES[perso[3]] || 'rase', taille: perso[1], celebration: CELEBRATIONS_NOMS[perso[6]][0] };
+  const gardien = /·g$/.test(j?.u || '');
+  if (!perso) return { peau: PEAUX[peau], cheveux, coupe: (h >>> 7) % 5, visage, coiffure: COIFFURES[n], taille: gardien ? 206 : 169, imc: 23, celebration: '' };
+  // silhouette selon la taille et le poids (indice de masse corporelle) : variantes « mince » et « costaud » des joueurs 3D
+  const { cm, kg } = mesures(perso, gardien), imc = kg / (cm / 100) ** 2;
+  visage.mince = Math.min(1, Math.max(0, (23 - imc) / 4)); visage.costaud = Math.min(1, Math.max(0, (imc - 23) / 6));
+  return { peau: PEAUX[peau], cheveux, coupe: COUPES_2D[perso[3]], visage, coiffure: COIFFURES[perso[3]] || 'rase', taille: cm, imc, celebration: CELEBRATIONS_NOMS[perso[6]][0] };
 }
 // l'équipe telle qu'elle était avant la personnalisation (tirée de l'identifiant), pour partir de là
 function equipeParDefaut(j) {
@@ -726,9 +753,10 @@ function equipier(j, n) {
   if (q === 0) return perso ? { ...j, perso } : j;
   // un coéquipier sans nom n'a que son numéro dans le dos
   const m = maillotSur(j.m), id = (j.u || j.nom || 'x'), nom = perso?.[0], qui = { coequipier: !nom, nom: nom || j.nom, perso };
-  if (q === 'g' || q === 5) return { ...j, ...qui, u: id + '·g', m: { ...m, num: 1 } };
+  const choix = numeroSur(perso?.[9]); // numéro choisi (16 décembre), sinon un numéro tiré de l'identifiant
+  if (q === 'g' || q === 5) return { ...j, ...qui, u: id + '·g', m: { ...m, num: choix || 1 } };
   const libres = NUMEROS.filter((x) => x !== m.num).sort((a, b) => graine(id + a) - graine(id + b));
-  return { ...j, ...qui, u: id + '·' + q, m: { ...m, num: libres[q < 5 ? q - 1 : q - 2] } };
+  return { ...j, ...qui, u: id + '·' + q, m: { ...m, num: choix || libres[q < 5 ? q - 1 : q - 2] } };
 }
 if (moi) moi.e = effectifSur(moi.e, moi) || undefined;
 // pour le tir n° k : [tireur, gardien]
@@ -1095,7 +1123,7 @@ function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
 }
 const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
 function dessinerVestiaire() {
-  const st = stats, e = moi.e || equipeParDefaut(moi), arrets = st.arrets;
+  const st = stats, e = moi.e || effectifSur(equipeParDefaut(moi), moi), arrets = st.arrets;
   $('v-equipe-nom').textContent = e.n || '';
   $('v-face').innerHTML = svgMaillot(moi.m); $('v-dos').innerHTML = svgMaillot(moi.m, { dos: true, nom: moi.nom || 'TON NOM' });
   const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
@@ -1183,8 +1211,8 @@ let brouillon = null, apresAtelier = null, choisi = null; // choisi : le joueur 
 const EDITEUR = $('j-editeur');
 function atelier(suite, joueur) {
   apresAtelier = suite || null;
-  const e = moi.e || equipeParDefaut(moi);
-  brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]), o: [...e.o] } };
+  const e = moi.e || effectifSur(equipeParDefaut(moi), moi);
+  brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]), o: [...e.o] }, numAvant: maillotSur(moi.m).num }; messageNumero = '';
   $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num; $('m-equipe').value = brouillon.e.n;
   montrer('atelier'); choisi = joueur ?? null;
   ongletAtelier(joueur !== undefined ? 'joueurs' : 'maillot'); dessinerAtelier();
@@ -1224,8 +1252,9 @@ function dessinerJoueurs() {
   $('j-niv-effet').textContent = gardien
     ? `Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`
     : `Lucarne ratée ${['1 fois sur 4', '1 fois sur 5', '1 fois sur 6', '1 fois sur 8', '1 fois sur 10'][x[7] - 1]}.${x[7] <= 2 ? ` Tir en bas ou au milieu raté 1 fois sur ${x[7] === 1 ? 10 : 20}.` : ''}`;
-  boutons('j-t', TAILLES.map((t, i) => `${t} · ${gardien ? ['1,98', '2,06', '2,14'][i] : ['1,62', '1,69', '1,76'][i]}`), x[1], 'tail');
-  boutons('j-c', CORPULENCES, x[2], 'corp');
+  $('j-num').value = choisi === 0 ? brouillon.m.num : x[9];
+  $('j-num-msg').textContent = messageNumero; $('j-num-msg').hidden = !messageNumero;
+  $('j-t').value = x[1]; $('j-po').value = x[2]; afficherMesures();
   boutons('j-co', COIFFURES_NOMS, x[3], 'coif');
   pastilles('j-ch', CHEVEUX, x[4], 'chev');
   pastilles('j-p', PEAUX, x[5], 'peau');
@@ -1254,10 +1283,10 @@ $('atelier').addEventListener('click', (e) => {
   if (b.dataset.motif) { brouillon.m.motif = b.dataset.motif; dessinerAtelier(); }
   if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); }
   if (b.dataset.onglet) ongletAtelier(b.dataset.onglet);
-  if (b.dataset.joueur) { const n = Number(b.dataset.joueur); choisi = choisi === n ? null : n; dessinerJoueurs(); if (choisi !== null) document.querySelector(`[data-joueur="${n}"]`).scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' }); }
+  if (b.dataset.joueur) { const n = Number(b.dataset.joueur); choisi = choisi === n ? null : n; messageNumero = ''; dessinerJoueurs(); if (choisi !== null) document.querySelector(`[data-joueur="${n}"]`).scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' }); }
   if (b.dataset.niv) { brouillon.e.j[choisi][7] = Number(b.dataset.niv); dessinerJoueurs(); }
   const x = brouillon.e.j[choisi];
-  ['tail', 'corp', 'coif', 'chev', 'peau', 'cel'].forEach((cle, i) => { if (b.dataset[cle] !== undefined) { x[i + 1] = Number(b.dataset[cle]); dessinerJoueurs(); } });
+  [['coif', 3], ['chev', 4], ['peau', 5], ['cel', 6]].forEach(([cle, i]) => { if (b.dataset[cle] !== undefined) { x[i] = Number(b.dataset[cle]); dessinerJoueurs(); } });
 });
 $('j-nom').addEventListener('input', () => {
   const nom = texteSur($('j-nom').value, 12);
@@ -1265,15 +1294,49 @@ $('j-nom').addEventListener('input', () => {
   const b = $('j-liste').querySelector(`[data-joueur="${choisi}"] b.nom`); if (b) b.textContent = nom || (choisi === 5 ? 'Gardien' : 'N° ' + joueurDuBrouillon(choisi).m.num);
   clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 400); // le nom au dos, sans redessiner à chaque lettre
 });
+// taille et poids : des jauges (16 décembre), seulement pour l'apparence
+function afficherMesures() {
+  const x = brouillon.e.j[choisi], imc = x[2] / (x[1] / 100) ** 2;
+  $('j-t-v').textContent = (x[1] / 100).toFixed(2).replace('.', ',') + ' m'; $('j-po-v').textContent = x[2] + ' kg';
+  $('j-silhouette').textContent = '· ' + (imc < 18.5 ? 'très mince' : imc < 21 ? 'mince' : imc < 25.5 ? 'athlétique' : imc < 30 ? 'costaud' : 'très costaud');
+}
+for (const [id, i] of [['j-t', 1], ['j-po', 2]]) {
+  $(id).addEventListener('input', () => {
+    brouillon.e.j[choisi][i] = Number($(id).value); afficherMesures();
+    clearTimeout(afficherMesures.t); afficherMesures.t = setTimeout(dessinerPortrait, 250);
+  });
+}
+// numéros : deux joueurs n'ont jamais le même ; si le numéro est pris, les deux joueurs échangent leurs numéros
+let messageNumero = '';
+const numeroDuBrouillon = (k) => (k === 0 ? brouillon.m.num : brouillon.e.j[k][9]);
+function changerNumero(k, n) {
+  const ancien = numeroDuBrouillon(k), autre = [0, 1, 2, 3, 4, 5, 6, 7].find((i) => i !== k && numeroDuBrouillon(i) === n);
+  if (n === ancien) return;
+  messageNumero = '';
+  if (autre !== undefined) {
+    if (autre === 0) { brouillon.m.num = ancien; $('m-num').value = ancien; } else brouillon.e.j[autre][9] = ancien;
+    const qui = autre === 5 ? nomDe(joueurDuBrouillon(5)) || 'le gardien' : nomDe(joueurDuBrouillon(autre)) || 'l\'autre joueur';
+    messageNumero = `Le n° ${n} était à ${qui} : il prend le n° ${ancien}.`;
+  }
+  if (k === 0) { brouillon.m.num = n; $('m-num').value = n; } else brouillon.e.j[k][9] = n;
+  brouillon.e.j[0][9] = brouillon.m.num; brouillon.numAvant = brouillon.m.num;
+  dessinerAtelier();
+}
+$('j-num').addEventListener('change', () => {
+  const n = parseInt($('j-num').value, 10);
+  if (!(n >= 1 && n <= 99)) { messageNumero = 'Un numéro de 1 à 99.'; dessinerJoueurs(); return; }
+  changerNumero(choisi, n); dessinerJoueurs();
+});
 $('m-equipe').addEventListener('input', () => { brouillon.e.n = texteSur($('m-equipe').value, 16); });
 $('m-nom').addEventListener('input', () => { brouillon.nom = $('m-nom').value.replace(/[<>]/g, '').slice(0, 12); $('m-dos').innerHTML = svgMaillot(brouillon.m, { dos: true, nom: brouillon.nom || 'TON NOM' }); });
 $('m-num').addEventListener('input', () => { brouillon.m.num = maillotSur({ ...brouillon.m, num: $('m-num').value }).num; dessinerAtelier(); });
+$('m-num').addEventListener('change', () => { const n = brouillon.m.num; brouillon.m.num = brouillon.numAvant; changerNumero(0, n); });
 $('m-retour').addEventListener('click', () => { const suite = apresAtelier === vestiaire ? vestiaire : accueil; apresAtelier = null; suite(); });
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
   if (!nom) { ongletAtelier('maillot'); $('m-nom').focus(); $('m-nom').placeholder = 'Écris ton nom'; return; }
   brouillon.e.j[0][0] = nom;
-  moi = { ...moi, nom, m: maillotSur(brouillon.m), e: effectifSur(brouillon.e, moi) }; ecrire('moi', moi);
+  const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrire('moi', moi);
   const suite = apresAtelier; apresAtelier = null;
   if (suite) suite(); else accueil();
 });
@@ -1511,7 +1574,7 @@ function lignesFace(p) {
    échanger. Les étoiles des 6 joueurs alignés (gardien compris) ne dépassent pas 18. Répond true si on valide. */
 function choisirCompo(avantMatch) {
   return new Promise((fini) => {
-    if (!moi.e) { moi = { ...moi, e: equipeParDefaut(moi) }; ecrire('moi', moi); }
+    if (!moi.e) { moi = { ...moi, e: effectifSur(equipeParDefaut(moi), moi) }; ecrire('moi', moi); }
     const el = $('fiche'), chez = el.parentNode, e = moi.e, P = [...e.o, ...banc(e)];
     document.body.appendChild(el); // l'écran du match n'est pas encore ouvert
     let pris = null, msg = '';
@@ -2213,7 +2276,7 @@ async function demarrer() {
      (-0,13 ; 1). On tourne et on place le joueur pour que ce point tombe sur le point de penalty, tir vers la cage. */
   /* Taille des joueurs (le modèle fait 1,84 m) : tireurs de 1,62, 1,69 ou 1,76 m et plus fins (largeur × 0,86, choix du
      16 décembre) ; le gardien moyen fait 2,06 m (+12 %, proportionné à la barre à 2,44 m), le petit 1,98 et le grand 2,14 m. */
-  const ECHELLES = [.88, .92, .957], FINESSE = .86;
+  const FINESSE = .86;
   const CAPTURE = (() => {
     const dir = new T.Vector3(-.13, 0, 1).normalize(), angle = Math.PI - Math.atan2(dir.x, dir.z);
     const b = new T.Vector3(-.98, 0, 2.22).applyAxisAngle(new T.Vector3(0, 1, 0), angle);
@@ -2317,9 +2380,11 @@ async function demarrer() {
     const visage = app.visage || {};
     corps.traverse((o) => { if (o.morphTargetDictionary) for (const [n, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = visage[n] || 0; });
     racine.add(corps);
-    // le gardien est plus grand que les tireurs : +12 %, environ 2,06 m sous une barre à 2,44 m (choix du 16 décembre)
-    const ech = ECHELLES[app.taille] ?? ECHELLES[1], sol = gardien ? 1.12 * ech / ECHELLES[1] : ech * FINESSE;
-    if (gardien) corps.scale.setScalar(sol); else corps.scale.set(sol, ech, sol);
+    // taille au centimètre (le modèle mesure 1,837 m) ; les tireurs sont affinés ; au-delà des variantes mince et costaud,
+    // un poids extrême élargit ou affine encore un peu la silhouette
+    const imc = app.imc ?? 23, large = 1 + Math.min(.2, Math.max(0, (imc - 29) / 30)) - Math.min(.08, Math.max(0, (19 - imc) / 25));
+    const ech = (app.taille || 169) / 183.7, sol = (gardien ? ech : ech * FINESSE) * large;
+    corps.scale.set(sol, ech, sol);
     const os = {}; corps.traverse((o) => { if (o.isBone) os[o.name] = o; });
     const mixer = new T.AnimationMixer(corps), actions = {};
     for (const n of ['Idle_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Dance_Loop', 'Frappe']) { const c = modele.clip(n); if (c) actions[n] = mixer.clipAction(c); }

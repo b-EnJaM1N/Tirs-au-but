@@ -374,6 +374,15 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **« Mon équipe », onglet Joueurs, en menus à dérouler (demande du 16 décembre, fait)** : la liste des 8 joueurs (dans
   l'ordre de la compo, puis gardien, puis remplaçants, avec leur rôle) ; aucun ouvert au départ ; toucher un joueur ouvre
   ses réglages juste en dessous (portrait, nom, niveau, apparence, célébration), le retoucher les referme.
+- **Numéros au choix, taille et poids en jauges (demande et accord du 16 décembre, fait ; seulement visuels)** : chaque
+  joueur a un numéro de 1 à 99 (le sien = celui du maillot, le gardien 1 par défaut) ; deux joueurs n'ont jamais le même :
+  si le numéro est pris, ils échangent (message « Le n° 9 était à Zoé : il prend le n° 4 »). Taille de 1,55 à 2,15 m,
+  poids de 45 à 130 kg ; la silhouette suit l'indice de masse corporelle (variantes mince / costaud du modèle 3D, un peu
+  plus large ou plus fin aux extrêmes). Aucun effet sur le jeu (son choix : sinon tout le monde prendrait un gardien géant).
+  Anciens joueurs convertis : petit / moyen / grand = 1,62 / 1,69 / 1,76 m (gardien 1,98 / 2,06 / 2,14 m) ; mince /
+  normal / costaud = IMC 19 / 23 / 29. Format : taille (cm) et poids (kg) dans les cases 2 et 3, numéro en 10e case.
+  Serveur : [`serveur/etape-11-numeros-mesures.sql`](../serveur/etape-11-numeros-mesures.sql), tests `tests-etape-11.sql`.
+- **Version anglaise (demande du 16 décembre, à faire)** : choix de la langue au premier lancement, puis dans les options.
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
