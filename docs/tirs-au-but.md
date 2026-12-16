@@ -236,6 +236,19 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   plus fin (-14 % en largeur par rapport à sa taille) ; le gardien garde ses +12 %. La course d'élan est raccourcie d'autant
   pour que le pied arrive toujours sur le ballon (`TIREUR` et `ECHELLE_SOL` dans `jeu/index.html`). Vaut aussi pour l'affiche.
 
+- **Équipe personnalisée (16 décembre, choix du porteur du projet)** : l'écran « Mon équipe » (onglets Maillot / Joueurs) donne
+  un nom d'équipe (16 lettres, affiché sous le nom dans le tableau des scores) et règle les 6 joueurs : les 5 tireurs dans
+  l'ordre des tirs, puis le gardien. Pour chacun : nom au dos (sans nom : juste le numéro), taille (tireurs 1,62 / 1,69 /
+  1,76 m ; gardien 1,98 / 2,06 / 2,14 m), corpulence (mince / normal / costaud : vraies silhouettes MakeHuman ajoutées au
+  fichier des joueurs, 4,4 → 4,96 Mo), coiffure (courts, mèche, très courts, longs, queue de cheval, tresses, rasé), couleur
+  des cheveux (7), couleur de peau (5), célébration après un but (au hasard ou l'une des 3 actuelles ; pas pour le gardien).
+  Le visage reste tiré de l'identifiant. Portrait 3D du joueur dans l'écran (dessin si la 3D n'est pas prête). Sans équipe
+  réglée, tout reste comme avant (équipe tirée de l'identifiant). Format partout (téléphone, codes, serveur) :
+  `e = { n, j: [[nom, taille, corpulence, coiffure, cheveux, peau, célébration] × 6] }`. Le serveur la vérifie dans
+  [`serveur/etape-3-equipes.sql`](../serveur/etape-3-equipes.sql) (à coller après les étapes 1 et 2 ; recoller l'étape 1
+  seule effacerait cette vérification, il faudrait alors recoller l'étape 3) ; tests : `serveur/tests-etape-3.sql`.
+  Les célébrations nouvelles viendront plus tard si le porteur du projet le demande.
+
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
 - Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).

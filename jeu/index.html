@@ -104,6 +104,20 @@ textarea { min-height: 96px; resize: vertical; }
 .motifs svg { width: 100%; height: 100%; }
 fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+.choix.mots button { width: auto; height: auto; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--panneau); color: var(--blanc); font-size: 15px; }
+.choix.mots button[aria-pressed=true] { background: var(--or); color: var(--nuit); box-shadow: none; }
+.onglets { display: flex; gap: 8px; }
+.onglets button { flex: 1; background: var(--panneau); color: var(--blanc); }
+.onglets button[aria-pressed=true] { background: var(--or); color: var(--nuit); }
+.onglet { display: flex; flex-direction: column; gap: 18px; }
+.onglet[hidden] { display: none; }
+.effectif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.effectif button { display: flex; align-items: center; gap: 6px; padding: 6px 8px; min-height: 52px; background: var(--panneau); border-radius: 12px; color: var(--blanc); font-size: 14px; text-align: left; }
+.effectif button svg { width: 34px; height: 34px; flex: none; }
+.effectif button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.effectif button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--or); }
+.portrait { align-self: center; width: 220px; height: 280px; border-radius: 16px; overflow: hidden; background: #0d2a18; }
+.portrait canvas, .portrait svg { width: 100%; height: 100%; display: block; }
 
 /* Match */
 .tableau {
@@ -115,6 +129,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .equipe:last-child .nom { flex-direction: row-reverse; }
 .equipe .nom svg { width: 22px; height: 22px; flex: none; }
 .equipe { display: flex; flex-direction: column; gap: 3px; }
+.nom-equipe { font-size: 12px; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .equipe:last-child { align-items: flex-end; text-align: right; }
 .equipe b { font-family: var(--titre); font-size: 18px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .points { display: flex; gap: 3px; flex-wrap: wrap; }
@@ -225,7 +240,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <button class="hub" id="b-ordi"><span class="hub-i" aria-hidden="true">🤖</span><span><b>Contre l'ordi</b><small>Une séance tout de suite : 5 tirs chacun, puis mort subite</small></span></button>
     <button class="hub" id="b-defier"><span class="hub-i" aria-hidden="true">🤝</span><span><b>Défier un ami</b><small>Chacun son tour, 24 h pour jouer : envoie-lui un lien</small></span></button>
     <button class="hub" id="b-encours"><span class="hub-i" aria-hidden="true">📋</span><span><b>Matchs en cours<span class="pastille" id="pastille-encours" hidden></span></b><small id="encours-resume">Tes duels entre amis, et les codes reçus</small></span></button>
-    <button class="hub" id="b-maillot"><span class="hub-i" aria-hidden="true">👕</span><span><b>Mon maillot</b><small>Couleurs, motif, ton nom et ton numéro dans le dos</small></span></button>
+    <button class="hub" id="b-maillot"><span class="hub-i" aria-hidden="true">👕</span><span><b>Mon équipe</b><small>Maillot, nom d'équipe et tes 6 joueurs</small></span></button>
   </nav>
 </section>
 
@@ -238,18 +253,33 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 
 <!-- MAILLOT -->
 <section class="ecran" id="atelier" hidden>
-  <div class="haut"><h2>Mon maillot</h2><button class="second petit" id="m-retour">‹ Retour</button></div>
-  <div class="vitrine">
-    <figure><div id="m-face"></div><figcaption>Devant</figcaption></figure>
-    <figure><div id="m-dos"></div><figcaption>Dos</figcaption></figure>
+  <div class="haut"><h2>Mon équipe</h2><button class="second petit" id="m-retour">‹ Retour</button></div>
+  <label class="champ">Nom de l'équipe<input type="text" id="m-equipe" maxlength="16" placeholder="Ex. : Les Fauves"></label>
+  <div class="onglets" id="m-onglets"><button data-onglet="maillot" aria-pressed="true">Maillot</button><button data-onglet="joueurs" aria-pressed="false">Joueurs</button></div>
+  <div class="onglet" id="o-maillot">
+    <div class="vitrine">
+      <figure><div id="m-face"></div><figcaption>Devant</figcaption></figure>
+      <figure><div id="m-dos"></div><figcaption>Dos</figcaption></figure>
+    </div>
+    <label class="champ">Mon nom (au dos)<input type="text" id="m-nom" maxlength="12" autocomplete="nickname" placeholder="Ton nom"></label>
+    <label class="champ">Numéro<input type="number" id="m-num" min="1" max="99" inputmode="numeric"></label>
+    <fieldset><legend>Motif</legend><div class="choix motifs" id="m-motifs"></div></fieldset>
+    <fieldset><legend>Couleur principale</legend><div class="choix" id="m-c1"></div></fieldset>
+    <fieldset><legend>Seconde couleur</legend><div class="choix" id="m-c2"></div></fieldset>
+    <fieldset><legend>Couleur du nom et du numéro</legend><div class="choix" id="m-c3"></div></fieldset>
   </div>
-  <label class="champ">Mon nom (au dos)<input type="text" id="m-nom" maxlength="12" autocomplete="nickname" placeholder="Ton nom"></label>
-  <label class="champ">Numéro<input type="number" id="m-num" min="1" max="99" inputmode="numeric"></label>
-  <fieldset><legend>Motif</legend><div class="choix motifs" id="m-motifs"></div></fieldset>
-  <fieldset><legend>Couleur principale</legend><div class="choix" id="m-c1"></div></fieldset>
-  <fieldset><legend>Seconde couleur</legend><div class="choix" id="m-c2"></div></fieldset>
-  <fieldset><legend>Couleur du nom et du numéro</legend><div class="choix" id="m-c3"></div></fieldset>
-  <button id="m-ok">C'est mon maillot</button>
+  <div class="onglet" id="o-joueurs" hidden>
+    <div class="effectif" id="j-liste"></div>
+    <div class="portrait" id="j-portrait"></div>
+    <label class="champ"><span id="j-nom-titre">Nom (au dos)</span><input type="text" id="j-nom" maxlength="12" placeholder="Sans nom : juste son numéro"></label>
+    <fieldset><legend>Taille</legend><div class="choix mots" id="j-t"></div></fieldset>
+    <fieldset><legend>Corpulence</legend><div class="choix mots" id="j-c"></div></fieldset>
+    <fieldset><legend>Coiffure</legend><div class="choix mots" id="j-co"></div></fieldset>
+    <fieldset><legend>Couleur des cheveux</legend><div class="choix" id="j-ch"></div></fieldset>
+    <fieldset><legend>Couleur de peau</legend><div class="choix" id="j-p"></div></fieldset>
+    <fieldset id="j-ce-f"><legend>Célébration après un but</legend><div class="choix mots" id="j-ce"></div></fieldset>
+  </div>
+  <button id="m-ok">C'est mon équipe</button>
 </section>
 
 <!-- MATCH -->
@@ -320,6 +350,7 @@ const PREFIXE = 'TAB1.';
 const lire = (cle, defaut) => { try { const v = localStorage.getItem('tab-' + cle); return v ? JSON.parse(v) : defaut; } catch { return defaut; } };
 const ecrire = (cle, v) => { try { localStorage.setItem('tab-' + cle, JSON.stringify(v)); } catch { /* rien */ } };
 let moi = lire('moi', null);
+if (moi) moi.e = equipeSure(moi.e) || undefined;
 if (!moi) {
   moi = { u: Math.random().toString(36).slice(2, 10), nom: '', m: { c1: '#3aa0ff', c2: '#ffffff', c3: '#ffffff', motif: 'rayures', num: 10 } };
   ecrire('moi', moi);
@@ -384,9 +415,30 @@ const PEAUX = ['#f3cfae', '#e3ad80', '#c98d5e', '#9e6842', '#6f452b'];
 const CHEVEUX = ['#1d1612', '#3b2a1d', '#6b4423', '#b07a3c', '#e0c27a', '#2a2a2a', '#8c2f1a'];
 const COIFFURES = ['cheveux', 'cheveux_short03', 'cheveux_short04', 'cheveux_long01', 'cheveux_ponytail01', 'cheveux_braid01'];
 function graine(t) { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+/* Équipe personnalisée (choix du 16 décembre) : un nom d'équipe et 6 joueurs, les 5 tireurs dans l'ordre puis le gardien.
+   Chaque joueur : [nom, taille 0-2, corpulence 0-2, coiffure 0-6, couleur des cheveux 0-6, peau 0-4, célébration 0-3]
+   (même format sur le téléphone, dans les codes de duel et sur le serveur). */
+const TAILLES = ['Petit', 'Moyen', 'Grand']; // tireurs 1,62 / 1,69 / 1,76 m ; gardien 1,98 / 2,06 / 2,14 m
+const CORPULENCES = ['Mince', 'Normal', 'Costaud'];
+const COIFFURES_NOMS = ['Courts', 'Mèche', 'Très courts', 'Longs', 'Queue de cheval', 'Tresses', 'Rasé'];
+const COUPES_2D = [0, 0, 2, 3, 3, 4, 2]; // dessin des cheveux de l'affiche dessinée, pour chaque coiffure
+const CELEBRATIONS_NOMS = [['', 'Au hasard'], ['poing', 'Poing serré'], ['index', 'Index vers le ciel'], ['rageur', 'Poings rageurs']];
+// (fonctions déclarées : appelées dès la lecture de la sauvegarde, plus haut)
+function entier(v, max, defaut) { return Number.isInteger(v) && v >= 0 && v <= max ? v : defaut; }
+function texteSur(t, n) { return String(t ?? '').replace(/[<>&"]/g, '').trim().slice(0, n); }
+function equipeSure(e) {
+  if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
+  const j = e.j.slice(0, 6).map((x) => {
+    const a = Array.isArray(x) ? x : [];
+    return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 3, 0)];
+  });
+  return { n: texteSur(e.n, 16), j };
+}
+// le joueur choisi pour ce rôle (tireur 1 à 5 ou gardien), s'il a une équipe personnalisée
+const persoDe = (j) => (j?.perso !== undefined ? j.perso : (j && !j.coequipier && j.e ? j.e.j[0] : null));
 function apparence(j) {
-  const h = graine((j && (j.u || j.nom)) || 'x');
-  const peau = h % 5;
+  const h = graine((j && (j.u || j.nom)) || 'x'), perso = persoDe(j);
+  const peau = perso ? perso[5] : h % 5;
   // visage (joueurs 3D) : mélange des variantes MakeHuman, toujours le même pour un joueur
   let x = graine(((j && (j.u || j.nom)) || 'x') + '·visage');
   const r = () => { x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; x = (x ^ (x >>> 13)) >>> 0; return x / 4294967296; };
@@ -396,22 +448,36 @@ function apparence(j) {
     levres: r() * 1.4 - .4, machoire: r() * 1.4 - .4, age: r() * 1.2 - .2, sourcils_bas: r() * 1.2 - .2,
   };
   const fonces = [0, 1, 5]; // peau foncée : cheveux foncés le plus souvent
-  const cheveux = peau >= 3 && (h >>> 11) % 5 ? CHEVEUX[fonces[(h >>> 3) % 3]] : CHEVEUX[(h >>> 3) % 7];
+  const cheveux = perso ? CHEVEUX[perso[4]] : peau >= 3 && (h >>> 11) % 5 ? CHEVEUX[fonces[(h >>> 3) % 3]] : CHEVEUX[(h >>> 3) % 7];
   // coiffure des joueurs 3D (cheveux MakeHuman, licence CC0) : courtes le plus souvent, longues ou attachées plus rarement
   const poidsCoiffures = peau >= 3 ? [3, 2, 3, .6, .6, 2] : [3, 3, 2, 1.2, 1, .3];
   let tirage = r() * poidsCoiffures.reduce((a, b) => a + b, 0), n = 0;
   while (n < COIFFURES.length - 1 && (tirage -= poidsCoiffures[n]) > 0) n++;
-  return { peau: PEAUX[peau], cheveux, coupe: (h >>> 7) % 5, visage, coiffure: COIFFURES[n] };
+  if (!perso) return { peau: PEAUX[peau], cheveux, coupe: (h >>> 7) % 5, visage, coiffure: COIFFURES[n], taille: 1, celebration: '' };
+  // corpulence : variantes « mince » et « costaud » du fichier des joueurs 3D
+  visage.mince = perso[2] === 0 ? 1 : 0; visage.costaud = perso[2] === 2 ? 1 : 0;
+  return { peau: PEAUX[peau], cheveux, coupe: COUPES_2D[perso[3]], visage, coiffure: COIFFURES[perso[3]] || 'rase', taille: perso[1], celebration: CELEBRATIONS_NOMS[perso[6]][0] };
+}
+// l'équipe telle qu'elle était avant la personnalisation (tirée de l'identifiant), pour partir de là
+function equipeParDefaut(j) {
+  const sans = { ...j, e: null };
+  return { n: '', j: [0, 1, 2, 3, 4, 'g'].map((n) => {
+    const a = apparence(equipier(sans, n));
+    return [n === 0 ? texteSur(j.nom, 12) : '', 1, 1, COIFFURES.indexOf(a.coiffure), Math.max(0, CHEVEUX.indexOf(a.cheveux)), PEAUX.indexOf(a.peau), 0];
+  }) };
 }
 /* Cinq tireurs par équipe (décision du 15 décembre) : le joueur lui-même tire en premier, puis quatre coéquipiers au même
    maillot (autre visage, autre numéro, pas de nom), puis on recommence ; le gardien est encore un autre joueur (n° 1). */
 const NUMEROS = [10, 9, 11, 8, 4, 6, 5, 3, 2, 14, 17, 7, 21];
 function equipier(j, n) {
-  if (!j || n === 0) return j;
-  const m = maillotSur(j.m), id = (j.u || j.nom || 'x');
-  if (n === 'g') return { ...j, u: id + '·g', coequipier: true, m: { ...m, num: 1 } };
+  if (!j) return j;
+  const perso = j.e ? j.e.j[n === 'g' ? 5 : n] : null;
+  if (n === 0) return perso ? { ...j, perso } : j;
+  // un coéquipier sans nom n'a que son numéro dans le dos
+  const m = maillotSur(j.m), id = (j.u || j.nom || 'x'), nom = perso?.[0], qui = { coequipier: !nom, nom: nom || j.nom, perso };
+  if (n === 'g') return { ...j, ...qui, u: id + '·g', m: { ...m, num: 1 } };
   const libres = NUMEROS.filter((x) => x !== m.num).sort((a, b) => graine(id + a) - graine(id + b));
-  return { ...j, u: id + '·' + n, coequipier: true, m: { ...m, num: libres[n - 1] } };
+  return { ...j, ...qui, u: id + '·' + n, m: { ...m, num: libres[n - 1] } };
 }
 // pour le tir n° k : [tireur, gardien]
 function acteurs(p, k, gardienParDefaut) {
@@ -602,7 +668,7 @@ function bilan(tirs) {
 const CLE = 'tirsaubut-duel';
 function brouiller(octets) { return octets.map((o, i) => o ^ CLE.charCodeAt(i % CLE.length) ^ (i * 7 & 255)); }
 function versCode(duel) {
-  const brut = JSON.stringify({ v: 1, id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [])]) });
+  const brut = JSON.stringify({ v: 1, id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [])]) });
   const octets = brouiller([...new TextEncoder().encode(brut)]);
   let bin = ''; octets.forEach((o) => { bin += String.fromCharCode(o); });
   return PREFIXE + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -620,7 +686,7 @@ function depuisCode(texte) {
     const centieme = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
     const tirs = o.t.map(([s, d, px, py]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null }));
     if (!tirs.every((t, i) => zoneOk(t.s) && (zoneOk(t.d) || (t.d === null && i === tirs.length - 1)))) return null;
-    const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m) });
+    const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m), e: equipeSure(x.e) });
     while (joueurs.length < 2) joueurs.push(null);
     return { id: o.id.slice(0, 16), joueurs, tirs };
   } catch { return null; }
@@ -669,13 +735,13 @@ async function serveur(nom, args) {
   try { return await appel('/rest/v1/rpc/' + nom, args, await connecte()); }
   catch (e) { if (e.statut !== 401) throw e; session = { ...session, expires_at: 0 }; return appel('/rest/v1/rpc/' + nom, args, await connecte()); }
 }
-const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m });
+const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: moi.e } : {}) });
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
   mode: 'ami', enLigne: true, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
-  joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m) }),
+  joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null })),
 });
 let duelsEnLigne = lire('duels-en-ligne', []);
@@ -779,12 +845,50 @@ function dessinerDuels() {
 }
 
 /* --- Atelier du maillot --- */
-let brouillon = null, apresAtelier = null;
+let brouillon = null, apresAtelier = null, choisi = 0;
 function atelier(suite) {
   apresAtelier = suite || null;
-  brouillon = { nom: moi.nom, m: { ...moi.m } };
-  $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num;
-  montrer('atelier'); dessinerAtelier();
+  const e = moi.e || equipeParDefaut(moi);
+  brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]) } };
+  $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num; $('m-equipe').value = brouillon.e.n;
+  montrer('atelier'); ongletAtelier('maillot'); dessinerAtelier();
+}
+function ongletAtelier(o) {
+  for (const b of $('m-onglets').children) b.setAttribute('aria-pressed', String(b.dataset.onglet === o));
+  $('o-maillot').hidden = o !== 'maillot'; $('o-joueurs').hidden = o !== 'joueurs';
+  if (o === 'joueurs') dessinerJoueurs();
+}
+// le joueur n° n du brouillon, tel qu'il apparaîtra en match (n = 5 : le gardien)
+const joueurDuBrouillon = (n) => { const j = { ...moi, nom: brouillon.nom, m: maillotSur(brouillon.m), e: brouillon.e }; j.e.j[0][0] = brouillon.nom; return equipier(j, n === 5 ? 'g' : n); };
+function boutons(id, noms, actuel, cle) {
+  $(id).innerHTML = noms.map((nom, i) => `<button data-${cle}="${i}" aria-pressed="${actuel === i}">${echap(nom)}</button>`).join('');
+}
+function pastilles(id, couleurs, actuel, cle) {
+  $(id).innerHTML = couleurs.map((c, i) => `<button data-${cle}="${i}" style="background:${c}" aria-label="Couleur ${i + 1}" aria-pressed="${actuel === i}"></button>`).join('');
+}
+function dessinerJoueurs() {
+  const x = brouillon.e.j[choisi], gardien = choisi === 5;
+  $('j-liste').innerHTML = brouillon.e.j.map((_, n) => {
+    const j = joueurDuBrouillon(n), nom = n === 5 ? 'Gardien' : nomDe(j) || 'Tireur ' + (n + 1);
+    return `<button data-joueur="${n}" aria-pressed="${n === choisi}">${svgMaillot(j.m, { nom: '' })}<span>${echap(nom)}</span></button>`;
+  }).join('');
+  $('j-nom-titre').textContent = choisi === 0 ? 'Ton nom (au dos)' : gardien ? 'Nom du gardien (au dos)' : `Nom du tireur ${choisi + 1} (au dos)`;
+  $('j-nom').value = choisi === 0 ? brouillon.nom : x[0];
+  $('j-nom').placeholder = choisi === 0 ? 'Ton nom' : 'Sans nom : juste son numéro';
+  boutons('j-t', TAILLES.map((t, i) => `${t} · ${gardien ? ['1,98', '2,06', '2,14'][i] : ['1,62', '1,69', '1,76'][i]}`), x[1], 'tail');
+  boutons('j-c', CORPULENCES, x[2], 'corp');
+  boutons('j-co', COIFFURES_NOMS, x[3], 'coif');
+  pastilles('j-ch', CHEVEUX, x[4], 'chev');
+  pastilles('j-p', PEAUX, x[5], 'peau');
+  $('j-ce-f').hidden = gardien;
+  boutons('j-ce', CELEBRATIONS_NOMS.map(([, nom]) => nom), x[6], 'cel');
+  dessinerPortrait();
+}
+// portrait du joueur choisi : en 3D si elle est prête, sinon dessiné
+function dessinerPortrait() {
+  const j = joueurDuBrouillon(choisi), el = $('j-portrait');
+  const c = window.S3?.portrait?.(j, choisi === 5, el.clientWidth || 220, el.clientHeight || 280);
+  if (c) el.replaceChildren(c); else el.innerHTML = personnage(j, 'face');
 }
 function dessinerAtelier() {
   const m = brouillon.m;
@@ -799,14 +903,26 @@ $('atelier').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.motif) { brouillon.m.motif = b.dataset.motif; dessinerAtelier(); }
   if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); }
+  if (b.dataset.onglet) ongletAtelier(b.dataset.onglet);
+  if (b.dataset.joueur) { choisi = Number(b.dataset.joueur); dessinerJoueurs(); }
+  const x = brouillon.e.j[choisi];
+  ['tail', 'corp', 'coif', 'chev', 'peau', 'cel'].forEach((cle, i) => { if (b.dataset[cle] !== undefined) { x[i + 1] = Number(b.dataset[cle]); dessinerJoueurs(); } });
 });
+$('j-nom').addEventListener('input', () => {
+  const nom = texteSur($('j-nom').value, 12);
+  if (choisi === 0) { brouillon.nom = nom; $('m-nom').value = nom; dessinerAtelier(); } else brouillon.e.j[choisi][0] = nom;
+  const b = $('j-liste').children[choisi]?.querySelector('span'); if (b) b.textContent = nom || (choisi === 5 ? 'Gardien' : 'Tireur ' + (choisi + 1));
+  clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 400); // le nom au dos, sans redessiner à chaque lettre
+});
+$('m-equipe').addEventListener('input', () => { brouillon.e.n = texteSur($('m-equipe').value, 16); });
 $('m-nom').addEventListener('input', () => { brouillon.nom = $('m-nom').value.replace(/[<>]/g, '').slice(0, 12); $('m-dos').innerHTML = svgMaillot(brouillon.m, { dos: true, nom: brouillon.nom || 'TON NOM' }); });
 $('m-num').addEventListener('input', () => { brouillon.m.num = maillotSur({ ...brouillon.m, num: $('m-num').value }).num; dessinerAtelier(); });
 $('m-retour').addEventListener('click', () => accueil());
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
-  if (!nom) { $('m-nom').focus(); $('m-nom').placeholder = 'Écris ton nom'; return; }
-  moi = { ...moi, nom, m: maillotSur(brouillon.m) }; ecrire('moi', moi);
+  if (!nom) { ongletAtelier('maillot'); $('m-nom').focus(); $('m-nom').placeholder = 'Écris ton nom'; return; }
+  brouillon.e.j[0][0] = nom;
+  moi = { ...moi, nom, m: maillotSur(brouillon.m), e: equipeSure(brouillon.e) }; ecrire('moi', moi);
   const suite = apresAtelier; apresAtelier = null;
   if (suite) suite(); else accueil();
 });
@@ -825,7 +941,7 @@ function tableau() {
   }).join('');
   const nomAff = (j) => (j === p.moi ? 'Toi' : p.joueurs[j] ? nomDe(p.joueurs[j]) : 'Ton ami');
   const gris = { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 };
-  const eq = (j) => `<div class="equipe"><div class="nom">${svgMaillot(p.joueurs[j] ? p.joueurs[j].m : gris)}<b>${echap(nomAff(j))}</b></div><div class="points">${pts(j)}</div></div>`;
+  const eq = (j) => `<div class="equipe"><div class="nom">${svgMaillot(p.joueurs[j] ? p.joueurs[j].m : gris)}<b>${echap(nomAff(j))}</b></div>${p.joueurs[j]?.e?.n ? `<small class="nom-equipe">${echap(p.joueurs[j].e.n)}</small>` : ''}<div class="points">${pts(j)}</div></div>`;
   $('tableau').innerHTML = `${eq(0)}<div class="score">${b.buts[0]}–${b.buts[1]}</div>${eq(1)}`;
 }
 function consigne(t, petit = '') { $('consigne').innerHTML = echap(t) + (petit ? `<small>${echap(petit)}</small>` : ''); }
@@ -970,7 +1086,7 @@ async function messageMortSubite() {
 
 async function partieOrdi() {
   const riv = RIVAUX[hasard(RIVAUX.length)];
-  partie = { mode: 'ordi', id: '', joueurs: [{ u: moi.u, nom: moi.nom, m: moi.m }, { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
+  partie = { mode: 'ordi', id: '', joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
   ouvrirMatch(`Contre l'ordi · ${riv.nom}`);
   sifflet();
   while (!bilan(partie.tirs).fini && partie) {
@@ -1036,9 +1152,9 @@ function ouvrirCode(texte) {
   const d = depuisCode(texte); if (!d) return false;
   avecMaillot(() => {
     let mi = d.joueurs.findIndex((x) => x && x.u === moi.u);
-    if (mi === -1 && !d.joueurs[1]) { mi = 1; d.joueurs[1] = { u: moi.u, nom: moi.nom, m: moi.m }; }
+    if (mi === -1 && !d.joueurs[1]) { mi = 1; d.joueurs[1] = monProfil(); }
     if (mi === -1) mi = aQuiLeTour({ ...d }) ?? 1; // autre téléphone : on prend la place de celui qui doit jouer
-    d.joueurs[mi] = { u: moi.u, nom: moi.nom, m: moi.m };
+    d.joueurs[mi] = monProfil();
     partie = { mode: 'ami', ...d, moi: mi };
     tourAmi();
   });
@@ -1173,7 +1289,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.TAB = { maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
+window.TAB = { portrait3D: () => { if (!$('atelier').hidden && !$('o-joueurs').hidden) dessinerPortrait(); }, maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
 $('ballon').innerHTML = ballonSVG();
 $('decor').innerHTML = decorSVG({ pre: 's' });
 document.querySelector('h1 .logo').innerHTML = ballonSVG();
@@ -1486,15 +1602,14 @@ async function demarrer() {
   /* Frappe enregistrée (base de capture de mouvement de l'université Carnegie Mellon, enregistrement 11_01) : dans
      l'enregistrement, le pied droit touche le ballon à 1,47 s, ballon en (-0,98 ; 2,22) au sol, tir dans la direction
      (-0,13 ; 1). On tourne et on place le joueur pour que ce point tombe sur le point de penalty, tir vers la cage. */
-  /* Taille et largeur des tireurs (le modèle fait 1,84 m) : 1,69 m et plus fins, choix du 16 décembre.
-     largeur = finesse par rapport à la taille (le gardien, lui, garde le modèle agrandi de 12 %). */
-  const TIREUR = window.TT ? { taille: window.TT[0], largeur: window.TT[1] } : { taille: .92, largeur: .86 };
-  const ECHELLE_SOL = TIREUR.taille * TIREUR.largeur;
+  /* Taille des joueurs (le modèle fait 1,84 m) : tireurs de 1,62, 1,69 ou 1,76 m et plus fins (largeur × 0,86, choix du
+     16 décembre) ; le gardien moyen fait 2,06 m (+12 %, proportionné à la barre à 2,44 m), le petit 1,98 et le grand 2,14 m. */
+  const ECHELLES = [.88, .92, .957], FINESSE = .86;
   const CAPTURE = (() => {
     const dir = new T.Vector3(-.13, 0, 1).normalize(), angle = Math.PI - Math.atan2(dir.x, dir.z);
     const b = new T.Vector3(-.98, 0, 2.22).applyAxisAngle(new T.Vector3(0, 1, 0), angle);
     // l'élan grandit ou rétrécit avec le tireur (échelle e au sol) : il part de plus près s'il est plus petit
-    return { contact: 1.48, angle, depart: new T.Vector3(SPOT.x - b.x * ECHELLE_SOL, 0, SPOT.z - b.z * ECHELLE_SOL) };
+    return { contact: 1.48, angle, depart: (e) => new T.Vector3(SPOT.x - b.x * e, 0, SPOT.z - b.z * e) };
   })();
   const MOTIF_N = { uni: 0, rayures: 1, cerceaux: 2, moitie: 3, echarpe: 4, damier: 5, manches: 6, chevron: 7 };
   function textureDos(j) {
@@ -1594,8 +1709,8 @@ async function demarrer() {
     corps.traverse((o) => { if (o.morphTargetDictionary) for (const [n, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = visage[n] || 0; });
     racine.add(corps);
     // le gardien est plus grand que les tireurs : +12 %, environ 2,06 m sous une barre à 2,44 m (choix du 16 décembre)
-    if (gardien) corps.scale.setScalar(1.12);
-    else corps.scale.set(ECHELLE_SOL, TIREUR.taille, ECHELLE_SOL);
+    const ech = ECHELLES[app.taille] ?? ECHELLES[1], sol = gardien ? 1.12 * ech / ECHELLES[1] : ech * FINESSE;
+    if (gardien) corps.scale.setScalar(sol); else corps.scale.set(sol, ech, sol);
     const os = {}; corps.traverse((o) => { if (o.isBone) os[o.name] = o; });
     const mixer = new T.AnimationMixer(corps), actions = {};
     for (const n of ['Idle_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Dance_Loop', 'Frappe']) { const c = modele.clip(n); if (c) actions[n] = mixer.clipAction(c); }
@@ -1604,7 +1719,7 @@ async function demarrer() {
     const jouer = (n, fondu = .2, vitesse = 1) => { const a = actions[n]; if (!a || a === courante) return; a.reset().setEffectiveTimeScale(vitesse).play(); if (courante) a.crossFadeFrom(courante, fondu, false); courante = a; };
     const liberer = () => { mixer.stopAllAction(); mt.userData.dos?.dispose(); mt.dispose(); poils.forEach((m) => m.dispose()); };
     const poids = (n) => (actions[n] ? actions[n].getEffectiveWeight() : 0);
-    return { racine, corps, os, mixer, jouer, poids, liberer, modele: true, capture: !gardien && !!actions.Frappe };
+    return { racine, corps, os, mixer, jouer, poids, liberer, modele: true, capture: !gardien && !!actions.Frappe, sol, celebration: app.celebration };
   }
   /* Poses dessinées à la main par-dessus l'animation : on oriente un membre (os → os suivant) vers une direction
      donnée dans le repère du joueur (x : sa gauche, y : le haut, z : devant lui). */
@@ -1690,7 +1805,7 @@ async function demarrer() {
   /* Après le tir : le tireur se retourne (à demi s'il a raté) et fait son geste ; le gardien qui a arrêté lève le poing. */
   function reaction(but, fin) {
     const t = tireur, g = gardien; if (!t?.modele) return null;
-    const geste = but ? (fin ? VICTOIRE : auHasard(CELEBRATIONS)) : auHasard(DEPITS);
+    const geste = but ? (fin ? VICTOIRE : CELEBRATIONS[t.celebration] || auHasard(CELEBRATIONS)) : auHasard(DEPITS);
     const duree = fin ? 2.4 : 1.5;
     return (async () => {
       await tache(.45, () => {});
@@ -1740,7 +1855,7 @@ async function demarrer() {
     vider(tireur); vider(gardien); taches.forEach((t) => t.ok()); taches = [];
     if (modele) {
       tireur = joueurModele(jt, false); gardien = joueurModele(jg, true);
-      if (tireur.capture) { tireur.racine.position.copy(CAPTURE.depart); tireur.racine.rotation.y = CAPTURE.angle; }
+      if (tireur.capture) { tireur.racine.position.copy(CAPTURE.depart(tireur.sol)); tireur.racine.rotation.y = CAPTURE.angle; }
       else { tireur.racine.position.set(-.75, 0, 14.1); tireur.racine.rotation.y = Math.PI - .18; }
       tireur.jouer('Idle_Loop', 0);
       gardien.racine.position.set(0, 0, .3); gardien.jouer('Crouch_Idle_Loop', 0);
@@ -1993,6 +2108,23 @@ async function demarrer() {
     try { localStorage.setItem('tab-affiche', JSON.stringify(c.toDataURL('image/jpeg', .8))); } catch { /* plein : tant pis */ }
   }
 
+  /* Portrait d'un joueur pour l'écran « Mon équipe » : debout, de face, toujours à la même distance (on voit sa taille). */
+  function portrait(j, estGardien, w, h) {
+    const a = joueurModele(j, estGardien);
+    a.racine.position.set(0, 0, 11); a.jouer('Idle_Loop', 0); a.mixer.update(.9);
+    const caches = [tireur, gardien, ballon].filter(Boolean).map((o) => { const r = o.racine || o; const v = r.visible; r.visible = false; return [r, v]; });
+    monde.add(a.racine);
+    const cam = new T.PerspectiveCamera(21, w / h, .1, 200);
+    cam.position.set(0, 1.2, 17.2); cam.lookAt(0, 1.1, 11);
+    rendu.setSize(w, h, false); rendu.render(monde, cam);
+    const c = document.createElement('canvas'), pr = rendu.getPixelRatio();
+    c.width = Math.round(w * pr); c.height = Math.round(h * pr);
+    c.getContext('2d').drawImage(rendu.domElement, 0, 0, c.width, c.height);
+    monde.remove(a.racine); a.liberer(); caches.forEach(([o, v]) => { o.visible = v; });
+    taille();
+    return c;
+  }
+
   /* La 3D remplace la scène dessinée tout de suite si aucun match n'est en cours, sinon au tir suivant
      (jamais au milieu d'un tir). */
   window.activer3D = () => {
@@ -2000,7 +2132,8 @@ async function demarrer() {
     scene3.prepend(rendu.domElement); scene3.classList.add('en3d'); attente3D.remove();
     // les cases sont dans la « caméra » de la scène dessinée : on retire le zoom qu'elle a pu garder (sinon elles sont décalées)
     document.getElementById('camera')?.getAnimations().forEach((a) => a.cancel());
-    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, affiche: modele ? affiche : null };
+    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, affiche: modele ? affiche : null, portrait: modele ? portrait : null };
+    TAB.portrait3D?.(); // l'écran « Mon équipe » est peut-être ouvert
     if (!modele) { window.AFFICHE2D = true; TAB.affiche2D(); } // joueurs 3D pas chargés : affiche dessinée
     taille();
   };
