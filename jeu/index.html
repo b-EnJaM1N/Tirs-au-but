@@ -546,7 +546,7 @@ const TAILLES = ['Petit', 'Moyen', 'Grand']; // tireurs 1,62 / 1,69 / 1,76 m ; g
 const CORPULENCES = ['Mince', 'Normal', 'Costaud'];
 const COIFFURES_NOMS = ['Courts', 'Mèche', 'Très courts', 'Longs', 'Queue de cheval', 'Tresses', 'Rasé'];
 const COUPES_2D = [0, 0, 2, 3, 3, 4, 2]; // dessin des cheveux de l'affiche dessinée, pour chaque coiffure
-const CELEBRATIONS_NOMS = [['', 'Au hasard'], ['poing', 'Poing serré'], ['index', 'Index vers le ciel'], ['rageur', 'Poings rageurs']];
+const CELEBRATIONS_NOMS = [['', 'Au hasard'], ['poing', 'Poing serré'], ['index', 'Index vers le ciel'], ['rageur', 'Poings rageurs'], ['glissade', 'Glissade à genoux'], ['avion', "L'avion"], ['saut', 'Saut poing levé'], ['oreille', "Main à l'oreille"]];
 // (fonctions déclarées : appelées dès la lecture de la sauvegarde, plus haut)
 function entier(v, max, defaut) { return Number.isInteger(v) && v >= 0 && v <= max ? v : defaut; }
 function texteSur(t, n) { return String(t ?? '').replace(/[<>&"]/g, '').trim().slice(0, n); }
@@ -555,7 +555,7 @@ function equipeSure(e) {
   const j = e.j.slice(0, 6).map((x) => {
     const a = Array.isArray(x) ? x : [];
     const niv = entier(a[7], 5, 3);
-    return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 3, 0), niv < 1 ? 3 : niv];
+    return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
   });
   // niveaux : 18 points pour les 6 joueurs ; au-delà, tout le monde revient à 3
   if (j.reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 3; });
@@ -1936,9 +1936,10 @@ async function demarrer() {
     if (actions.Frappe) { actions.Frappe.setLoop(T.LoopOnce); actions.Frappe.clampWhenFinished = true; }
     let courante = null;
     const jouer = (n, fondu = .2, vitesse = 1) => { const a = actions[n]; if (!a || a === courante) return; a.reset().setEffectiveTimeScale(vitesse).play(); if (courante) a.crossFadeFrom(courante, fondu, false); courante = a; };
+    racine.updateMatrixWorld(true); const cheville = os.foot_l ? os.foot_l.getWorldPosition(new T.Vector3()).y - racine.position.y : .08; // hauteur de la cheville, debout
     const liberer = () => { mixer.stopAllAction(); mt.userData.dos?.dispose(); mt.dispose(); poils.forEach((m) => m.dispose()); };
     const poids = (n) => (actions[n] ? actions[n].getEffectiveWeight() : 0);
-    return { racine, corps, os, mixer, jouer, poids, liberer, modele: true, capture: !gardien && !!actions.Frappe, sol, celebration: app.celebration };
+    return { racine, corps, os, mixer, jouer, poids, liberer, modele: true, capture: !gardien && !!actions.Frappe, sol, cheville, celebration: app.celebration };
   }
   /* Poses dessinées à la main par-dessus l'animation : on oriente un membre (os → os suivant) vers une direction
      donnée dans le repère du joueur (x : sa gauche, y : le haut, z : devant lui). */
@@ -1985,10 +1986,93 @@ async function demarrer() {
   /* Gestes après le tir, sans en faire trop : célébrations quand c'est but (poing serré, index vers le ciel, poings
      rageurs, bras levés pour la victoire), dépit quand c'est arrêté (mains sur la tête, mains sur le visage, bras ballants
      et tête basse). poings : mains fermées ; index : main fermée, index tendu ; tete : tête relevée (< 0) ou baissée (> 0). */
+  // geste du gardien qui a arrêté un tir au milieu (pose fixe)
+  const POING = { pose: [['spine_01', V(0, 1, .15)], ['upperarm_r', V(-.25, -.95, -.1)], ['lowerarm_r', V(0, .62, .78)], ['upperarm_l', V(.2, -.97, .05)], ['lowerarm_l', V(.15, -.95, .25)]], poings: 'r', tete: -.1 };
+  /* Célébrations animées (demande du 16 décembre : « simplistes et raides ») : chacune est une petite scène d'environ
+     2,4 s. f(s, c) donne l'état à l'instant s (c = ±1, le côté vers lequel il part) : pose (buste, bras, jambes), mains
+     (poings, index), tête, et ce que fait le corps : anim (course ou attente), v (vitesse en m/s), cap (direction de la
+     course par rapport à la caméra), y (saut), roulis (inclinaison), sol (« genoux » ou « pieds » : posé au sol), w (poids). */
+  const rampe = (s, a, b) => lisse(Math.min(1, Math.max(0, (s - a) / (b - a))));
+  const onde = (s, f) => Math.sin(s * Math.PI * 2 * f);
+  const W = (x, y, z) => V(x, y, z); // direction (raccourci)
+  const sym = (v) => new T.Vector3(-v.x, v.y, v.z); // même direction pour l'autre côté du corps
+  const BRAS_BAS_G = [W(.2, -.97, .05), W(.15, -.95, .2)];
+  const DEBOUT_G = [W(.06, -.99, .05), W(.04, -.99, -.08)];
+  // pose complète : buste, bras gauche [haut, bas], bras droit, jambe gauche [cuisse, mollet], jambe droite
+  const posture = (buste, bg, bd, jg, jd) => {
+    const p = [['spine_01', buste], ['upperarm_l', bg[0]], ['lowerarm_l', bg[1]], ['upperarm_r', bd[0]], ['lowerarm_r', bd[1]]];
+    if (jg) p.push(['thigh_l', jg[0]], ['calf_l', jg[1]], ['thigh_r', jd[0]], ['calf_r', jd[1]]);
+    return p;
+  };
+  const miroir = (m) => [sym(m[0]), sym(m[1])];
+  // enchaîne des poses clés [instant, pose] (toutes avec les mêmes os), en douceur
+  function cles(s, liste) {
+    if (s <= liste[0][0]) return liste[0][1];
+    for (let i = 1; i < liste.length; i++) if (s < liste[i][0]) return melanger(liste[i - 1][1], liste[i][1], lisse((s - liste[i - 1][0]) / (liste[i][0] - liste[i - 1][0])));
+    return liste[liste.length - 1][1];
+  }
   const CELEBRATIONS = {
-    poing: { pose: [['spine_01', V(0, 1, .15)], ['upperarm_r', V(-.25, -.95, -.1)], ['lowerarm_r', V(0, .62, .78)], ['upperarm_l', V(.2, -.97, .05)], ['lowerarm_l', V(.15, -.95, .25)]], poings: 'r', tete: -.1 },
-    index: { pose: [['spine_01', V(0, 1, -.05)], ['upperarm_r', V(-.15, .98, .1)], ['lowerarm_r', V(-.08, .99, .1)], ['upperarm_l', V(.2, -.97, .05)], ['lowerarm_l', V(.15, -.95, .2)]], poings: 'l', index: 'r', tete: -.45 },
-    rageur: { pose: [['spine_01', V(0, .97, .25)], ['upperarm_l', V(.88, -.4, .25)], ['lowerarm_l', V(.3, .75, .58)], ['upperarm_r', V(-.88, -.4, .25)], ['lowerarm_r', V(-.3, .75, .58)]], poings: 'lr', tete: -.35 },
+    // Poing serré : il ramène le poing trois fois vers la hanche (« Yes ! »), le genou qui remonte, buste penché
+    poing: { duree: 2.3, f(s) {
+      const p = Math.max(0, s - .25), u = s < 1.75 ? Math.pow((1 - Math.cos(p * Math.PI * 2 * 1.9)) / 2, .6) : 1 - rampe(s, 1.75, 2.1) * .3;
+      const haut = [W(-.3, .25, .92), W(-.05, .97, .25)], bas = [W(-.18, -.72, -.67), W(-.05, .2, .98)];
+      const bd = [entre(haut[0], bas[0], u), entre(haut[1], bas[1], u)];
+      const genou = [entre(DEBOUT_G[0], W(-.05, -.12, .99), u), entre(DEBOUT_G[1], W(0, -.97, -.2), u)];
+      return { y: .06 * u, pose: posture(W(0, 1, .05 + .5 * u), [W(.4, -.82, .3), W(.25, -.1, .96)], bd, DEBOUT_G, genou), poings: 'lr', tete: -.1 - .3 * u, sol: 'pieds' };
+    } },
+    // Index vers le ciel : petite course vers le public, il s'arrête et pointe le ciel des deux mains, tête levée
+    index: { duree: 2.5, suivre: true, f(s, c) {
+      const course = s < 1.15;
+      const haut = [W(.3, .93, .15), W(.18, .96, .2)], g = [entre(haut[0], W(.36, .9, .2), (onde(s, 1.6) + 1) / 2 * .5), haut[1]];
+      return { anim: course ? 'Sprint_Loop' : 'Idle_Loop', v: 3 * rampe(s, .05, .3) * (1 - rampe(s, 1, 1.3)), cap: c * 1.25 * (1 - rampe(s, 1.1, 1.6)),
+        pose: posture(W(0, 1, -.15), g, miroir(g)), w: rampe(s, 1.15, 1.5), index: 'lr', tete: -.6 * rampe(s, 1.2, 1.6) };
+    } },
+    // Poings rageurs : il se ramasse, poings serrés qui tremblent, puis se redresse et crie au ciel, bras écartés
+    rageur: { duree: 2.4, f(s) {
+      const tremble = onde(s, 7) * .1 * (1 - rampe(s, 1.4, 1.6));
+      const flechi = [W(.32, -.72, .6), W(.12, -.92, -.38)];
+      const serre = [W(.78, -.4 + tremble, .48), W(.1, .62 + tremble, .78)], ouvre = [W(.93, .05, .3), W(.2, .95, .22)];
+      const k = rampe(s, 1.35, 1.75);
+      const jambes = [[entre(flechi[0], DEBOUT_G[0], k * .8), entre(flechi[1], DEBOUT_G[1], k * .8)]];
+      return { pose: posture(entre(W(0, .82, .58), W(0, 1, -.22), k), [entre(serre[0], ouvre[0], k), entre(serre[1], ouvre[1], k)],
+        miroir([entre(serre[0], ouvre[0], k), entre(serre[1], ouvre[1], k)]), jambes[0], miroir(jambes[0])),
+      poings: 'lr', tete: -.35 - .35 * k, sol: 'pieds', w: rampe(s, 0, .25) };
+    } },
+    // Glissade à genoux : course, il se laisse tomber sur les genoux et glisse, buste en arrière, bras grands ouverts
+    glissade: { duree: 2.5, suivre: true, f(s, c) {
+      const genoux = rampe(s, .75, .95);
+      const ouvert = [W(.85, .45, -.2), W(.8, .55, -.15)];
+      return { anim: s < .9 ? 'Sprint_Loop' : 'Idle_Loop', v: s < .9 ? 3.4 * rampe(s, .05, .3) : 3.4 * (1 - rampe(s, .9, 1.8)), cap: c * 1.05,
+        pose: posture(W(0, .92, -.38), ouvert, miroir(ouvert), [W(.14, -.97, .15), W(.04, -.12, -.99)], [W(-.14, -.97, .15), W(-.04, -.12, -.99)]),
+        w: genoux, sol: genoux > .5 ? 'genoux' : null, poings: '', tete: -.5 * genoux };
+    } },
+    // L'avion : il court en virage, bras tendus à l'horizontale, en penchant d'un côté puis de l'autre
+    avion: { duree: 2.4, suivre: true, f(s, c) {
+      const ailes = [W(.99, .06, -.08), W(.99, .1, -.04)];
+      return { anim: s < 2 ? 'Sprint_Loop' : 'Idle_Loop', v: 2.4 * rampe(s, .05, .35) * (1 - rampe(s, 1.8, 2.15)), cap: c * (1.5 - 1.1 * rampe(s, .2, 2)),
+        pose: posture(W(0, 1, .08), ailes, miroir(ailes)), w: rampe(s, .1, .45) * (1 - rampe(s, 2.05, 2.4) * .8), roulis: (-c * .32 + onde(s, .9) * .12) * rampe(s, .2, .6) * (1 - rampe(s, 1.9, 2.2)), tete: -.15 };
+    } },
+    // Saut poing levé : il s'accroupit, saute très haut poing vers le ciel, genou replié, puis atterrit et serre le poing
+    saut: { duree: 2.3, f(s) {
+      const air = s > .38 && s < .92, t = (s - .38) / .54;
+      const prepa = [W(.18, -.8, -.56), W(.1, -.9, -.4)], leve = [W(-.1, .98, .12), W(-.05, .99, .1)], bas = [W(.3, -.9, -.2), W(.2, -.4, .9)];
+      const flechi = [W(.25, -.75, .6), W(.1, -.92, -.38)], replie = [W(-.08, -.3, .95), W(0, -.95, -.25)];
+      const pose = cles(s, [
+        [0, posture(W(0, 1, .05), BRAS_BAS_G, miroir(BRAS_BAS_G), DEBOUT_G, miroir(DEBOUT_G))],
+        [.35, posture(W(0, .85, .5), prepa, miroir(prepa), flechi, miroir(flechi))],
+        [.55, posture(W(0, 1, -.1), bas, leve, DEBOUT_G, replie)],
+        [.92, posture(W(0, 1, -.05), bas, leve, DEBOUT_G, replie)],
+        [1.08, posture(W(0, .88, .4), bas, [W(-.35, .3, .88), W(-.1, .9, .4)], flechi, miroir(flechi))],
+        [1.5, posture(W(0, 1, .1), bas, leve, DEBOUT_G, miroir(DEBOUT_G))]]);
+      return { pose, poings: 'lr', tete: -.45 * rampe(s, .35, .6), y: air ? 4 * .5 * t * (1 - t) : 0, sol: air ? null : 'pieds', w: rampe(s, 0, .2) };
+    } },
+    // Main à l'oreille : il se tourne vers une tribune, main derrière l'oreille (« j'entends rien ! »), l'autre bras qui
+    // appelle le public, puis balaie le stade du regard
+    oreille: { duree: 2.5, f(s, c) {
+      const appel = (onde(s, 1.4) + 1) / 2;
+      const oreille = [W(-.85, .45, -.25), W(.75, .6, -.25)], autre = [W(.6, -.5, .62), entre(W(.55, -.3, .78), W(.4, .55, .73), appel)];
+      return { cap: c * (.55 - 1.1 * rampe(s, .9, 2.3)), pose: posture(W(-.18, .98, 0), autre, oreille), w: rampe(s, 0, .4), poings: '', tete: -.2 };
+    } },
   };
   const VICTOIRE = { pose: [['spine_01', V(0, 1, -.08)], ['upperarm_l', V(.55, .82, .1)], ['lowerarm_l', V(.4, .9, .1)], ['upperarm_r', V(-.55, .82, .1)], ['lowerarm_r', V(-.4, .9, .1)]], poings: 'lr', tete: -.35 };
   const DEPITS = {
@@ -2013,19 +2097,24 @@ async function demarrer() {
       viser(j, 'upperarm_' + g.ciel, haut, g.e); viser(j, 'lowerarm_' + g.ciel, haut, g.e);
     }
     for (const c of g.poings || '') serrer(j, c, g.e, false);
-    if (g.index) serrer(j, g.index, g.e, true);
+    for (const c of g.index || '') serrer(j, c, g.e, true);
     if (g.ciel) serrer(j, g.ciel, g.e, false);
     if (g.tete && j.os.Head) { // inclinaison mesurée depuis la tête au début du geste (sinon elle s'ajoute à chaque image)
       g.teteBase ??= j.os.Head.quaternion.clone();
       j.os.Head.quaternion.copy(g.teteBase).multiply(qA.setFromAxisAngle(AXE_X, g.tete * g.e));
+    }
+    if (g.sol) { // genoux (ou chevilles) posés au sol : on descend le joueur d'autant
+      const y = Math.min(...(g.sol === 'genoux' ? ['calf_l', 'calf_r'] : ['foot_l', 'foot_r']).map((n) => j.os[n].getWorldPosition(vA).y));
+      j.racine.position.y -= (y - (g.sol === 'genoux' ? .07 : j.cheville)) * g.e;
     }
   }
   function auHasard(liste) { const v = Object.values(liste); return v[Math.floor(Math.random() * v.length)]; }
   /* Après le tir : le tireur se retourne (à demi s'il a raté) et fait son geste ; le gardien qui a arrêté lève le poing. */
   function reaction(but, fin, rate) { // rate : le tir n'a pas été arrêté (but, poteau ou au-dessus)
     const t = tireur, g = gardien; if (!t?.modele) return null;
-    const geste = but ? (fin ? VICTOIRE : CELEBRATIONS[t.celebration] || auHasard(CELEBRATIONS)) : auHasard(DEPITS);
-    const duree = fin ? 2.4 : 1.5;
+    const nom = but && !fin ? (CELEBRATIONS[t.celebration] ? t.celebration : auHasard(Object.keys(CELEBRATIONS))) : null;
+    const anim = nom && CELEBRATIONS[nom], geste = but ? VICTOIRE : auHasard(DEPITS);
+    const duree = anim ? anim.duree : fin ? 2.4 : 1.5;
     return (async () => {
       await tache(.45, () => {});
       if (t !== tireur) return;
@@ -2035,12 +2124,27 @@ async function demarrer() {
       const dr = Math.atan2(Math.sin(face - r0), Math.cos(face - r0)) * (but ? 1 : .45);
       // il revient en position debout (fin de la frappe → attente) : le bassin reste sur place pendant le fondu
       t.jouer('Idle_Loop', .35);
-      t.geste = { ...geste, e: 0 };
-      if (!rate && g.modele) g.geste = g.cotePlonge ? { ciel: g.cotePlonge > 0 ? 'r' : 'l', e: 0 } : { ...CELEBRATIONS.poing, e: 0 };
+      t.geste = anim ? { e: 0 } : { ...geste, e: 0 };
+      if (!rate && g.modele) g.geste = g.cotePlonge ? { ciel: g.cotePlonge > 0 ? 'r' : 'l', e: 0 } : { ...POING, e: 0 };
+      const c = Math.random() < .5 ? 1 : -1, dep = new T.Vector3(); let avant = 0, fondu = 1, course = 'Idle_Loop';
       await tache(duree, (x) => {
-        const s = x * duree, r = t.racine.rotation.y = r0 + dr * lisse(Math.min(1, s / .55));
-        const v = Lp.clone().multiplyScalar(1 - t.poids('Idle_Loop')).applyAxisAngle(AXE_Y, r); t.racine.position.x = P.x - v.x; t.racine.position.z = P.z - v.z;
-        t.geste.e = lisse(Math.min(1, s / .45)); if (g.geste) g.geste.e = lisse(Math.min(1, s / .5));
+        const s = x * duree, ds = s - avant; avant = s;
+        const et = anim ? anim.f(s, c) : {}, bouge = !TAB.calme;
+        if (anim) {
+          if ((et.anim || 'Idle_Loop') !== course && bouge) { course = et.anim || 'Idle_Loop'; t.jouer(course, .25); }
+          Object.assign(t.geste, { pose: null, poings: '', index: '', tete: 0, sol: null }, et, { e: (et.w ?? 1) * lisse(Math.min(1, s / .3)) });
+        } else t.geste.e = lisse(Math.min(1, s / .45));
+        const r = t.racine.rotation.y = r0 + dr * lisse(Math.min(1, s / .55)) + (bouge ? et.cap || 0 : 0);
+        if (bouge && et.v) dep.x += Math.sin(r) * et.v * ds, dep.z += Math.cos(r) * et.v * ds;
+        fondu = Math.min(fondu, 1 - t.poids('Idle_Loop')); // une fois revenu debout, le bassin n'est plus compensé
+        const v = Lp.clone().multiplyScalar(anim ? fondu : 1 - t.poids('Idle_Loop')).applyAxisAngle(AXE_Y, r0 + dr * lisse(Math.min(1, s / .55)));
+        t.racine.position.x = P.x - v.x + dep.x; t.racine.position.z = P.z - v.z + dep.z;
+        t.racine.position.y = bouge ? et.y || 0 : 0; t.racine.rotation.z = bouge ? et.roulis || 0 : 0;
+        if (anim?.suivre && bouge) { // la caméra suit le joueur qui court (elle pivote, sans bouger)
+          const z = t.racine.position.z, d = (z - CAM.pos.z) / (CAM.vise.z - CAM.pos.z), q = CAM.pos.clone().lerp(CAM.vise, d);
+          q.x += (t.racine.position.x - q.x) * lisse(Math.min(1, s / .8)) * .85; camera.position.copy(CAM.pos); camera.lookAt(q);
+        }
+        if (g.geste) g.geste.e = lisse(Math.min(1, s / .5));
         if (fin && but && !TAB.calme) t.racine.position.y = s > .4 && s < 1.9 ? Math.abs(Math.sin((s - .4) * Math.PI * 1.35)) * .2 : 0; // sauts de joie
       });
     })();

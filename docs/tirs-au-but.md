@@ -314,8 +314,16 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **Règles validées (16 décembre)** : le porteur du projet a testé les trois règles simples et les niveaux : « Ça me paraît
   bon ». **À reprendre ensuite : les animations, qu'il trouve faibles** (lesquelles et quoi améliorer : à préciser avec lui).
   Précisé : 1) quand le gardien choisit un côté et que le tir est ailleurs (milieu…), il va au bout (mains près du poteau) :
-  fait le 16 décembre ; 2) célébrations « simplistes et raides » : propositions à lui faire ; 3) il demande si des
-  commentaires seraient pertinents (proposition à lui faire, à valider avant tout enregistrement de voix).
+  fait le 16 décembre ; 2) célébrations « simplistes et raides » : les 3 retravaillées et 4 ajoutées (demande du 16 décembre), fait le même
+  jour : de vraies petites scènes animées d'environ 2,4 s (`CELEBRATIONS` : f(s) donne pose, mains, tête, course, saut,
+  inclinaison ; genoux ou pieds posés au sol ; la caméra pivote pour suivre celui qui court) : poing serré (trois « Yes ! »,
+  genou levé), index vers le ciel (petite course puis les deux index au ciel), poings rageurs (ramassé, poings qui
+  tremblent, puis biceps et cri au ciel), glissade à genoux, l'avion (course en virage, bras tendus, penché), saut poing
+  levé, main à l'oreille (tourné vers une tribune). Dans « Mon équipe », 8 choix (dont « Au hasard ») ; serveur :
+  [`serveur/etape-7-celebrations.sql`](../serveur/etape-7-celebrations.sql) (célébration 0 à 7), tests `tests-etape-7.sql`.
+  Si l'appareil demande moins d'animations, pas de course ni de saut ; 3) commentaires : jugés pertinents,
+  à prévoir plus tard (décision du 16 décembre : « pour l'instant on se concentre sur le reste ») ; écrits ou voix à
+  décider, textes à valider avant tout enregistrement.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
