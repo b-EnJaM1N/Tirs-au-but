@@ -370,7 +370,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   50,2 → 49,6 % ; 3-3-3-2-2 G5 : 51,0 → 50,1 %. Les étoiles pèsent peu (3 points sur 100 au plus) : à revoir s'il veut
   qu'elles comptent plus. L'ordi joue le nouveau mélange optimal (`melangeOptimal`, vérifié avec un calcul d'équilibre).
   Serveur : [`serveur/etape-10-rates.sql`](../serveur/etape-10-rates.sql), tests `tests-etape-10.sql` ; même résultat
-  côté jeu et serveur vérifié sur 75 625 cas.
+  côté jeu et serveur vérifié sur 75 625 cas. Étapes 9 et 10 collées dans Supabase le 16 décembre.
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
