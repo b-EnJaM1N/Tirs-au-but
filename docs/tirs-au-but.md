@@ -226,6 +226,10 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **Gardien en attente (16 décembre)** : l'animation « accroupi » le penchait trop ; genoux toujours fléchis, mais buste
   redressé et bras écartés vers l'avant, mains ouvertes (`redresser`, aussi sur l'affiche) ; la posture s'efface
   progressivement au début du plongeon.
+- **Carrure (16 décembre, choix du porteur du projet : « encore plus épais »)** : le corps MakeHuman est reconstruit avec
+  plus de muscle et de corpulence (réglages `muscle` 0,85 et `poids` -0,45 vers « maxweight » dans la construction ;
+  avant : 0,35 et 0,2 vers « minweight »), mêmes proportions, même taille (1,84 m) : buste et cuisses environ 12 % plus
+  épais. **Gardien agrandi de 12 %** (environ 2,06 m ; la cage est à l'échelle réelle, 7,32 m × 2,44 m).
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
