@@ -335,7 +335,14 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Maquettes faites. Avant-match en deux panneaux, sur le modèle de la présentation de HandSlam (sa demande) : 1) face-à-face
   (bandeau, deux maillots en grand, VS, 5 lignes : face-à-face, % victoires, % tirs réussis, % arrêts, série) ; 2) feuille
   de match (compos dans l'ordre de passage, étoiles et % de réussite de chaque joueur, gardien : % d'arrêts). Fiche
-  d'après-match et Une validées telles que maquettées. Nom du journal et titres de la Une : à valider.
+  d'après-match et Une validées telles que maquettées. Journal : **Plein Filet** (choix du 16 décembre) ; titres de la Une
+  à valider avant de la coder.
+  **Fait le 16 décembre** : `presenterMatch` (panneau 1 « face-à-face », panneau 2 « feuille de match » ; une fois par duel
+  entre amis, quand l'adversaire est connu ; à chaque match contre l'ordi), `ficheFin` (score, tir par tir, chiffres du match,
+  homme du match : `hommeDuMatch`). Stats de l'adversaire : son profil porte ses stats en bref (`s`, 18 nombres :
+  `resumeStats`), gardées par le serveur ([`serveur/etape-8-fiches.sql`](../serveur/etape-8-fiches.sql), tests
+  `tests-etape-8.sql`) et par les codes. Contre l'ordi, stats inventées et fixes pour chaque rival (`statsOrdi`).
+  Face-à-face : bilan contre chaque adversaire, gardé sur le téléphone (`stats.adv`), à partir du 16 décembre.
 - **Célébration collective après une victoire (demande du 16 décembre)** : propositions faites, en attente de son choix.
 
 ## Idées pour plus tard (rien de décidé)
