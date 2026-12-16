@@ -1588,6 +1588,8 @@ async function demarrer() {
     const visage = app.visage || {};
     corps.traverse((o) => { if (o.morphTargetDictionary) for (const [n, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = visage[n] || 0; });
     racine.add(corps);
+    // le gardien est plus grand que les tireurs : +12 %, environ 2,06 m sous une barre à 2,44 m (choix du 16 décembre)
+    if (gardien) corps.scale.setScalar(1.12);
     const os = {}; corps.traverse((o) => { if (o.isBone) os[o.name] = o; });
     const mixer = new T.AnimationMixer(corps), actions = {};
     for (const n of ['Idle_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Dance_Loop', 'Frappe']) { const c = modele.clip(n); if (c) actions[n] = mixer.clipAction(c); }
