@@ -123,6 +123,8 @@ button.joueur-stats { display: grid; grid-template-columns: 44px 1fr auto; gap: 
 /* Maillot */
 .vitrine { display: flex; justify-content: center; gap: 18px; }
 .vitrine figure { margin: 0; width: 42%; max-width: 170px; text-align: center; }
+#atelier .vitrine { gap: 10px; } #atelier .vitrine figure { width: 31%; }
+.choix button.auto { width: auto; padding: 0 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
 .vitrine figcaption { font-size: 13px; color: var(--doux); }
 label.champ { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 label.case { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--doux); }
@@ -448,13 +450,14 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <div class="vitrine">
       <figure><div id="m-face"></div><figcaption>Devant</figcaption></figure>
       <figure><div id="m-dos"></div><figcaption>Dos</figcaption></figure>
+      <figure><div id="m-bas"></div><figcaption>Short et chaussettes</figcaption></figure>
     </div>
-    <label class="champ">Mon nom (au dos)<input type="text" id="m-nom" maxlength="12" autocomplete="nickname" placeholder="Ton nom"></label>
-    <label class="champ">Numéro<input type="number" id="m-num" min="1" max="99" inputmode="numeric"></label>
     <fieldset><legend>Motif</legend><div class="choix motifs" id="m-motifs"></div></fieldset>
     <fieldset><legend>Couleur principale</legend><div class="choix" id="m-c1"></div></fieldset>
     <fieldset><legend>Seconde couleur</legend><div class="choix" id="m-c2"></div></fieldset>
     <fieldset><legend>Couleur du nom et du numéro</legend><div class="choix" id="m-c3"></div></fieldset>
+    <fieldset><legend>Couleur du short</legend><div class="choix" id="m-sh"></div></fieldset>
+    <fieldset><legend>Couleur des chaussettes</legend><div class="choix" id="m-ch"></div></fieldset>
   </div>
   <div class="onglet" id="o-joueurs" hidden>
     <p class="doux">Touche un joueur pour le régler.</p>
@@ -553,7 +556,7 @@ const TEXTES_EN = {
   '👕 Maillot et équipe': '👕 Kit and team', Devant: 'Front', Dos: 'Back', "Modifier le maillot et l'équipe": 'Edit kit and team',
   '⚙️ Options': '⚙️ Options', Langue: 'Language',
   '‹ Retour': '‹ Back', "Nom de l'équipe": 'Team name', 'Ex. : Les Fauves': 'E.g.: The Wildcats', Maillot: 'Kit', Joueurs: 'Players',
-  'Mon nom (au dos)': 'My name (on the back)', 'Ton nom': 'Your name', 'Numéro': 'Number', Motif: 'Pattern',
+  'Short et chaussettes': 'Shorts and socks', 'Couleur du short': 'Shorts colour', 'Couleur des chaussettes': 'Socks colour', 'Numéro': 'Number', Motif: 'Pattern',
   'Couleur principale': 'Main colour', 'Seconde couleur': 'Second colour', 'Couleur du nom et du numéro': 'Name and number colour',
   'Touche un joueur pour le régler.': 'Tap a player to edit them.', 'Nom (au dos)': 'Name (on the back)',
   'Sans nom : juste son numéro': 'No name: just their number', Niveau: 'Level', Taille: 'Height', 'Taille en centimètres': 'Height in centimetres',
@@ -663,7 +666,25 @@ const maillotSur = (m) => ({
   c1: couleurSure(m?.c1), c2: couleurSure(m?.c2), c3: couleurSure(m?.c3),
   motif: MOTIFS.some(([k]) => k === m?.motif) ? m.motif : 'uni',
   num: Math.min(99, Math.max(1, parseInt(m?.num, 10) || 1)),
+  sh: /^#[0-9a-f]{6}$/i.test(m?.sh) ? m.sh : '', ch: /^#[0-9a-f]{6}$/i.test(m?.ch) ? m.ch : '', // short, chaussettes ('' : auto)
 });
+/* Short et chaussettes (demande du 16 décembre) : couleur choisie, ou automatique (short foncé, blanc sous un maillot noir ;
+   chaussettes de la 2e couleur avec une bande de la 1re). Liseré et bande changent de couleur s'ils se confondraient. */
+const SHORT_AUTO = (m) => (m.c1 === '#111827' ? '#f1f3f6' : '#151b26');
+function tenue(m) {
+  const short = m.sh || SHORT_AUTO(m), chaussette = m.ch || m.c2;
+  return { short, lisere: short === m.c2 ? m.c1 : m.c2, chaussette, bande: chaussette === m.c1 ? m.c2 : m.c1 };
+}
+function svgBas(m) {
+  const t = tenue(maillotSur(m)), forme = 'M22 8 L78 8 L83 46 L55 48 L50 34 L45 48 L17 46 Z';
+  const chaussette = (x) => `<rect x="${x}" y="58" width="16" height="30" rx="3" fill="${t.chaussette}"/><rect x="${x}" y="58" width="16" height="6" fill="${t.bande}"/><path d="M${x - 1} 88 h18 q4 0 4 5 v3 h-22 z" fill="#15171c"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${forme}" fill="${t.short}" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/><path d="M22 8 L17 46 M78 8 L83 46" stroke="${t.lisere}" stroke-width="3"/>${chaussette(27)}${chaussette(57)}</svg>`;
+}
+// le nom et le numéro au dos du 1er tireur (l'aperçu du maillot)
+function dosDe(e, nom0, m) {
+  const k = e?.o?.[0] ?? 0;
+  return k === 0 ? { nom: nom0, num: m.num } : { nom: e.j[k][0], num: e.j[k][9] ?? m.num };
+}
 let compteurId = 0;
 
 /* ---------- Dessins (SVG) ---------- */
@@ -842,19 +863,19 @@ function cheveuxSVG(a, vue) {
 /* Un joueur entier (100 × 150) : de dos pour le tireur, de face pour le gardien (en position, bras levés). */
 function personnage(j, vue) {
   const m = maillotSur(j?.m), a = apparence(j), id = 'p' + (++compteurId);
-  const short = m.c1 === '#111827' ? '#f5f7fa' : '#151b26';
+  const tn = tenue(m), short = tn.short;
   const defs = `<defs><radialGradient id="${id}t" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
     <linearGradient id="${id}j" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>`;
   const jambe = (x1, y1, x2, y2, x3, y3) => `
     <path d="M${x1} ${y1} L${x2} ${y2} L${x3} ${y3}" stroke="${a.peau}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M${(x2 + (x3 - x2) * .15).toFixed(1)} ${(y2 + (y3 - y2) * .15).toFixed(1)} L${x3} ${y3}" stroke="${m.c2}" stroke-width="11" stroke-linecap="round" fill="none"/>
-    <path d="M${(x2 + (x3 - x2) * .15).toFixed(1)} ${(y2 + (y3 - y2) * .15).toFixed(1)} l${((x3 - x2) * .12).toFixed(1)} ${((y3 - y2) * .12).toFixed(1)}" stroke="${m.c1}" stroke-width="11.4" fill="none"/>
+    <path d="M${(x2 + (x3 - x2) * .15).toFixed(1)} ${(y2 + (y3 - y2) * .15).toFixed(1)} L${x3} ${y3}" stroke="${tn.chaussette}" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M${(x2 + (x3 - x2) * .15).toFixed(1)} ${(y2 + (y3 - y2) * .15).toFixed(1)} l${((x3 - x2) * .12).toFixed(1)} ${((y3 - y2) * .12).toFixed(1)}" stroke="${tn.bande}" stroke-width="11.4" fill="none"/>
     <ellipse cx="${x3}" cy="${y3 + 5}" rx="8.5" ry="4.6" fill="#0d0f14"/><path d="M${x3 - 6} ${y3 + 4} h12" stroke="${m.c3}" stroke-width="1.6" opacity=".9"/>`;
   const jambes = vue === 'face'
     ? jambe(41, 98, 28, 115, 31, 136) + jambe(59, 98, 72, 115, 69, 136)
     : jambe(57, 98, 63, 115, 71, 127) + jambe(43, 98, 39, 117, 36, 136);
   const forme = "M29 84 L71 84 L74 106 L53 107 L50 98 L47 107 L26 106 Z";
-  const shortSVG = `<path d="${forme}" fill="${short}"/><path d="M29 84 L26 106 M71 84 L74 106" stroke="${m.c2}" stroke-width="2.4"/><path d="${forme}" fill="url(#${id}j)"/>`;
+  const shortSVG = `<path d="${forme}" fill="${short}"/><path d="M29 84 L26 106 M71 84 L74 106" stroke="${tn.lisere}" stroke-width="2.4"/><path d="${forme}" fill="url(#${id}j)"/>`;
   const gant = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-7" y="-9" width="14" height="17" rx="6" fill="#f5f7fa" stroke="rgba(0,0,0,.35)"/><rect x="-7.5" y="4" width="15" height="5" rx="2" fill="${m.c2}"/><path d="M-3 -8 v6 M1 -9 v7 M5 -8 v6" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/></g>`;
   const bras = vue === 'face'
     ? `<path d="M17 60 L8 76 L12 88" stroke="${a.peau}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -1190,7 +1211,7 @@ const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
 function dessinerVestiaire() {
   const st = stats, e = moi.e || effectifSur(equipeParDefaut(moi), moi), arrets = st.arrets;
   $('v-equipe-nom').textContent = e.n || '';
-  $('v-face').innerHTML = svgMaillot(moi.m); $('v-dos').innerHTML = svgMaillot(moi.m, { dos: true, nom: moi.nom || L('TON NOM', 'YOUR NAME') });
+  $('v-face').innerHTML = svgMaillot(moi.m); const vd = dosDe(moi.e, moi.nom, moi.m); $('v-dos').innerHTML = svgMaillot({ ...moi.m, num: vd.num }, { dos: true, nom: vd.nom || L('TON NOM', 'YOUR NAME') });
   const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
   $('v-general').innerHTML = (st.m ? '' : `<p class="doux large">${L('Pas encore de match fini : tes statistiques apparaîtront ici.', 'No finished match yet: your stats will show up here.')}</p>`)
     + tuile(st.m, L('matchs', 'matches')) + tuile(st.v, `${L('victoires', 'wins')}<br>${pc(st.v, st.m)}`, 'or') + tuile(st.m - st.v, L('défaites', 'losses'))
@@ -1280,7 +1301,8 @@ function atelier(suite, joueur) {
   apresAtelier = suite || null;
   const e = moi.e || effectifSur(equipeParDefaut(moi), moi);
   brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]), o: [...e.o] }, numAvant: maillotSur(moi.m).num }; messageNumero = '';
-  $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num; $('m-equipe').value = brouillon.e.n;
+  $('m-equipe').value = brouillon.e.n;
+  if (joueur === undefined && !brouillon.nom) joueur = 0; // premier lancement : d'abord ton nom (ton joueur n° 1)
   montrer('atelier'); choisi = joueur ?? null;
   ongletAtelier(joueur !== undefined ? 'joueurs' : 'maillot'); dessinerAtelier();
 }
@@ -1341,16 +1363,23 @@ function dessinerPortrait() {
 function dessinerAtelier() {
   const m = brouillon.m;
   $('m-face').innerHTML = svgMaillot(m);
-  $('m-dos').innerHTML = svgMaillot(m, { dos: true, nom: brouillon.nom || L('TON NOM', 'YOUR NAME') });
+  const d = dosDe(brouillon.e, brouillon.nom, m);
+  $('m-dos').innerHTML = svgMaillot({ ...m, num: d.num }, { dos: true, nom: d.nom });
+  $('m-bas').innerHTML = svgBas(m);
   $('m-motifs').innerHTML = MOTIFS.map(([k, nom]) => `<button data-motif="${k}" aria-label="${nom}" aria-pressed="${m.motif === k}">${svgMaillot({ ...m, motif: k, num: '' })}</button>`).join('');
   for (const c of ['c1', 'c2', 'c3']) {
     $('m-' + c).innerHTML = COULEURS.map((x) => `<button data-c="${c}" data-v="${x}" style="background:${x}" aria-label="${L('Couleur', 'Colour')} ${x}" aria-pressed="${m[c] === x}"></button>`).join('');
+  }
+  for (const c of ['sh', 'ch']) {
+    const auto = c === 'sh' ? SHORT_AUTO(m) : m.c2;
+    $('m-' + c).innerHTML = `<button class="auto" data-c="${c}" data-v="" style="background:${auto}" aria-pressed="${!m[c]}">Auto</button>`
+      + COULEURS.map((x) => `<button data-c="${c}" data-v="${x}" style="background:${x}" aria-label="${L('Couleur', 'Colour')} ${x}" aria-pressed="${m[c] === x}"></button>`).join('');
   }
 }
 $('atelier').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.motif) { brouillon.m.motif = b.dataset.motif; dessinerAtelier(); }
-  if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); }
+  if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); if (choisi !== null) { clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 300); } }
   if (b.dataset.onglet) ongletAtelier(b.dataset.onglet);
   if (b.dataset.joueur) { const n = Number(b.dataset.joueur); choisi = choisi === n ? null : n; messageNumero = ''; dessinerJoueurs(); if (choisi !== null) document.querySelector(`[data-joueur="${n}"]`).scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' }); }
   if (b.dataset.niv) { brouillon.e.j[choisi][7] = Number(b.dataset.niv); dessinerJoueurs(); }
@@ -1359,7 +1388,8 @@ $('atelier').addEventListener('click', (e) => {
 });
 $('j-nom').addEventListener('input', () => {
   const nom = texteSur($('j-nom').value, 12);
-  if (choisi === 0) { brouillon.nom = nom; $('m-nom').value = nom; dessinerAtelier(); } else brouillon.e.j[choisi][0] = nom;
+  if (choisi === 0) brouillon.nom = nom; else brouillon.e.j[choisi][0] = nom;
+  dessinerAtelier();
   const b = $('j-liste').querySelector(`[data-joueur="${choisi}"] b.nom`); if (b) b.textContent = nom || (choisi === 5 ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + joueurDuBrouillon(choisi).m.num);
   clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 400); // le nom au dos, sans redessiner à chaque lettre
 });
@@ -1383,27 +1413,24 @@ function changerNumero(k, n) {
   if (n === ancien) return;
   messageNumero = '';
   if (autre !== undefined) {
-    if (autre === 0) { brouillon.m.num = ancien; $('m-num').value = ancien; } else brouillon.e.j[autre][9] = ancien;
+    if (autre === 0) brouillon.m.num = ancien; else brouillon.e.j[autre][9] = ancien;
     const qui = autre === 5 ? nomDe(joueurDuBrouillon(5)) || L('le gardien', 'the keeper') : nomDe(joueurDuBrouillon(autre)) || L('l\'autre joueur', 'the other player');
     messageNumero = L(`Le n° ${n} était à ${qui} : il prend le n° ${ancien}.`, `No. ${n} belonged to ${qui}: they take no. ${ancien}.`);
   }
-  if (k === 0) { brouillon.m.num = n; $('m-num').value = n; } else brouillon.e.j[k][9] = n;
+  if (k === 0) brouillon.m.num = n; else brouillon.e.j[k][9] = n;
   brouillon.e.j[0][9] = brouillon.m.num; brouillon.numAvant = brouillon.m.num;
   dessinerAtelier();
 }
 $('j-num').addEventListener('change', () => {
   const n = parseInt($('j-num').value, 10);
   if (!(n >= 1 && n <= 99)) { messageNumero = L('Un numéro de 1 à 99.', 'A number from 1 to 99.'); dessinerJoueurs(); return; }
-  changerNumero(choisi, n); dessinerJoueurs();
+  changerNumero(choisi, n); dessinerJoueurs(); dessinerAtelier();
 });
 $('m-equipe').addEventListener('input', () => { brouillon.e.n = texteSur($('m-equipe').value, 16); });
-$('m-nom').addEventListener('input', () => { brouillon.nom = $('m-nom').value.replace(/[<>]/g, '').slice(0, 12); $('m-dos').innerHTML = svgMaillot(brouillon.m, { dos: true, nom: brouillon.nom || L('TON NOM', 'YOUR NAME') }); });
-$('m-num').addEventListener('input', () => { brouillon.m.num = maillotSur({ ...brouillon.m, num: $('m-num').value }).num; dessinerAtelier(); });
-$('m-num').addEventListener('change', () => { const n = brouillon.m.num; brouillon.m.num = brouillon.numAvant; changerNumero(0, n); });
 $('m-retour').addEventListener('click', () => { const suite = apresAtelier === vestiaire ? vestiaire : accueil; apresAtelier = null; suite(); });
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
-  if (!nom) { ongletAtelier('maillot'); $('m-nom').focus(); $('m-nom').placeholder = L('Écris ton nom', 'Type your name'); return; }
+  if (!nom) { choisi = 0; ongletAtelier('joueurs'); $('j-nom').focus(); $('j-nom').placeholder = L('Écris ton nom', 'Type your name'); return; }
   brouillon.e.j[0][0] = nom;
   const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrire('moi', moi);
   const suite = apresAtelier; apresAtelier = null;
@@ -2045,7 +2072,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.TAB = { EN, COTE, LUCARNE, portrait3D: () => { if (!$('atelier').hidden && !$('o-joueurs').hidden) dessinerPortrait(); }, maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
+window.TAB = { EN, COTE, LUCARNE, portrait3D: () => { if (!$('atelier').hidden && !$('o-joueurs').hidden) dessinerPortrait(); }, maillotSur, tenue, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
 $('ballon').innerHTML = ballonSVG();
 $('decor').innerHTML = decorSVG({ pre: 's' });
 document.querySelector('h1 .logo').innerHTML = ballonSVG(); document.querySelector('.langue .logo').innerHTML = ballonSVG();
@@ -2247,8 +2274,8 @@ async function demarrer() {
     const peau = mat(a.peau, { roughness: .6 }), cheveux = mat(a.cheveux, { roughness: .9 });
     const maillot = mat('#ffffff', { map: textureMaillot(j), roughness: .7 });
     const manche = mat(m.motif === 'manches' ? m.c2 : m.c1, { roughness: .7 });
-    const short = mat(m.c1 === '#111827' ? '#f1f3f6' : '#151b26', { roughness: .7 });
-    const chaussette = mat(m.c2, { roughness: .8 }), bande = mat(m.c1, { roughness: .8 }), chaussure = mat('#15171c', { roughness: .4 });
+    const tn = TAB.tenue(m), short = mat(tn.short, { roughness: .7 });
+    const chaussette = mat(tn.chaussette, { roughness: .8 }), bande = mat(tn.bande, { roughness: .8 }), chaussure = mat('#15171c', { roughness: .4 });
     const ombre = (o) => { o.traverse((x) => { if (x.isMesh) x.castShadow = true; }); return o; };
     const capsule = (r, l, materiau) => new T.Mesh(new T.CapsuleGeometry(r, l, 4, 12), materiau);
     const racine = new T.Group(), corpsG = new T.Group(); racine.add(corpsG);
@@ -2403,9 +2430,9 @@ async function demarrer() {
         if (uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) { vec4 t = texture2D(uDos, uv); col = mix(col, t.rgb, t.a); }
       }
       if (P.y < 1.) col *= .82;
-    } else if (P.y > .66) { col = uShort; rug = .7; if (ax > .17 && ax < .2 && P.y > .72) col = uC2; }
+    } else if (P.y > .66) { col = uShort; rug = .7; if (ax > .17 && ax < .2 && P.y > .72) col = uLisere; }
     else if (P.y > .47) col = peau;
-    else if (P.y > .125) { col = P.y > .42 ? uC1 : uC2; rug = .85; }
+    else if (P.y > .125) { col = P.y > .42 ? uBande : uChauss; rug = .85; }
     else { col = vec3(.03); rug = .35; if (P.y > .055 && P.y < .075) col = uC3; }
     diffuseColor.rgb = col;`;
   /* Le maillot ne colle pas à la peau : au tronc, on gonfle un peu la taille et on adoucit les reliefs des muscles,
@@ -2418,11 +2445,11 @@ async function demarrer() {
     float gonfle = ampleW * (.09 * (1. - smoothstep(1.12, 1.4, position.y)) + .02);
     transformed.xz = vec2(0., -.01) + (transformed.xz - vec2(0., -.01)) * (1. + gonfle); }`;
   function materiauTenue(j, gardien) {
-    const m = TAB.maillotSur(j?.m), a = TAB.apparence(j);
+    const m = TAB.maillotSur(j?.m), a = TAB.apparence(j), tn = TAB.tenue(m);
     const u = {
       uC1: { value: new T.Color(m.c1) }, uC2: { value: new T.Color(m.c2) }, uC3: { value: new T.Color(m.c3) },
       uPeau: { value: new T.Color(a.peau) }, uCheveux: { value: new T.Color(a.cheveux) },
-      uShort: { value: new T.Color(m.c1 === '#111827' ? '#f1f3f6' : '#151b26') },
+      uShort: { value: new T.Color(tn.short) }, uLisere: { value: new T.Color(tn.lisere) }, uChauss: { value: new T.Color(tn.chaussette) }, uBande: { value: new T.Color(tn.bande) },
       uMotif: { value: MOTIF_N[m.motif] ?? 0 }, uGardien: { value: gardien ? 1 : 0 }, uDos: { value: textureDos(j) },
     };
     const mt = new T.MeshStandardMaterial({ roughness: .68, metalness: 0, map: modele.peau });
@@ -2431,7 +2458,7 @@ async function demarrer() {
       sh.vertexShader = 'varying vec3 vBind;\n' + sh.vertexShader
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + AMPLE_N)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind = position;\n' + AMPLE_P);
-      sh.fragmentShader = 'varying vec3 vBind;\nuniform vec3 uC1, uC2, uC3, uPeau, uCheveux, uShort;\nuniform float uMotif, uGardien;\nuniform sampler2D uDos;\n'
+      sh.fragmentShader = 'varying vec3 vBind;\nuniform vec3 uC1, uC2, uC3, uPeau, uCheveux, uShort, uLisere, uChauss, uBande;\nuniform float uMotif, uGardien;\nuniform sampler2D uDos;\n'
         + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + KIT);
     };
     mt.customProgramCacheKey = () => 'tenue';
