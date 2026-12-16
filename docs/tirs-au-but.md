@@ -349,6 +349,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   **2 buts ou plus** → « LA REMONTADA DE [G] ! » ; mené d'**un seul** but → « [G] RENVERSE LA SITUATION ». Ensuite, dans
   l'ordre : mort subite, gardien héros, sans-faute, large victoire (3 buts d'écart), victoire serrée. Pour un même match, le
   texte tiré au sort est toujours le même.
+  Étape 8 collée dans Supabase par le porteur du projet le 16 décembre.
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
