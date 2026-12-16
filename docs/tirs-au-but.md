@@ -209,6 +209,13 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     voir le résultat avant de tirer. 24 h pour jouer, sinon forfait ; défi non accepté en 24 h : annulé. Sans serveur
     (page d'essai Claude, pas de réseau), le jeu revient aux codes à recopier. Testé avec deux téléphones simulés et la
     vraie base SQL en local. Reste : les **notifications** « à toi de jouer » (pour l'instant, il faut ouvrir le jeu).
+  - **16 décembre : jouer en direct, choix du porteur du projet : un seul menu**, le duel passe tout seul en direct quand
+    les deux sont sur l'écran du duel (sinon il continue en différé, 24 h par tour). Celui qui attend redemande le duel
+    toutes les 1,5 s (6 s après 10 minutes) ; dès que l'autre a joué, la suite s'enchaîne. Le serveur note qui est là
+    ([`serveur/etape-2-direct.sql`](../serveur/etape-2-direct.sql) : `vu_a`/`vu_b`, `ami_la` si vu il y a moins de 15 s) :
+    « 🟢 Bob est là : vous jouez en direct », et « il est là » dans « Matchs en cours » (liste rafraîchie toutes les 10 s).
+    Un tir déjà montré n'est pas rejoué (`vus` sur le téléphone). Les étapes SQL se collent **dans l'ordre** (recoller
+    l'étape 1 après la 2 enlèverait la présence : recoller alors la 2).
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.

@@ -672,6 +672,7 @@ const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, nu
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
   mode: 'ami', enLigne: true, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  amiLa: !!v.ami_la, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null })),
 });
@@ -683,6 +684,31 @@ function rafraichirDuels() {
     if (!$('accueil').hidden || !$('encours').hidden) dessinerDuels();
   }).catch(() => { /* hors ligne : on garde la dernière liste */ });
 }
+/* Tirs déjà montrés sur ce téléphone (duels en ligne) : on ne rejoue pas deux fois le même. */
+const dejaVu = (p, k) => p.enLigne && (lire('vus', {})[p.id] ?? -1) >= k;
+function marquerVu(p, k) { if (!p.enLigne) return; const v = lire('vus', {}); v[p.id] = Math.max(v[p.id] ?? -1, k); ecrire('vus', v); }
+/* En direct : tant qu'on attend le coup de l'ami sur l'écran du duel, on redemande le duel toutes les 1,5 s ; dès qu'il a
+   joué, la suite s'enchaîne. Au bout de 10 minutes, on ralentit (toutes les 6 s). */
+async function attendreEnDirect(p) {
+  const debut = Date.now();
+  while (partie === p) {
+    await attendre(Date.now() - debut < 600000 ? 1500 : 6000);
+    if (partie !== p) return;
+    if (document.hidden) continue;
+    let v; try { v = await serveur('tab_duel', { duel: p.id }); } catch { continue; }
+    if (partie !== p || !v || v.moi === null) return;
+    const q = depuisServeur(v);
+    if (q.sig !== p.sig) { Object.assign(p, q); tourAmi(); return; }
+    p.amiLa = q.amiLa; majAttente(p);
+  }
+}
+function majAttente(p) {
+  const e = $('e-direct'), ami = p.joueurs[1 - p.moi]; if (!e) return;
+  e.textContent = !ami ? 'Reste sur cet écran : si ton ami ouvre le lien maintenant, vous jouez en direct.'
+    : p.amiLa ? `🟢 ${nomDe(ami)} est là : vous jouez en direct.`
+      : `${nomDe(ami)} n'est pas dans le jeu pour l'instant. Il a 24 h pour jouer, sinon il perd par forfait. Reste ici pour jouer en direct s'il arrive, ou reviens plus tard.`;
+}
+setInterval(() => { if (!document.hidden && (!$('accueil').hidden || !$('encours').hidden)) rafraichirDuels(); }, 10000);
 function lienDuel(id) { return location.origin + location.pathname + '?duel=' + id; }
 function ouvrirDuelEnLigne(id) {
   avecMaillot(async () => {
@@ -723,7 +749,7 @@ function dessinerDuels() {
   const enLigne = duelsEnLigne.map((v) => {
     const adv = v.joueurs[1 - v.moi], t = v.tirs.map((x) => ({ s: x.s, d: x.d }));
     return ['L' + v.id, { enLigne: true, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && v.tour === v.moi, fini: v.fini,
-      quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !adv, forfait: v.forfait, annule: v.fini && !adv }];
+      quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !adv, forfait: v.forfait, annule: v.fini && !adv, la: !v.fini && !!v.ami_la }];
   });
   const duels = [...enLigne, ...Object.entries(lire('duels', {}))].sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 15);
   const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
@@ -732,7 +758,7 @@ function dessinerDuels() {
   $('pastille-encours').hidden = !aJouer; $('pastille-encours').textContent = aJouer;
   $('mes-duels').innerHTML = !duels.length ? '<p class="doux">Pas encore de match entre amis. Touche « Défier un ami » sur l\'accueil, ou colle ici le code qu\'un ami t\'a envoyé.</p>' : duels.map(([id, d]) => {
     const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
-    const etat = d.annule ? 'Annulé : ton ami n\'est pas venu à temps' : d.fini ? (d.forfait ? 'Terminé (forfait)' : 'Terminé') : d.aMoi ? 'À toi de jouer' : `En attente de ${echap(d.adv || 'ton ami')}`;
+    const etat = (d.annule ? 'Annulé : ton ami n\'est pas venu à temps' : d.fini ? (d.forfait ? 'Terminé (forfait)' : 'Terminé') : d.aMoi ? 'À toi de jouer' : `En attente de ${echap(d.adv || 'ton ami')}`) + (d.la ? ' · 🟢 il est là' : '');
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
       <div class="infos"><b>${echap(d.adv || 'Ami (pas encore venu)')}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
       <button class="second petit" data-duel="${echap(id)}">${d.fini ? 'Revoir' : d.aMoi ? 'Jouer' : d.enLigne ? (d.attente ? 'Lien' : 'Voir') : 'Code'}</button></div>`;
@@ -1016,16 +1042,16 @@ async function tourAmi() {
     return;
   }
   // 1. Revoir mon dernier tir, maintenant que l'ami a plongé.
-  if (dernier && dernier.d !== null && (k - 1) % 2 === p.moi) {
+  if (dernier && dernier.d !== null && (k - 1) % 2 === p.moi && !dejaVu(p, k - 1)) {
     consigne('Ton tir précédent…', `${adv()} a choisi où plonger.`);
-    await attendre(700); await jouerTir(k - 1); if (partie !== p) return;
-  } else if (k >= 2 && p.tirs[k - 2].d !== null && (k - 2) % 2 === p.moi && dernier && dernier.d === null) {
+    await attendre(700); await jouerTir(k - 1); if (partie !== p) return; marquerVu(p, k - 1);
+  } else if (k >= 2 && p.tirs[k - 2].d !== null && (k - 2) % 2 === p.moi && dernier && dernier.d === null && !dejaVu(p, k - 2)) {
     consigne('Ton tir précédent…', `${adv()} a choisi où plonger.`);
-    await attendre(700); await jouerTir(k - 2); if (partie !== p) return;
+    await attendre(700); await jouerTir(k - 2); if (partie !== p) return; marquerVu(p, k - 2);
   }
   if (bilan(p.tirs).fini) { finDeMatch(); return; }
   const tour = aQuiLeTour(p);
-  if (tour !== p.moi) { rangerDuel(p); consigne(`C'est à ${adv()} de jouer`); montrerEnvoi(false); return; }
+  if (tour !== p.moi) { rangerDuel(p); consigne(`C'est à ${adv()} de jouer`); montrerEnvoi(false); if (p.enLigne) attendreEnDirect(p); return; }
   // 2. Plonger sur le tir de l'ami.
   const enAttente = p.tirs[p.tirs.length - 1];
   if (enAttente && enAttente.d === null) {
@@ -1036,7 +1062,7 @@ async function tourAmi() {
     if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d }))) return; } // le serveur révèle son tir
     else enAttente.d = d;
     consigne(''); await jouerTir(p.tirs.length - 1); if (partie !== p) return;
-    rangerDuel(p);
+    marquerVu(p, p.tirs.length - 1); rangerDuel(p);
     if (bilan(p.tirs).fini) { finDeMatch(); return; }
     await messageMortSubite(); if (partie !== p) return;
   } else if (k === 0) sifflet();
@@ -1052,6 +1078,7 @@ async function tourAmi() {
   anime($('tireur'), [{ transform: 'none' }, { transform: 'translate(12%, -2%)' }], { duration: 400, easing: 'ease-out' });
   consigne(`Tir préparé ${ZONES[s]}`, 'Le résultat, quand ton ami aura plongé.');
   tableau(); rangerDuel(p); montrerEnvoi(false);
+  if (p.enLigne) attendreEnDirect(p);
 }
 function montrerEnvoi(final) {
   if (partie?.enLigne) { montrerLien(final); return; }
@@ -1079,13 +1106,14 @@ function montrerLien(final) {
   e.hidden = false;
   if (ami) {
     e.innerHTML = `<b>C'est à ${echap(nomDe(ami))} de jouer</b>
-      <p class="doux">Il a 24 h pour jouer, sinon il perd par forfait. Tu retrouveras le duel dans « Matchs en cours ».</p>
+      <p class="doux" id="e-direct"></p>
       <div class="ligne"><button class="second" id="e-accueil">Accueil</button></div>`;
   } else {
     const message = `⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`;
     e.innerHTML = `<b>Envoie ce lien à ton ami</b>
       <p class="doux">Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.</p>
       <div class="code" id="e-code"></div>
+      <p class="doux" id="e-direct"></p>
       <div class="ligne">${navigator.share ? '<button id="e-partager">Envoyer</button>' : ''}<button ${navigator.share ? 'class="second" ' : ''}id="e-copier">Copier</button><button class="second" id="e-accueil">Accueil</button></div>`;
     $('e-code').textContent = message;
     if (navigator.share) $('e-partager').addEventListener('click', () => navigator.share({ text: message }).catch(() => { /* annulé */ }));
@@ -1095,6 +1123,7 @@ function montrerLien(final) {
     });
   }
   $('e-accueil').addEventListener('click', () => accueil());
+  majAttente(p);
 }
 
 /* ---------- Boutons ---------- */
@@ -1118,7 +1147,7 @@ $('mes-duels').addEventListener('click', (e) => {
   audio();
   if (b.dataset.duel.startsWith('L')) {
     const v = duelsEnLigne.find((x) => 'L' + x.id === b.dataset.duel);
-    if (v && !v.fini && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch('Duel contre un ami'); montrerLien(false); consigne('En attente de ton ami'); return; }
+    if (v && !v.fini && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch('Duel contre un ami'); montrerLien(false); consigne('En attente de ton ami'); attendreEnDirect(partie); return; }
     ouvrirDuelEnLigne(b.dataset.duel.slice(1)); return;
   }
   const d = lire('duels', {})[b.dataset.duel]; if (!d) return;
