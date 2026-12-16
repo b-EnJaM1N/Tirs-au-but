@@ -389,6 +389,16 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   **« Back of the Net »** (au lieu de « Plein Filet »). Tous les textes du jeu passent par `L('français', 'english')` ;
   les textes fixes de la page sont traduits par la table `TEXTES_EN`. Anglais britannique (« favourite », « kit »). Le
   serveur ne change pas : les deux langues jouent ensemble (un Français peut défier un Anglais).
+  Fusionné dans la version officielle le 16 décembre.
+- **Onglet Maillot allégé, short et chaussettes au choix (demande et accord du 16 décembre, fait)** : plus de cases « Mon
+  nom (au dos) » et « Numéro » dans l'onglet Maillot (en double avec l'onglet Joueurs depuis l'effectif de 8). Le dos
+  montre le nom et le numéro du 1er tireur. Le nom du joueur n° 1 reste celui que voient les amis ; au premier lancement,
+  l'atelier ouvre directement ce joueur pour l'écrire. Nouvelles rangées « Couleur du short » et « Couleur des
+  chaussettes » (mêmes couleurs que le maillot, plus « Auto » : l'ancien choix automatique, réglage de départ), avec un
+  aperçu « Short et chaussettes ». Visible en 3D, sur les portraits et chez l'adversaire. Le liseré du short et la bande
+  des chaussettes changent de couleur s'ils se confondraient. Format : `sh` et `ch` dans le maillot (absents = auto).
+  Serveur : [`serveur/etape-12-short-chaussettes.sql`](../serveur/etape-12-short-chaussettes.sql), tests
+  `tests-etape-12.sql` (à coller dans Supabase).
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
