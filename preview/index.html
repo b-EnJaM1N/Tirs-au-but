@@ -77,6 +77,31 @@ button.hub:active { transform: scale(.99); }
 .affiche .pers { width: 118px; }
 .affiche .pers:nth-child(2) { transform: translateX(8%); }
 .liste { display: flex; flex-direction: column; gap: 8px; }
+h3 { font: 800 22px/1.1 var(--titre); margin: 6px 0 0; }
+/* menu du haut (comme HandSlam) */
+.onglets-haut { display: flex; gap: 6px; max-width: 520px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top, 0px)) 16px 0; }
+.onglets-haut button { flex: 1; min-height: 46px; padding: 8px 4px; font-size: 17px; color: var(--doux); background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); border-radius: 12px; position: relative; }
+.onglets-haut button[aria-pressed=true] { color: var(--nuit); background: var(--or); box-shadow: none; }
+.onglets-haut .pastille { position: absolute; top: -6px; right: -4px; margin: 0; }
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--panneau); border-radius: 14px; padding: 10px 8px; text-align: center; }
+.stat b { display: block; font: 800 30px/1 var(--titre); }
+.stat span { display: block; font-size: 13px; color: var(--doux); margin-top: 4px; line-height: 1.2; }
+.stat.or b { color: var(--or); }
+.stats .large { grid-column: 1 / -1; text-align: left; padding: 12px; }
+.zones-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.zones-stats div { text-align: center; font-size: 13px; color: var(--doux); }
+.zones-stats i { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); margin: 4px 0; overflow: hidden; }
+.zones-stats i::after { content: ''; display: block; height: 100%; width: var(--p); background: var(--but); }
+.zones-stats strong { display: block; color: var(--blanc); font-size: 16px; }
+button.joueur-stats { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; min-height: 0;
+  background: var(--panneau); color: var(--blanc); border-radius: 14px; font: 400 14px/1.3 var(--texte); letter-spacing: 0; }
+.joueur-stats svg { width: 44px; height: 44px; display: block; }
+.joueur-stats b { display: block; font: 800 20px/1.1 var(--titre); }
+.joueur-stats small { color: var(--doux); }
+.joueur-stats .pc { font: 800 26px/1 var(--titre); color: var(--or); text-align: right; }
+.joueur-stats .pc small { display: block; font: 400 12px var(--texte); }
 .duel {
   display: flex; gap: 12px; align-items: center; background: var(--panneau); border-radius: 14px; padding: 10px 12px;
 }
@@ -240,6 +265,12 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 <body>
 
 <!-- ACCUEIL -->
+<!-- Menu du haut, comme celui de HandSlam (16 décembre) : Jouer (l'accueil), Amis (les duels), Vestiaire (stats et équipe) -->
+<nav class="onglets-haut" id="nav" aria-label="Menu">
+  <button data-vue="accueil" aria-pressed="true">🎮 Jouer</button>
+  <button data-vue="encours" aria-pressed="false">👥 Amis<span class="pastille" id="pastille-nav" hidden></span></button>
+  <button data-vue="vestiaire" aria-pressed="false">👕 Vestiaire</button>
+</nav>
 <section class="ecran" id="accueil">
   <div class="haut">
     <h1><span class="logo" aria-hidden="true"></span>Tirs au but<small>Essai en 3D, nom provisoire</small></h1>
@@ -257,9 +288,21 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 
 <!-- MATCHS EN COURS (duels entre amis) -->
 <section class="ecran" id="encours" hidden>
-  <div class="haut"><h2>Matchs en cours</h2><button class="second petit" id="e-retour">‹ Retour</button></div>
+  <div class="haut"><h2>Amis</h2></div>
+  <button id="b-defier2">🤝 Défier un ami</button>
   <button class="second" id="b-recu">📩 J'ai reçu un code</button>
+  <h3>Matchs en cours</h3>
   <div class="liste" id="mes-duels"></div>
+</section>
+
+<!-- VESTIAIRE : les stats générales, puis celles de chaque joueur, et l'équipe -->
+<section class="ecran" id="vestiaire" hidden>
+  <div class="haut"><h2>Vestiaire</h2><small class="doux" id="v-equipe-nom"></small></div>
+  <div class="stats" id="v-general"></div>
+  <h3>Mes joueurs</h3>
+  <p class="doux">Touche un joueur pour changer son apparence.</p>
+  <div class="liste" id="v-joueurs"></div>
+  <button class="second" id="v-equipe">👕 Maillot et équipe</button>
 </section>
 
 <!-- MAILLOT -->
@@ -761,7 +804,9 @@ function rafraichirDuels() {
   if (!session) return;
   serveur('tab_mes_duels', {}).then((l) => {
     duelsEnLigne = Array.isArray(l) ? l : []; ecrire('duels-en-ligne', duelsEnLigne);
+    for (const v of duelsEnLigne) if (v.fini && v.moi !== null) compterMatch(depuisServeur(v), v.gagnant); // finis pendant mon absence
     if (!$('accueil').hidden || !$('encours').hidden) dessinerDuels();
+    if (!$('vestiaire').hidden) dessinerVestiaire();
   }).catch(() => { /* hors ligne : on garde la dernière liste */ });
 }
 /* Tirs déjà montrés sur ce téléphone (duels en ligne) : on ne rejoue pas deux fois le même. */
@@ -804,9 +849,62 @@ function ouvrirDuelEnLigne(id) {
 
 /* ---------- Écrans ---------- */
 function montrer(id) {
-  for (const e of ['accueil', 'atelier', 'match', 'encours']) $(e).hidden = e !== id;
+  for (const e of ['accueil', 'atelier', 'match', 'encours', 'vestiaire']) $(e).hidden = e !== id;
+  const menu = ['accueil', 'encours', 'vestiaire'].includes(id);
+  $('nav').hidden = !menu;
+  if (menu) for (const b of $('nav').children) b.setAttribute('aria-pressed', String(b.dataset.vue === id));
   window.scrollTo(0, 0);
 }
+
+/* ---------- Statistiques (16 décembre) : gardées sur le téléphone ; chaque match fini compte une fois ---------- */
+const statsVides = () => ({ ids: [], m: 0, v: 0, serie: 0, record: 0, ordi: [0, 0], amis: [0, 0], marques: 0, tirs: 0, encaisses: 0, subis: 0,
+  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0]] });
+let stats = { ...statsVides(), ...lire('stats', {}) };
+function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
+  const id = (p.mode === 'ordi' ? 'o' : 'a') + p.id;
+  if (!p.id || gagnant === null || gagnant === undefined || p.moi === null || stats.ids.includes(id)) return;
+  for (let k = 0; k < p.tirs.length; k++) {
+    const t = p.tirs[k]; if (t.d === null || t.d === undefined) break;
+    const but = t.s !== t.d ? 1 : 0;
+    if (k % 2 === p.moi) {
+      const n = Math.floor(k / 2) % 5; stats.j[n][0]++; stats.j[n][1] += but;
+      stats.tirs++; stats.marques += but; stats.zones[t.s][0]++; stats.zones[t.s][1] += but;
+    } else { stats.subis++; stats.encaisses += but; }
+  }
+  const gagne = gagnant === p.moi ? 1 : 0, mode = p.mode === 'ordi' ? stats.ordi : stats.amis;
+  stats.m++; stats.v += gagne; mode[0]++; mode[1] += gagne;
+  stats.serie = gagne ? stats.serie + 1 : 0; stats.record = Math.max(stats.record, stats.serie);
+  stats.ids.push(id); if (stats.ids.length > 500) stats.ids.shift();
+  ecrire('stats', stats);
+}
+const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
+function dessinerVestiaire() {
+  const st = stats, e = moi.e || equipeParDefaut(moi), arrets = st.subis - st.encaisses;
+  $('v-equipe-nom').textContent = e.n || '';
+  const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
+  $('v-general').innerHTML = (st.m ? '' : '<p class="doux large">Pas encore de match fini : tes statistiques apparaîtront ici.</p>')
+    + tuile(st.m, 'matchs') + tuile(st.v, `victoires<br>${pc(st.v, st.m)}`, 'or') + tuile(st.m - st.v, 'défaites')
+    + tuile(pc(st.marques, st.tirs), `tirs marqués<br>${st.marques} sur ${st.tirs}`) + tuile(pc(arrets, st.subis), `tirs arrêtés<br>${arrets} sur ${st.subis}`)
+    + tuile(st.record, `meilleure série<br>de victoires (en cours : ${st.serie})`)
+    + tuile(`${st.ordi[1]}/${st.ordi[0]}`, 'victoires contre l\'ordi') + tuile(`${st.amis[1]}/${st.amis[0]}`, 'victoires contre des amis')
+    + tuile(st.m ? (st.marques / st.m).toFixed(1).replace('.', ',') : '–', 'buts par match')
+    + `<div class="stat large"><span>Où tu tires (et combien tu marques)</span><div class="zones-stats">${['Gauche', 'Milieu', 'Droite'].map((z, i) => {
+      const [n, b] = st.zones[i]; return `<div>${z}<i style="--p:${st.tirs ? Math.round(100 * n / st.tirs) : 0}%"></i><strong>${pc(n, st.tirs)}</strong>des tirs · ${pc(b, n)} marqués</div>`;
+    }).join('')}</div></div>`;
+  $('v-joueurs').innerHTML = [0, 1, 2, 3, 4, 5].map((n) => {
+    const j = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? (nomDe(j) || 'Gardien') : nomDe(j) || 'Tireur ' + (n + 1);
+    const [t, b] = n === 5 ? [st.subis, arrets] : st.j[n];
+    const detail = n === 5 ? `Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs` : `${n + 1}${n ? 'e' : 'er'} tireur · ${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`;
+    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)}</b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? 'arrêts' : 'réussite'}</small></span></button>`;
+  }).join('');
+}
+function vestiaire() { montrer('vestiaire'); dessinerVestiaire(); rafraichirDuels(); }
+$('nav').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-vue]'); if (!b) return; audio();
+  if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else montrer('encours');
+});
+$('v-joueurs').addEventListener('click', (e) => { const b = e.target.closest('button[data-perso]'); if (b) atelier(vestiaire, Number(b.dataset.perso)); });
+$('v-equipe').addEventListener('click', () => atelier(vestiaire));
 
 let afficheJoueurs = null;
 function dessinerAffiche2D() {
@@ -846,8 +944,8 @@ function dessinerDuels() {
   const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
   $('encours-resume').textContent = !enCours ? 'Aucun pour l\'instant. Tes duels entre amis s\'afficheront ici'
     : `${enCours} match${enCours > 1 ? 's' : ''} en cours` + (aJouer ? ` · ${aJouer === 1 ? 'un est' : aJouer + ' sont'} à toi de jouer` : ' · en attente de tes amis');
-  $('pastille-encours').hidden = !aJouer; $('pastille-encours').textContent = aJouer;
-  $('mes-duels').innerHTML = !duels.length ? '<p class="doux">Pas encore de match entre amis. Touche « Défier un ami » sur l\'accueil, ou colle ici le code qu\'un ami t\'a envoyé.</p>' : duels.map(([id, d]) => {
+  for (const id of ['pastille-encours', 'pastille-nav']) { $(id).hidden = !aJouer; $(id).textContent = aJouer; }
+  $('mes-duels').innerHTML = !duels.length ? '<p class="doux">Pas encore de match entre amis. Touche « Défier un ami », ou « J\'ai reçu un code » si un ami t\'a envoyé un code.</p>' : duels.map(([id, d]) => {
     const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
     const etat = (d.annule ? 'Annulé : ton ami n\'est pas venu à temps' : d.fini ? (d.forfait ? 'Terminé (forfait)' : 'Terminé') : d.aMoi ? 'À toi de jouer' : `En attente de ${echap(d.adv || 'ton ami')}`) + (d.la ? ' · 🟢 il est là' : '');
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
@@ -858,12 +956,13 @@ function dessinerDuels() {
 
 /* --- Atelier du maillot --- */
 let brouillon = null, apresAtelier = null, choisi = 0;
-function atelier(suite) {
+function atelier(suite, joueur) {
   apresAtelier = suite || null;
   const e = moi.e || equipeParDefaut(moi);
   brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]) } };
   $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num; $('m-equipe').value = brouillon.e.n;
-  montrer('atelier'); ongletAtelier('maillot'); dessinerAtelier();
+  montrer('atelier'); if (joueur !== undefined) choisi = joueur;
+  ongletAtelier(joueur !== undefined ? 'joueurs' : 'maillot'); dessinerAtelier();
 }
 function ongletAtelier(o) {
   for (const b of $('m-onglets').children) b.setAttribute('aria-pressed', String(b.dataset.onglet === o));
@@ -882,7 +981,7 @@ function dessinerJoueurs() {
   const x = brouillon.e.j[choisi], gardien = choisi === 5;
   $('j-liste').innerHTML = brouillon.e.j.map((_, n) => {
     const j = joueurDuBrouillon(n), nom = n === 5 ? 'Gardien' : nomDe(j) || 'Tireur ' + (n + 1);
-    return `<button data-joueur="${n}" aria-pressed="${n === choisi}">${svgMaillot(j.m, { nom: '' })}<span>${echap(nom)}</span></button>`;
+    return `<button data-joueur="${n}" aria-pressed="${n === choisi}">${svgMaillot(j.m, { dos: true, nom: '' })}<span>${echap(nom)}</span></button>`;
   }).join('');
   $('j-nom-titre').textContent = choisi === 0 ? 'Ton nom (au dos)' : gardien ? 'Nom du gardien (au dos)' : `Nom du tireur ${choisi + 1} (au dos)`;
   $('j-nom').value = choisi === 0 ? brouillon.nom : x[0];
@@ -929,7 +1028,7 @@ $('j-nom').addEventListener('input', () => {
 $('m-equipe').addEventListener('input', () => { brouillon.e.n = texteSur($('m-equipe').value, 16); });
 $('m-nom').addEventListener('input', () => { brouillon.nom = $('m-nom').value.replace(/[<>]/g, '').slice(0, 12); $('m-dos').innerHTML = svgMaillot(brouillon.m, { dos: true, nom: brouillon.nom || 'TON NOM' }); });
 $('m-num').addEventListener('input', () => { brouillon.m.num = maillotSur({ ...brouillon.m, num: $('m-num').value }).num; dessinerAtelier(); });
-$('m-retour').addEventListener('click', () => accueil());
+$('m-retour').addEventListener('click', () => { const suite = apresAtelier === vestiaire ? vestiaire : accueil; apresAtelier = null; suite(); });
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
   if (!nom) { ongletAtelier('maillot'); $('m-nom').focus(); $('m-nom').placeholder = 'Écris ton nom'; return; }
@@ -1108,7 +1207,7 @@ async function messageMortSubite() {
 
 async function partieOrdi() {
   const riv = RIVAUX[hasard(RIVAUX.length)];
-  partie = { mode: 'ordi', id: '', joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
+  partie = { mode: 'ordi', id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
   ouvrirMatch(`Contre l'ordi · ${riv.nom}`);
   sifflet();
   while (!bilan(partie.tirs).fini && partie) {
@@ -1147,6 +1246,7 @@ function finDeMatch() {
     <div class="score">${mien} – ${sien}</div>
     <p class="doux">${gagne ? `Tu bats ${echap(adv)}` : `${echap(adv)} gagne cette fois`}${b.pris[0] > 5 ? ', en mort subite' : ''}.</p>
     <div class="ligne" style="width:100%"><button class="second" id="f-accueil">Accueil</button><button id="f-revanche">Revanche</button></div>`;
+  compterMatch(p);
   $('f-accueil').addEventListener('click', () => accueil());
   $('f-revanche').addEventListener('click', () => (p.mode === 'ordi' ? partieOrdi() : nouveauDuel()));
   if (p.mode === 'ami') {
@@ -1187,7 +1287,7 @@ async function tourAmi() {
   ouvrirMatch(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}`);
   const k = p.tirs.length, dernier = p.tirs[k - 1];
   if (p.enLigne && p.fini && !bilan(p.tirs).fini) { // délai de 24 h dépassé
-    const gagne = p.gagnant === p.moi;
+    const gagne = p.gagnant === p.moi; compterMatch(p, p.gagnant);
     consigne(p.gagnant === null ? 'Duel annulé' : gagne ? 'Victoire par forfait' : 'Défaite par forfait',
       p.gagnant === null ? 'Ton ami n\'a pas répondu à temps.' : gagne ? `${adv()} n'a pas joué à temps.` : 'Tu n\'as pas joué à temps (24 h).');
     return;
@@ -1282,7 +1382,7 @@ $('b-ordi').addEventListener('click', () => { audio(); avecMaillot(partieOrdi); 
 $('b-defier').addEventListener('click', () => { audio(); nouveauDuel(); });
 $('b-maillot').addEventListener('click', () => atelier());
 $('b-encours').addEventListener('click', () => { audio(); montrer('encours'); });
-$('e-retour').addEventListener('click', () => accueil());
+$('b-defier2').addEventListener('click', () => { audio(); nouveauDuel(); });
 $('son').addEventListener('click', () => { sonActif = !sonActif; ecrire('son', sonActif); accueil(); });
 $('j-quitter').addEventListener('click', () => { const r = choixEnAttente; choixEnAttente = null; arreterChrono(); partie = null; zonesActives(false); accueil(); if (r) r(0); });
 $('b-recu').addEventListener('click', () => { $('r-texte').value = ''; $('r-erreur').hidden = true; $('boite-recu').hidden = false; $('r-texte').focus(); });
