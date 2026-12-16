@@ -382,7 +382,13 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Anciens joueurs convertis : petit / moyen / grand = 1,62 / 1,69 / 1,76 m (gardien 1,98 / 2,06 / 2,14 m) ; mince /
   normal / costaud = IMC 19 / 23 / 29. Format : taille (cm) et poids (kg) dans les cases 2 et 3, numéro en 10e case.
   Serveur : [`serveur/etape-11-numeros-mesures.sql`](../serveur/etape-11-numeros-mesures.sql), tests `tests-etape-11.sql`.
-- **Version anglaise (demande du 16 décembre, à faire)** : choix de la langue au premier lancement, puis dans les options.
+  Étape 11 collée dans Supabase le 16 décembre.
+- **Version anglaise (demande du 16 décembre, fait)** : au premier lancement, un écran « Choisis ta langue / Choose your
+  language » (🇫🇷 Français / 🇬🇧 English) ; ensuite, Vestiaire → « ⚙️ Options » → Langue (la page se recharge). Choix gardé
+  sur l'appareil (`tab-langue`). Noms validés par le porteur du projet : le jeu **« Penalty Shootout »**, le journal
+  **« Back of the Net »** (au lieu de « Plein Filet »). Tous les textes du jeu passent par `L('français', 'english')` ;
+  les textes fixes de la page sont traduits par la table `TEXTES_EN`. Anglais britannique (« favourite », « kit »). Le
+  serveur ne change pas : les deux langues jouent ensemble (un Français peut défier un Anglais).
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
