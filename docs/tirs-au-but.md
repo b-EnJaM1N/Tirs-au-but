@@ -350,6 +350,45 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   l'ordre : mort subite, gardien héros, sans-faute, large victoire (3 buts d'écart), victoire serrée. Pour un même match, le
   texte tiré au sort est toujours le même.
   Étape 8 collée dans Supabase par le porteur du projet le 16 décembre.
+- **Noms entiers (16 décembre, fait)** : sur la feuille de match et la fiche de fin, les noms longs passent sur deux lignes,
+  toutes les lignes ont la même hauteur.
+- **Compo avant le match (demande et décision du 16 décembre, faite)** : effectif de **8 joueurs** (7 de champ + le gardien).
+  Avant chaque nouveau match (contre l'ordi, en créant ou en rejoignant un duel), l'écran « Ma compo » : 5 tireurs dans
+  l'ordre de passage, le gardien, 2 remplaçants ; on touche deux joueurs pour les échanger. Aussi dans le Vestiaire
+  (« Ma compo »). **Les 18 points d'étoiles comptent pour les 6 joueurs alignés** (son choix) : un remplaçant peut avoir
+  autant d'étoiles qu'on veut, mais on ne peut pas l'aligner si ça dépasse 18. En mort subite, les 5 mêmes retirent dans
+  le même ordre ; les remplaçants ne tirent pas. L'adversaire ne voit que les 6 alignés (pas le banc).
+  Technique : sur le téléphone, `moi.e` = l'effectif (`j` : 8 joueurs, places 0-4, 6, 7 de champ, 5 gardien ; `o` : les 5
+  tireurs dans l'ordre) ; le profil envoyé (`alignee`) ne porte que les 6 alignés, chacun avec sa place dans l'effectif en
+  9e case (numéro, visage et stats suivent le joueur). Serveur : [`serveur/etape-9-compo.sql`](../serveur/etape-9-compo.sql)
+  (garde cette 9e case), tests `tests-etape-9.sql`. Sans l'étape 9, le jeu marche mais les numéros suivent la place de tir.
+- **Ratés des petits niveaux (décision du 16 décembre, version « douce », faite)** : pour qu'aligner 5-5-1-1-1 + gardien 5
+  ne soit pas une combine, un tir en bas ou au milieu est raté 1 fois sur 10 (tireur 1★), 1 fois sur 20 (2★), jamais à
+  partir de 3★ : sur le poteau en bas, au-dessus au milieu (même si le gardien a deviné). Simulation de 200 000 séances
+  contre une équipe 3★ partout (montrée au porteur du projet, qui hésitait avec la version « moyenne » 1/8, 1/16) :
+  5-5-1-1-1 G5 gagnait 50,5 %, passe à 47,8 % (moyenne : 47,1 %) ; 5-5-2-2-1 G3 : 50,1 → 48,2 % ; 4-4-3-3-1 G3 :
+  50,2 → 49,6 % ; 3-3-3-2-2 G5 : 51,0 → 50,1 %. Les étoiles pèsent peu (3 points sur 100 au plus) : à revoir s'il veut
+  qu'elles comptent plus. L'ordi joue le nouveau mélange optimal (`melangeOptimal`, vérifié avec un calcul d'équilibre).
+  Serveur : [`serveur/etape-10-rates.sql`](../serveur/etape-10-rates.sql), tests `tests-etape-10.sql` ; même résultat
+  côté jeu et serveur vérifié sur 75 625 cas. Étapes 9 et 10 collées dans Supabase le 16 décembre.
+- **« Mon équipe », onglet Joueurs, en menus à dérouler (demande du 16 décembre, fait)** : la liste des 8 joueurs (dans
+  l'ordre de la compo, puis gardien, puis remplaçants, avec leur rôle) ; aucun ouvert au départ ; toucher un joueur ouvre
+  ses réglages juste en dessous (portrait, nom, niveau, apparence, célébration), le retoucher les referme.
+- **Numéros au choix, taille et poids en jauges (demande et accord du 16 décembre, fait ; seulement visuels)** : chaque
+  joueur a un numéro de 1 à 99 (le sien = celui du maillot, le gardien 1 par défaut) ; deux joueurs n'ont jamais le même :
+  si le numéro est pris, ils échangent (message « Le n° 9 était à Zoé : il prend le n° 4 »). Taille de 1,55 à 2,15 m,
+  poids de 45 à 130 kg ; la silhouette suit l'indice de masse corporelle (variantes mince / costaud du modèle 3D, un peu
+  plus large ou plus fin aux extrêmes). Aucun effet sur le jeu (son choix : sinon tout le monde prendrait un gardien géant).
+  Anciens joueurs convertis : petit / moyen / grand = 1,62 / 1,69 / 1,76 m (gardien 1,98 / 2,06 / 2,14 m) ; mince /
+  normal / costaud = IMC 19 / 23 / 29. Format : taille (cm) et poids (kg) dans les cases 2 et 3, numéro en 10e case.
+  Serveur : [`serveur/etape-11-numeros-mesures.sql`](../serveur/etape-11-numeros-mesures.sql), tests `tests-etape-11.sql`.
+  Étape 11 collée dans Supabase le 16 décembre.
+- **Version anglaise (demande du 16 décembre, fait)** : au premier lancement, un écran « Choisis ta langue / Choose your
+  language » (🇫🇷 Français / 🇬🇧 English) ; ensuite, Vestiaire → « ⚙️ Options » → Langue (la page se recharge). Choix gardé
+  sur l'appareil (`tab-langue`). Noms validés par le porteur du projet : le jeu **« Penalty Shootout »**, le journal
+  **« Back of the Net »** (au lieu de « Plein Filet »). Tous les textes du jeu passent par `L('français', 'english')` ;
+  les textes fixes de la page sont traduits par la table `TEXTES_EN`. Anglais britannique (« favourite », « kit »). Le
+  serveur ne change pas : les deux langues jouent ensemble (un Français peut défier un Anglais).
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les

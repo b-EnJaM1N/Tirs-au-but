@@ -13,5 +13,5 @@ select pg_temp.ok(tab_issue(3, 3, .9, .34, 3, 1) = 'a' and tab_issue(3, 3, .9, .
 select pg_temp.ok(tab_issue(3, 0, .9, .01, 3, 5) = 'b' and tab_issue(0, 3, .5, .01, 3, 5) = 'b' and tab_issue(2, 4, .5, .01, 3, 5) = 'b',
   'même côté, mauvaise hauteur : but');
 select pg_temp.ok(tab_issue(0, 0, .9, .9, 5, 1) = 'a' and tab_issue(1, 1, .9, .9, 5, 1) = 'a' and tab_issue(2, 2, .9, .9, 5, 1) = 'a'
-  and tab_issue(1, 0, .01, .01, 1, 5) = 'b', 'bas ou milieu deviné : arrêté, sinon but');
+  and tab_issue(1, 0, .01, .01, 3, 5) = 'b', 'bas ou milieu deviné : arrêté, sinon but (3 étoiles : jamais raté depuis l''étape 10)');
 select pg_temp.ok(tab_issue(3, 3, .9, .5) = tab_issue(3, 3, .9, .5, 3, 3), 'sans niveaux : niveau 3');

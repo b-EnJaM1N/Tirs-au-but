@@ -153,11 +153,23 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .onglets button[aria-pressed=true] { background: var(--or); color: var(--nuit); }
 .onglet { display: flex; flex-direction: column; gap: 18px; }
 .onglet[hidden] { display: none; }
-.effectif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.effectif button { display: flex; align-items: center; gap: 6px; padding: 6px 8px; min-height: 52px; background: var(--panneau); border-radius: 12px; color: var(--blanc); font-size: 14px; text-align: left; }
-.effectif button svg { width: 34px; height: 34px; flex: none; }
-.effectif button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.effectif button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--or); }
+.effectif { display: flex; flex-direction: column; gap: 8px; }
+.effectif > button { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; min-height: 56px; background: var(--panneau); border-radius: 12px; color: var(--blanc); font-size: 16px; text-align: left; width: 100%; }
+.effectif > button svg { width: 38px; height: 38px; flex: none; }
+.effectif > button > span { flex: 1; min-width: 0; line-height: 1.2; } .effectif > button b.nom { font: 700 18px var(--titre); overflow-wrap: anywhere; }
+.effectif > button small { display: block; color: var(--doux); font-size: 13px; }
+.effectif > button::after { content: '▾'; color: var(--or); font-size: 20px; transition: transform .2s; }
+.effectif > button[aria-expanded=true] { box-shadow: 0 0 0 3px var(--or); } .effectif > button[aria-expanded=true]::after { transform: rotate(180deg); }
+.langue { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(120% 70% at 50% 0%, var(--nuit2), var(--nuit) 70%); }
+.langue > div { display: flex; flex-direction: column; gap: 14px; width: min(320px, 86vw); text-align: center; }
+.langue h2 { font: 800 30px/1.1 var(--titre); text-transform: uppercase; margin: 0 0 8px; } .langue h2 small { display: block; color: var(--doux); font: 500 17px var(--texte); text-transform: none; margin-top: 6px; }
+.langue button { font-size: 20px; padding: 16px; }
+.langue .logo { width: 64px; height: 64px; margin: 0 auto; } .langue .logo svg { width: 100%; height: 100%; display: block; }
+.options .choix { gap: 8px; }
+.jauge { width: 100%; accent-color: var(--or); height: 34px; }
+.jauge-v { color: var(--or); font-family: var(--titre); }
+#j-num { max-width: 110px; }
+.j-editeur { background: rgba(255,255,255,.035); border-radius: 12px; padding: 4px 12px 12px; margin-bottom: 6px; }
 .portrait { align-self: center; width: 220px; height: 280px; border-radius: 16px; overflow: hidden; background: #0d2a18; }
 .portrait canvas, .portrait svg { width: 100%; height: 100%; display: block; }
 
@@ -301,13 +313,21 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-compos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fi-compos h3 { margin: 0 0 8px; text-align: center; font: 800 20px/1.05 var(--titre); text-transform: uppercase; color: var(--c); word-break: break-word; }
 .fi-compos .fi-mini { width: 58px; height: 58px; display: block; margin: 0 auto 4px; }
-.fi-tir { display: flex; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
+.fi-tir { display: flex; min-height: 66px; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
 .fi-tir .no { font: 800 21px var(--titre); width: 26px; text-align: center; flex: none; }
-.fi-tir .q { flex: 1; min-width: 0; } .fi-tir .q b { display: block; font: 700 17px/1.1 var(--titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fi-tir .q { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; } .fi-tir .q b { display: block; font: 700 16px/1.05 var(--titre); overflow-wrap: anywhere; }
 .fi-tir .q i { font-style: normal; color: var(--or); font-size: 12px; letter-spacing: -1px; }
 .fi-tir .pc2 { text-align: right; line-height: 1; flex: none; } .fi-tir .pc2 b { display: block; font: 800 19px var(--titre); color: var(--but); }
 .fi-tir .pc2 small { font-size: 11px; color: var(--doux); }
 .fi-tir.gk { background: rgba(47,143,70,.25); outline: 1px solid #2f8f46; }
+.compo h4 { margin: 14px 0 6px; font: 600 12px var(--texte); color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
+.compo button.fi-tir { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.compo button.fi-tir:disabled { cursor: default; opacity: 1; }
+.compo .fi-tir.pris { outline: 3px solid var(--or); background: rgba(255,200,61,.16); }
+.compo .co-mai { width: 34px; height: 34px; flex: none; }
+.compo .fi-tir .q b { font-size: 17px; }
+.co-budget { text-align: center; color: #d8e2ec; margin: 14px 0; } .co-msg { color: #ff8a8a; }
+#j-liste button.remp { opacity: .8; }
 .fiche.anime .fi-ban { animation: fi-tombe .45s cubic-bezier(.2,.9,.3,1) both; }
 .fiche.anime .fi-eq:first-child { animation: fi-g .6s .3s cubic-bezier(.2,1.1,.3,1) both; }
 .fiche.anime .fi-eq:last-child { animation: fi-d .6s .55s cubic-bezier(.2,1.1,.3,1) both; }
@@ -331,7 +351,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .ff-carte { background: var(--panneau); border-radius: 14px; padding: 10px 12px; }
 .ff-carte h3 { margin: 0 0 8px; font: 700 14px var(--titre); letter-spacing: 1px; color: var(--or); text-transform: uppercase; }
 .ff-tirs { display: grid; grid-template-columns: auto 1fr; gap: 7px 8px; align-items: center; }
-.ff-tirs b { font: 700 14px var(--titre); text-transform: uppercase; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-tirs b { font: 700 13px/1.05 var(--titre); text-transform: uppercase; width: 112px; flex: none; overflow-wrap: anywhere; }
 .ff-tirs div { display: flex; flex-wrap: wrap; gap: 5px; }
 .ff-p { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--titre); }
 .ff-p.b { background: var(--but); color: #06301a; } .ff-p.a { background: var(--rate); color: #fff; } .ff-p.p { background: #ff9f43; color: #111; } .ff-p.h { background: #7a8899; color: #fff; }
@@ -384,12 +404,12 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <button class="second petit" id="son" aria-pressed="true" aria-label="Son">🔊</button>
   </div>
   <div class="affiche" id="affiche" aria-hidden="true"></div>
-  <p class="doux" id="bonjour">Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : à chaque tir, trois choix, gauche, milieu ou droite.</p>
+  <p class="doux" id="bonjour"></p>
   <nav class="menu" aria-label="Menu">
     <button class="hub" id="b-ordi"><span class="hub-i" aria-hidden="true">🤖</span><span><b>Contre l'ordi</b><small>Une séance tout de suite : 5 tirs chacun, puis mort subite</small></span></button>
     <button class="hub" id="b-defier"><span class="hub-i" aria-hidden="true">🤝</span><span><b>Défier un ami</b><small>Chacun son tour, 24 h pour jouer : envoie-lui un lien</small></span></button>
     <button class="hub" id="b-encours"><span class="hub-i" aria-hidden="true">📋</span><span><b>Matchs en cours<span class="pastille" id="pastille-encours" hidden></span></b><small id="encours-resume">Tes duels entre amis, et les codes reçus</small></span></button>
-    <button class="hub" id="b-maillot"><span class="hub-i" aria-hidden="true">👕</span><span><b>Mon équipe</b><small>Maillot, nom d'équipe et tes 6 joueurs</small></span></button>
+    <button class="hub" id="b-maillot"><span class="hub-i" aria-hidden="true">👕</span><span><b>Mon équipe</b><small>Maillot, nom d'équipe et tes joueurs</small></span></button>
   </nav>
 </section>
 
@@ -409,10 +429,14 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <details class="tiroir" data-tiroir="stats" open><summary>📊 Mes statistiques</summary><div class="stats" id="v-general"></div></details>
   <details class="tiroir" data-tiroir="joueurs"><summary>🧍 Mes joueurs</summary>
     <p class="doux">Leurs stats ; touche un joueur pour changer son apparence.</p>
+    <button class="large" id="v-compo">📋 Ma compo : l'ordre des tireurs et les remplaçants</button>
     <div class="liste" id="v-joueurs"></div></details>
   <details class="tiroir" data-tiroir="equipe"><summary>👕 Maillot et équipe</summary>
     <div class="vitrine"><figure><div id="v-face"></div><figcaption>Devant</figcaption></figure><figure><div id="v-dos"></div><figcaption>Dos</figcaption></figure></div>
     <button class="second" id="v-equipe">Modifier le maillot et l'équipe</button></details>
+  <details class="tiroir" data-tiroir="options"><summary>⚙️ Options</summary>
+    <fieldset class="options"><legend>Langue</legend><div class="choix mots" id="v-langue">
+      <button data-langue="fr">🇫🇷 Français</button><button data-langue="en">🇬🇧 English</button></div></fieldset></details>
 </section>
 
 <!-- MAILLOT -->
@@ -433,16 +457,21 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <fieldset><legend>Couleur du nom et du numéro</legend><div class="choix" id="m-c3"></div></fieldset>
   </div>
   <div class="onglet" id="o-joueurs" hidden>
+    <p class="doux">Touche un joueur pour le régler.</p>
     <div class="effectif" id="j-liste"></div>
+    <div class="j-editeur" id="j-editeur" hidden>
     <div class="portrait" id="j-portrait"></div>
     <label class="champ"><span id="j-nom-titre">Nom (au dos)</span><input type="text" id="j-nom" maxlength="12" placeholder="Sans nom : juste son numéro"></label>
+    <label class="champ">Numéro<input type="number" id="j-num" min="1" max="99" inputmode="numeric"></label>
+    <p class="doux" id="j-num-msg" aria-live="polite"></p>
     <fieldset><legend>Niveau <small class="doux" id="j-budget"></small></legend><div class="choix etoiles" id="j-niv"></div><p class="doux" id="j-niv-effet"></p></fieldset>
-    <fieldset><legend>Taille</legend><div class="choix mots" id="j-t"></div></fieldset>
-    <fieldset><legend>Corpulence</legend><div class="choix mots" id="j-c"></div></fieldset>
+    <fieldset><legend>Taille <b class="jauge-v" id="j-t-v"></b></legend><input type="range" class="jauge" id="j-t" min="155" max="215" step="1" aria-label="Taille en centimètres"></fieldset>
+    <fieldset><legend>Poids <b class="jauge-v" id="j-po-v"></b> <small class="doux" id="j-silhouette"></small></legend><input type="range" class="jauge" id="j-po" min="45" max="130" step="1" aria-label="Poids en kilos"></fieldset>
     <fieldset><legend>Coiffure</legend><div class="choix mots" id="j-co"></div></fieldset>
     <fieldset><legend>Couleur des cheveux</legend><div class="choix" id="j-ch"></div></fieldset>
     <fieldset><legend>Couleur de peau</legend><div class="choix" id="j-p"></div></fieldset>
     <fieldset id="j-ce-f"><legend>Célébration après un but</legend><div class="choix mots" id="j-ce"></div></fieldset>
+    </div>
   </div>
   <button id="m-ok">C'est mon équipe</button>
 </section>
@@ -484,6 +513,13 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <div class="bandeau" id="envoi" hidden></div>
 </section>
 
+<!-- CHOIX DE LA LANGUE (au premier lancement) -->
+<div class="langue" id="langue" hidden role="dialog" aria-modal="true" aria-labelledby="l-titre">
+  <div><div class="logo" aria-hidden="true"></div>
+    <h2 id="l-titre">Choisis ta langue<br><small>Choose your language</small></h2>
+    <button data-langue="fr">🇫🇷 Français</button><button data-langue="en">🇬🇧 English</button></div>
+</div>
+
 <!-- BOÎTES -->
 <div class="boite" id="boite-recu" hidden role="dialog" aria-modal="true" aria-labelledby="r-titre">
   <div>
@@ -497,11 +533,56 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 
 <script>
 {
+/* ---------- Langue (demande du 16 décembre) : français ou anglais, choisie au premier lancement, puis dans les Options.
+   L(fr, en) donne le texte dans la langue du joueur ; les textes de la page sont traduits au chargement (TEXTES_EN). ---------- */
+const LANGUE = (() => { try { return JSON.parse(localStorage.getItem('tab-langue')); } catch { return null; } })();
+const EN = LANGUE === 'en';
+const L = (fr, en) => (EN ? en : fr);
+const TEXTES_EN = {
+  '🎮 Jouer': '🎮 Play', '👥 Amis': '👥 Friends', '👕 Vestiaire': '👕 Locker room', Menu: 'Menu', Son: 'Sound',
+  'Tirs au but': 'Penalty Shootout', 'Essai en 3D, nom provisoire': '3D preview, working title',
+  "Contre l'ordi": 'Against the computer', 'Une séance tout de suite : 5 tirs chacun, puis mort subite': 'A shootout right now: 5 kicks each, then sudden death',
+  'Défier un ami': 'Challenge a friend', 'Chacun son tour, 24 h pour jouer : envoie-lui un lien': 'Take turns, 24 h to play: send them a link',
+  'Matchs en cours': 'Ongoing matches', 'Tes duels entre amis, et les codes reçus': 'Your duels with friends, and codes received',
+  'Mon équipe': 'My team', "Maillot, nom d'équipe et tes joueurs": 'Kit, team name and your players',
+  Amis: 'Friends', '🤝 Défier un ami': '🤝 Challenge a friend',
+  'À armes égales : tous les joueurs au niveau 3 dans mes prochains défis': 'Level playing field: every player at level 3 in my next challenges',
+  "📩 J'ai reçu un code": '📩 I got a code', Vestiaire: 'Locker room', '📊 Mes statistiques': '📊 My stats', '🧍 Mes joueurs': '🧍 My players',
+  'Leurs stats ; touche un joueur pour changer son apparence.': 'Their stats; tap a player to change their look.',
+  "📋 Ma compo : l'ordre des tireurs et les remplaçants": '📋 My line-up: kick order and substitutes',
+  '👕 Maillot et équipe': '👕 Kit and team', Devant: 'Front', Dos: 'Back', "Modifier le maillot et l'équipe": 'Edit kit and team',
+  '⚙️ Options': '⚙️ Options', Langue: 'Language',
+  '‹ Retour': '‹ Back', "Nom de l'équipe": 'Team name', 'Ex. : Les Fauves': 'E.g.: The Wildcats', Maillot: 'Kit', Joueurs: 'Players',
+  'Mon nom (au dos)': 'My name (on the back)', 'Ton nom': 'Your name', 'Numéro': 'Number', Motif: 'Pattern',
+  'Couleur principale': 'Main colour', 'Seconde couleur': 'Second colour', 'Couleur du nom et du numéro': 'Name and number colour',
+  'Touche un joueur pour le régler.': 'Tap a player to edit them.', 'Nom (au dos)': 'Name (on the back)',
+  'Sans nom : juste son numéro': 'No name: just their number', Niveau: 'Level', Taille: 'Height', 'Taille en centimètres': 'Height in centimetres',
+  Poids: 'Weight', 'Poids en kilos': 'Weight in kilos', Coiffure: 'Hairstyle', 'Couleur des cheveux': 'Hair colour',
+  'Couleur de peau': 'Skin colour', 'Célébration après un but': 'Goal celebration', "C'est mon équipe": "That's my team",
+  '‹ Accueil': '‹ Home', Lucarne: 'Top corner', Bas: 'Low', Milieu: 'Middle', 'Avant le match': 'Before the match',
+  'Coller le code reçu': 'Paste the code you received', "Colle ici le message ou le code que ton ami t'a envoyé.": 'Paste the message or code your friend sent you here.',
+  Annuler: 'Cancel', Jouer: 'Play',
+};
+if (EN) {
+  document.documentElement.lang = 'en'; document.title = 'Penalty Shootout 3D';
+  const marche = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+    const t = n.nodeValue.trim(); if (t && TEXTES_EN[t]) n.nodeValue = n.nodeValue.replace(t, TEXTES_EN[t]);
+  }
+  for (const e of document.querySelectorAll('[placeholder], [aria-label]')) {
+    for (const a of ['placeholder', 'aria-label']) { const t = e.getAttribute(a); if (t && TEXTES_EN[t]) e.setAttribute(a, TEXTES_EN[t]); }
+  }
+}
+// au premier lancement, on choisit la langue ; ensuite, dans le Vestiaire, rubrique Options (la page se recharge)
+function choisirLangue(l) { try { localStorage.setItem('tab-langue', JSON.stringify(l)); } catch { /* rien */ } if (l !== (LANGUE || 'fr')) location.reload(); else document.getElementById('langue').hidden = true; }
+document.addEventListener('click', (e) => { const b = e.target.closest('button[data-langue]'); if (b) choisirLangue(b.dataset.langue); });
+if (!LANGUE) document.getElementById('langue').hidden = false;
+for (const b of document.querySelectorAll('#v-langue [data-langue]')) b.setAttribute('aria-pressed', String(b.dataset.langue === (LANGUE || 'fr')));
 /* ---------- Données ---------- */
 const COULEURS = ['#ffffff', '#111827', '#d62839', '#f26b21', '#ffc83d', '#2bb673', '#0f6e3a', '#3aa0ff', '#1d3fa6', '#6b2fa8', '#ff7eb6', '#8a5a2b', '#9aa5b1'];
 const MOTIFS = [
-  ['uni', 'Uni'], ['rayures', 'Rayures'], ['cerceaux', 'Cerceaux'], ['moitie', 'Moitié-moitié'],
-  ['echarpe', 'Écharpe'], ['damier', 'Damier'], ['manches', 'Manches'], ['chevron', 'Chevron'],
+  ['uni', L('Uni', 'Plain')], ['rayures', L('Rayures', 'Stripes')], ['cerceaux', L('Cerceaux', 'Hoops')], ['moitie', L('Moitié-moitié', 'Halves')],
+  ['echarpe', L('Écharpe', 'Sash')], ['damier', L('Damier', 'Checks')], ['manches', L('Manches', 'Sleeves')], ['chevron', 'Chevron'],
 ];
 /* Cinq zones de tir (choix du porteur du projet, 16 décembre) : 0 bas gauche, 1 milieu, 2 bas droite, 3 lucarne gauche,
    4 lucarne droite (0, 1, 2 gardent le sens des anciens duels à 3 zones). Le gardien choisit aussi une des 5 zones.
@@ -509,28 +590,33 @@ const MOTIFS = [
    plonge, 10 % s'il plonge en bas du même côté. Bas (ras de terre ou mi-hauteur) : jamais raté ; arrêté si le gardien y
    plonge, 30 % du temps s'il plonge dans la lucarne du même côté. Milieu : jamais raté, arrêté si le gardien reste au milieu.
    Résultat : 'b' but, 'a' arrêt, 'p' poteau, 'h' au-dessus (même calcul sur le serveur : etape-4-cinq-zones.sql). */
-const ZONES = ['en bas à gauche', 'au milieu', 'en bas à droite', 'dans la lucarne gauche', 'dans la lucarne droite'];
-const ZONES_COURT = ['Bas gauche', 'Milieu', 'Bas droite', 'Lucarne gauche', 'Lucarne droite'];
+const ZONES = L(['en bas à gauche', 'au milieu', 'en bas à droite', 'dans la lucarne gauche', 'dans la lucarne droite'],
+  ['low left', 'down the middle', 'low right', 'in the top left corner', 'in the top right corner']);
+const ZONES_COURT = L(['Bas gauche', 'Milieu', 'Bas droite', 'Lucarne gauche', 'Lucarne droite'], ['Low left', 'Middle', 'Low right', 'Top left', 'Top right']);
 const COTE = [-1, 0, 1, -1, 1], LUCARNE = [false, false, false, true, true];
 /* Règles (choix du 16 décembre, trois règles simples) ; niveaux de 1 à 5 étoiles, nt pour le tireur, ng pour le gardien.
    1) Lucarne ratée (poteau ou au-dessus) 1 fois sur 4 (1★), 5, 6, 8, 10 (5★).
    2) Lucarne devinée : arrêtée 35 % (1★), 45, 55, 65, 75 % (5★) du temps.
-   3) Bas ou milieu deviné : toujours arrêté. Tout le reste est but. */
-const RATE_LUCARNE = [1 / 4, 1 / 5, 1 / 6, 1 / 8, 1 / 10], ARRET_LUCARNE = [.35, .45, .55, .65, .75];
+   3) Bas ou milieu deviné : toujours arrêté. Tout le reste est but.
+   4) (choix du 16 décembre, version « douce ») Bas ou milieu raté 1 fois sur 10 (1★), 1 fois sur 20 (2★), jamais à partir de
+      3★ : sur le poteau pour un tir en bas, au-dessus pour un tir au milieu. */
+const RATE_LUCARNE = [1 / 4, 1 / 5, 1 / 6, 1 / 8, 1 / 10], ARRET_LUCARNE = [.35, .45, .55, .65, .75], RATE_BANAL = [1 / 10, 1 / 20, 0, 0, 0];
 function issue(s, d, r1, r2, nt = 3, ng = 3) {
   if (LUCARNE[s]) {
     if (r1 < RATE_LUCARNE[nt - 1]) return r2 < .4 ? 'p' : 'h';
     return d === s && r2 < ARRET_LUCARNE[ng - 1] ? 'a' : 'b';
   }
+  if (r1 < RATE_BANAL[nt - 1]) return s === 1 ? 'h' : 'p';
   return d === s ? 'a' : 'b';
 }
 /* Le « mélange optimal » (équilibre de ce jeu de devinette) pour un tireur de niveau nt et un gardien de niveau ng : avec
    lui, aucune façon de tirer ou de plonger ne rapporte plus qu'une autre, donc pas de méthode gagnante contre l'ordi.
-   q = chance qu'une lucarne devinée et cadrée soit arrêtée ; v = buts marqués (tous les tirs du tireur reviennent à v). */
+   b, c = chance de cadrer en bas ou au milieu, en lucarne ; a = chance qu'une lucarne devinée et cadrée soit arrêtée ;
+   v = buts marqués (tous les tirs du tireur reviennent à v). */
 function melangeOptimal(nt = 3, ng = 3) {
-  const c = 1 - RATE_LUCARNE[nt - 1], a = ARRET_LUCARNE[ng - 1], q = c * a;
-  const k = 1 / (3 + 2 / q), v = (2 + 2 / a) / (3 + 2 / (a * c));
-  return { tir: [k, k, k, k / q, k / q], plongeon: [1 - v, 1 - v, 1 - v, (1 - v / c) / a, (1 - v / c) / a], v };
+  const b = 1 - RATE_BANAL[nt - 1], c = 1 - RATE_LUCARNE[nt - 1], a = ARRET_LUCARNE[ng - 1], q = c * a / b;
+  const k = 1 / (3 + 2 / q), v = (2 + 2 / a) / (3 / b + 2 / (a * c));
+  return { tir: [k, k, k, k / q, k / q], plongeon: [1 - v / b, 1 - v / b, 1 - v / b, (1 - v / c) / a, (1 - v / c) / a], v };
 }
 // niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales »)
 const BUDGET = 18;
@@ -560,7 +646,6 @@ const PREFIXE = 'TAB1.';
 const lire = (cle, defaut) => { try { const v = localStorage.getItem('tab-' + cle); return v ? JSON.parse(v) : defaut; } catch { return defaut; } };
 const ecrire = (cle, v) => { try { localStorage.setItem('tab-' + cle, JSON.stringify(v)); } catch { /* rien */ } };
 let moi = lire('moi', null);
-if (moi) moi.e = equipeSure(moi.e) || undefined;
 if (!moi) {
   moi = { u: Math.random().toString(36).slice(2, 10), nom: '', m: { c1: '#3aa0ff', c2: '#ffffff', c3: '#ffffff', motif: 'rayures', num: 10 } };
   ecrire('moi', moi);
@@ -572,7 +657,7 @@ const $ = (id) => document.getElementById(id);
 const echap = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const hasard = (n) => Math.floor(Math.random() * n);
-const nomDe = (j) => (j?.coequipier ? '' : (j && j.nom) || 'Joueur'); // un coéquipier n'a que son numéro dans le dos
+const nomDe = (j) => (j?.coequipier ? '' : (j && j.nom) || L('Joueur', 'Player')); // un coéquipier n'a que son numéro dans le dos
 const couleurSure = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#ffffff');
 const maillotSur = (m) => ({
   c1: couleurSure(m?.c1), c2: couleurSure(m?.c2), c3: couleurSure(m?.c3),
@@ -618,7 +703,7 @@ function maillotG(mBrut, { dos = false, nom = '', court = false } = {}) {
     </g>
     <path d="${CORPS}" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.5" stroke-linejoin="round"/>${col}${texte}`;
 }
-const svgMaillot = (m, opts) => `<svg viewBox="0 0 100 100" role="img" aria-label="Maillot">${maillotG(m, opts)}</svg>`;
+const svgMaillot = (m, opts) => `<svg viewBox="0 0 100 100" role="img" aria-label="${L('Maillot', 'Kit')}">${maillotG(m, opts)}</svg>`;
 
 /* Apparence du joueur (peau, cheveux, coiffure), tirée de son identifiant : toujours la même pour un joueur. */
 const PEAUX = ['#f3cfae', '#e3ad80', '#c98d5e', '#9e6842', '#6f452b'];
@@ -626,29 +711,68 @@ const CHEVEUX = ['#1d1612', '#3b2a1d', '#6b4423', '#b07a3c', '#e0c27a', '#2a2a2a
 const COIFFURES = ['cheveux', 'cheveux_short03', 'cheveux_short04', 'cheveux_long01', 'cheveux_ponytail01', 'cheveux_braid01'];
 function graine(t) { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* Équipe personnalisée (choix du 16 décembre) : un nom d'équipe et 6 joueurs, les 5 tireurs dans l'ordre puis le gardien.
-   Chaque joueur : [nom, taille 0-2, corpulence 0-2, coiffure 0-6, couleur des cheveux 0-6, peau 0-4, célébration 0-3, niveau 1-5]
-   (même format sur le téléphone, dans les codes de duel et sur le serveur). */
-const TAILLES = ['Petit', 'Moyen', 'Grand']; // tireurs 1,62 / 1,69 / 1,76 m ; gardien 1,98 / 2,06 / 2,14 m
-const CORPULENCES = ['Mince', 'Normal', 'Costaud'];
-const COIFFURES_NOMS = ['Courts', 'Mèche', 'Très courts', 'Longs', 'Queue de cheval', 'Tresses', 'Rasé'];
+   Chaque joueur : [nom, taille, poids, coiffure 0-6, couleur des cheveux 0-6, peau 0-4, célébration 0-7, niveau 1-5,
+   place dans l'effectif 0-7, numéro 1-99] (même format sur le téléphone, dans les codes de duel et sur le serveur).
+   Taille en cm (155 à 215) et poids en kg (45 à 130), au choix depuis le 16 décembre, seulement pour l'apparence ;
+   avant : taille 0-2 (petit, moyen, grand) et corpulence 0-2 (mince, normal, costaud), encore comprises (`mesures`). */
+const TAILLE_MIN = 155, TAILLE_MAX = 215, POIDS_MIN = 45, POIDS_MAX = 130;
+const mesure = (v, min, max) => (Number.isInteger(v) && (v >= 0 && v <= 2 || v >= min && v <= max) ? v : 1);
+// taille (cm) et poids (kg) d'un joueur ; une ancienne valeur 0-2 est convertie (le gardien était plus grand)
+function mesures(perso, gardien) {
+  const t = perso?.[1] ?? 1, p = perso?.[2] ?? 1;
+  const cm = t <= 2 ? (gardien ? [198, 206, 214] : [162, 169, 176])[t] : t;
+  return { cm, kg: p <= 2 ? Math.round([19, 23, 29][p] * (cm / 100) ** 2) : p };
+}
+const COIFFURES_NOMS = L(['Courts', 'Mèche', 'Très courts', 'Longs', 'Queue de cheval', 'Tresses', 'Rasé'], ['Short', 'Fringe', 'Very short', 'Long', 'Ponytail', 'Braids', 'Shaved']);
 const COUPES_2D = [0, 0, 2, 3, 3, 4, 2]; // dessin des cheveux de l'affiche dessinée, pour chaque coiffure
-const CELEBRATIONS_NOMS = [['', 'Au hasard'], ['poing', 'Poing serré'], ['index', 'Index vers le ciel'], ['rageur', 'Poings rageurs'], ['glissade', 'Glissade à genoux'], ['avion', "L'avion"], ['saut', 'Saut poing levé'], ['oreille', "Main à l'oreille"]];
+const CELEBRATIONS_NOMS = [['', L('Au hasard', 'Random')], ['poing', L('Poing serré', 'Clenched fist')], ['index', L('Index vers le ciel', 'Finger to the sky')], ['rageur', L('Poings rageurs', 'Fists of rage')], ['glissade', L('Glissade à genoux', 'Knee slide')], ['avion', L("L'avion", 'The airplane')], ['saut', L('Saut poing levé', 'Fist-pump jump')], ['oreille', L("Main à l'oreille", 'Hand to the ear')]];
 // (fonctions déclarées : appelées dès la lecture de la sauvegarde, plus haut)
 function entier(v, max, defaut) { return Number.isInteger(v) && v >= 0 && v <= max ? v : defaut; }
 function texteSur(t, n) { return String(t ?? '').replace(/[<>&"]/g, '').trim().slice(0, n); }
+function joueurSur(x) {
+  const a = Array.isArray(x) ? x : [], niv = entier(a[7], 5, 3);
+  return [texteSur(a[0], 12), mesure(a[1], TAILLE_MIN, TAILLE_MAX), mesure(a[2], POIDS_MIN, POIDS_MAX), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
+}
+const numeroSur = (v) => (Number.isInteger(v) && v >= 1 && v <= 99 ? v : 0);
+/* L'équipe d'un profil (celle d'un match) : les 6 joueurs alignés, 5 tireurs dans l'ordre de passage puis le gardien ;
+   chacun porte en 9e case sa place dans l'effectif (0 à 4, 6 et 7 : joueurs de champ ; 5 : le gardien). */
 function equipeSure(e) {
   if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
-  const j = e.j.slice(0, 6).map((x) => {
-    const a = Array.isArray(x) ? x : [];
-    const niv = entier(a[7], 5, 3);
-    return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
-  });
-  // niveaux : 18 points pour les 6 joueurs ; au-delà, tout le monde revient à 3
+  const j = e.j.slice(0, 6).map(joueurSur);
+  // niveaux : 18 points pour les 6 joueurs alignés ; au-delà, tout le monde revient à 3
   if (j.reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 3; });
+  const places = e.j.slice(0, 6).map((x) => (Array.isArray(x) ? entier(x[8], 7, -1) : -1));
+  const ok = places.every((q, i) => q >= 0 && (i === 5) === (q === 5)) && new Set(places).size === 6;
+  j.forEach((x, i) => { const num = numeroSur(e.j[i]?.[9]); if (ok || num) x.push(ok ? places[i] : null); if (num) x.push(num); });
   return { n: texteSur(e.n, 16), j };
 }
+/* L'effectif (sur le téléphone, décision du 16 décembre) : 8 joueurs, 7 de champ (places 0 à 4, 6 et 7) et le gardien
+   (place 5) ; o = les 5 tireurs alignés, dans l'ordre de passage ; les 2 autres sont remplaçants. */
+const TERRAIN = [0, 1, 2, 3, 4, 6, 7];
+function effectifSur(e, qui) {
+  if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
+  const defaut = e.j.length < 8 ? equipeParDefaut(qui) : null; // effectif d'avant la compo : 2 remplaçants en plus
+  const j = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => joueurSur(e.j[i] ?? defaut.j[i]));
+  // taille et poids en clair (les anciennes valeurs 0-2 converties) ; chaque joueur garde sa place (9e case)
+  j.forEach((x, i) => { const m = mesures(x, i === 5); x[1] = m.cm; x[2] = m.kg; x[8] = i; });
+  // numéros : le joueur lui-même porte celui de son maillot ; deux joueurs n'ont jamais le même
+  const pris = new Set([maillotSur(qui.m).num]);
+  j[0][9] = maillotSur(qui.m).num;
+  [5, 1, 2, 3, 4, 6, 7].forEach((i) => {
+    let n = numeroSur(e.j[i]?.[9]) || equipier({ ...qui, e: null }, i === 5 ? 'g' : i).m.num;
+    for (let k = 1; pris.has(n); k++) n = k;
+    pris.add(n); j[i][9] = n;
+  });
+  const o = Array.isArray(e.o) && e.o.length === 5 && new Set(e.o).size === 5 && e.o.every((q) => TERRAIN.includes(q)) ? [...e.o] : [0, 1, 2, 3, 4];
+  // 18 points pour les 6 joueurs alignés ; au-delà, les alignés reviennent à 3
+  if ([...o, 5].reduce((t, i) => t + j[i][7], 0) > BUDGET) [...o, 5].forEach((i) => { j[i][7] = 3; });
+  return { n: texteSur(e.n, 16), j, o };
+}
+const alignee = (e) => ({ n: e.n, j: [...e.o, 5].map((i) => [...e.j[i].slice(0, 8), i, e.j[i][9]]) });
+const banc = (e) => TERRAIN.filter((i) => !e.o.includes(i));
+const etoilesAlignees = (e, o = e.o) => [...o, 5].reduce((t, i) => t + e.j[i][7], 0);
 // le joueur choisi pour ce rôle (tireur 1 à 5 ou gardien), s'il a une équipe personnalisée
-const persoDe = (j) => (j?.perso !== undefined ? j.perso : (j && !j.coequipier && j.e ? j.e.j[0] : null));
+const persoDe = (j) => (j?.perso !== undefined ? j.perso : (j && !j.coequipier && j.e ? j.e.j.find((x) => x[8] === 0) || j.e.j[0] : null));
 function apparence(j) {
   const h = graine((j && (j.u || j.nom)) || 'x'), perso = persoDe(j);
   const peau = perso ? perso[5] : h % 5;
@@ -666,32 +790,37 @@ function apparence(j) {
   const poidsCoiffures = peau >= 3 ? [3, 2, 3, .6, .6, 2] : [3, 3, 2, 1.2, 1, .3];
   let tirage = r() * poidsCoiffures.reduce((a, b) => a + b, 0), n = 0;
   while (n < COIFFURES.length - 1 && (tirage -= poidsCoiffures[n]) > 0) n++;
-  if (!perso) return { peau: PEAUX[peau], cheveux, coupe: (h >>> 7) % 5, visage, coiffure: COIFFURES[n], taille: 1, celebration: '' };
-  // corpulence : variantes « mince » et « costaud » du fichier des joueurs 3D
-  visage.mince = perso[2] === 0 ? 1 : 0; visage.costaud = perso[2] === 2 ? 1 : 0;
-  return { peau: PEAUX[peau], cheveux, coupe: COUPES_2D[perso[3]], visage, coiffure: COIFFURES[perso[3]] || 'rase', taille: perso[1], celebration: CELEBRATIONS_NOMS[perso[6]][0] };
+  const gardien = /·g$/.test(j?.u || '');
+  if (!perso) return { peau: PEAUX[peau], cheveux, coupe: (h >>> 7) % 5, visage, coiffure: COIFFURES[n], taille: gardien ? 206 : 169, imc: 23, celebration: '' };
+  // silhouette selon la taille et le poids (indice de masse corporelle) : variantes « mince » et « costaud » des joueurs 3D
+  const { cm, kg } = mesures(perso, gardien), imc = kg / (cm / 100) ** 2;
+  visage.mince = Math.min(1, Math.max(0, (23 - imc) / 4)); visage.costaud = Math.min(1, Math.max(0, (imc - 23) / 6));
+  return { peau: PEAUX[peau], cheveux, coupe: COUPES_2D[perso[3]], visage, coiffure: COIFFURES[perso[3]] || 'rase', taille: cm, imc, celebration: CELEBRATIONS_NOMS[perso[6]][0] };
 }
 // l'équipe telle qu'elle était avant la personnalisation (tirée de l'identifiant), pour partir de là
 function equipeParDefaut(j) {
   const sans = { ...j, e: null };
-  return { n: '', j: [0, 1, 2, 3, 4, 'g'].map((n) => {
+  return { n: '', j: [0, 1, 2, 3, 4, 'g', 6, 7].map((n) => {
     const a = apparence(equipier(sans, n));
     return [n === 0 ? texteSur(j.nom, 12) : '', 1, 1, COIFFURES.indexOf(a.coiffure), Math.max(0, CHEVEUX.indexOf(a.cheveux)), PEAUX.indexOf(a.peau), 0, 3];
-  }) };
+  }), o: [0, 1, 2, 3, 4] };
 }
 /* Cinq tireurs par équipe (décision du 15 décembre) : le joueur lui-même tire en premier, puis quatre coéquipiers au même
    maillot (autre visage, autre numéro, pas de nom), puis on recommence ; le gardien est encore un autre joueur (n° 1). */
 const NUMEROS = [10, 9, 11, 8, 4, 6, 5, 3, 2, 14, 17, 7, 21];
 function equipier(j, n) {
   if (!j) return j;
-  const perso = j.e ? j.e.j[n === 'g' ? 5 : n] : null;
-  if (n === 0) return perso ? { ...j, perso } : j;
+  // n : place dans l'équipe du match (0-4, 'g') ou dans l'effectif (0-7) ; q : place dans l'effectif (numéro, visage)
+  const perso = j.e ? j.e.j[n === 'g' ? 5 : n] : null, q = n === 'g' ? 'g' : entier(perso?.[8], 7, n);
+  if (q === 0) return perso ? { ...j, perso } : j;
   // un coéquipier sans nom n'a que son numéro dans le dos
   const m = maillotSur(j.m), id = (j.u || j.nom || 'x'), nom = perso?.[0], qui = { coequipier: !nom, nom: nom || j.nom, perso };
-  if (n === 'g') return { ...j, ...qui, u: id + '·g', m: { ...m, num: 1 } };
+  const choix = numeroSur(perso?.[9]); // numéro choisi (16 décembre), sinon un numéro tiré de l'identifiant
+  if (q === 'g' || q === 5) return { ...j, ...qui, u: id + '·g', m: { ...m, num: choix || 1 } };
   const libres = NUMEROS.filter((x) => x !== m.num).sort((a, b) => graine(id + a) - graine(id + b));
-  return { ...j, ...qui, u: id + '·' + n, m: { ...m, num: libres[n - 1] } };
+  return { ...j, ...qui, u: id + '·' + q, m: { ...m, num: choix || libres[q < 5 ? q - 1 : q - 2] } };
 }
+if (moi) moi.e = effectifSur(moi.e, moi) || undefined;
 // pour le tir n° k : [tireur, gardien]
 function acteurs(p, k, gardienParDefaut) {
   const jt = p.joueurs[k % 2], jg = p.joueurs[1 - (k % 2)] || gardienParDefaut;
@@ -952,7 +1081,7 @@ async function serveur(nom, args) {
   try { return await appel('/rest/v1/rpc/' + nom, args, await connecte()); }
   catch (e) { if (e.statut !== 401) throw e; session = { ...session, expires_at: 0 }; return appel('/rest/v1/rpc/' + nom, args, await connecte()); }
 }
-const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: moi.e } : {}), s: resumeStats() });
+const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: alignee(moi.e) } : {}), s: resumeStats() });
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
@@ -991,9 +1120,10 @@ async function attendreEnDirect(p) {
 }
 function majAttente(p) {
   const e = $('e-direct'), ami = p.joueurs[1 - p.moi]; if (!e) return;
-  e.textContent = !ami ? 'Reste sur cet écran : si ton ami ouvre le lien maintenant, vous jouez en direct.'
-    : p.amiLa ? `🟢 ${nomDe(ami)} est là : vous jouez en direct.`
-      : `${nomDe(ami)} n'est pas dans le jeu pour l'instant. Il a 24 h pour jouer, sinon il perd par forfait. Reste ici pour jouer en direct s'il arrive, ou reviens plus tard.`;
+  e.textContent = !ami ? L('Reste sur cet écran : si ton ami ouvre le lien maintenant, vous jouez en direct.', 'Stay on this screen: if your friend opens the link now, you play live.')
+    : p.amiLa ? L(`🟢 ${nomDe(ami)} est là : vous jouez en direct.`, `🟢 ${nomDe(ami)} is here: you are playing live.`)
+      : L(`${nomDe(ami)} n'est pas dans le jeu pour l'instant. Il a 24 h pour jouer, sinon il perd par forfait. Reste ici pour jouer en direct s'il arrive, ou reviens plus tard.`,
+        `${nomDe(ami)} is not in the game right now. They have 24 h to play, or they lose by forfeit. Stay here to play live if they come, or come back later.`);
 }
 setInterval(() => { if (!document.hidden && (!$('accueil').hidden || !$('encours').hidden)) rafraichirDuels(); }, 10000);
 function lienDuel(id) { return location.origin + location.pathname + '?duel=' + id; }
@@ -1001,11 +1131,11 @@ function ouvrirDuelEnLigne(id) {
   avecMaillot(async () => {
     try {
       let v = await serveur('tab_duel', { duel: id });
-      if (v && v.moi === null) v = await serveur('tab_rejoindre', { duel: id, profil: monProfil() });
-      if (!v) { accueil('Ce duel est introuvable.'); return; }
-      if (v.moi === null) { accueil(v.fini ? 'Ce duel est terminé.' : 'Ce duel a déjà ses deux joueurs.'); return; }
+      if (v && v.moi === null && !v.fini) { if (!(await choisirCompo(true))) { accueil(); return; } v = await serveur('tab_rejoindre', { duel: id, profil: monProfil() }); }
+      if (!v) { accueil(L('Ce duel est introuvable.', 'This duel cannot be found.')); return; }
+      if (v.moi === null) { accueil(v.fini ? L('Ce duel est terminé.', 'This duel is over.') : L('Ce duel a déjà ses deux joueurs.', 'This duel already has its two players.')); return; }
       partie = depuisServeur(v); tourAmi();
-    } catch { accueil('Pas de connexion au serveur des duels : réessaie dans un moment.'); }
+    } catch { accueil(L('Pas de connexion au serveur des duels : réessaie dans un moment.', 'No connection to the duel server: try again in a moment.')); }
   });
 }
 
@@ -1020,18 +1150,21 @@ function montrer(id) {
 
 /* ---------- Statistiques (16 décembre) : gardées sur le téléphone ; chaque match fini compte une fois ---------- */
 const statsVides = () => ({ ids: [], m: 0, v: 0, serie: 0, record: 0, ordi: [0, 0], amis: [0, 0], marques: 0, tirs: 0, encaisses: 0, subis: 0,
-  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rates: 0, arrets: 0, serieD: 0, adv: {} });
+  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rates: 0, arrets: 0, serieD: 0, adv: {} });
 let stats = { ...statsVides(), ...lire('stats', {}) };
 while (stats.zones.length < 5) stats.zones.push([0, 0]); // stats d'avant les 5 zones
 stats.arrets ??= stats.subis - stats.encaisses; // (avant les 5 zones, un tir non marqué était toujours arrêté)
 stats.serieD ??= 0; stats.adv ??= {};
+while (stats.j.length < 8) stats.j.push([0, 0]); // stats de chaque joueur de l'effectif, par place (la 6e, le gardien, reste vide)
 // face-à-face : bilan contre chaque adversaire (un ami par son identifiant, un rival de l'ordi par son nom)
 const cleAdversaire = (p) => { const a = p.joueurs[1 - p.moi]; return !a ? null : p.mode === 'ordi' ? 'ordi:' + a.nom : a.u || null; };
 // mes stats en bref, envoyées avec mon profil (fiche d'avant-match de l'adversaire) : matchs, victoires, séries de victoires et
 // de défaites, tirs, buts, tirs subis, arrêts, puis tirs et buts de chacun des 5 tireurs
-const resumeStats = () => [stats.m, stats.v, stats.serie, stats.serieD, stats.tirs, stats.marques, stats.subis, stats.arrets, ...stats.j.flat()];
+const resumeStats = () => [stats.m, stats.v, stats.serie, stats.serieD, stats.tirs, stats.marques, stats.subis, stats.arrets, ...(moi.e?.o || [0, 1, 2, 3, 4]).map((i) => stats.j[i]).flat()];
 const statsSures = (s) => (Array.isArray(s) && s.length === 18 && s.every((x) => Number.isInteger(x) && x >= 0 && x < 1e6) ? s : undefined);
 const lireResume = (s) => s && { m: s[0], v: s[1], serie: s[2], serieD: s[3], tirs: s[4], marques: s[5], subis: s[6], arrets: s[7], j: [0, 1, 2, 3, 4].map((i) => [s[8 + 2 * i], s[9 + 2 * i]]) };
+// place dans l'effectif du tireur n° n (0 à 4) d'une équipe de match
+const placeDe = (j, n) => entier(j?.e?.j?.[n]?.[8], 7, n);
 function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
   const id = (p.mode === 'ordi' ? 'o' : 'a') + p.id;
   if (!p.id || gagnant === null || gagnant === undefined || p.moi === null || stats.ids.includes(id)) return;
@@ -1039,7 +1172,7 @@ function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
     const t = p.tirs[k]; if (t.d === null || t.d === undefined) break;
     const but = estBut(t) ? 1 : 0;
     if (k % 2 === p.moi) {
-      const n = Math.floor(k / 2) % 5; stats.j[n][0]++; stats.j[n][1] += but;
+      const n = Math.floor(k / 2) % 5, q = placeDe(p.joueurs[p.moi], n); stats.j[q][0]++; stats.j[q][1] += but;
       stats.tirs++; stats.marques += but; stats.zones[t.s][0]++; stats.zones[t.s][1] += but;
       if (resultat(t) === 'p' || resultat(t) === 'h') stats.rates = (stats.rates || 0) + 1;
     } else { stats.subis++; stats.encaisses += but; if (resultat(t) === 'a') stats.arrets++; }
@@ -1051,26 +1184,29 @@ function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
   stats.ids.push(id); if (stats.ids.length > 500) stats.ids.shift();
   ecrire('stats', stats);
 }
+// rôle dans la compo : r = rang de passage (0 à 4), -1 pour un remplaçant
+const role = (r) => (r < 0 ? L('Remplaçant', 'Substitute') : L(`${r + 1}${r ? 'e' : 'er'} tireur`, `${['1st', '2nd', '3rd', '4th', '5th'][r]} taker`));
 const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
 function dessinerVestiaire() {
-  const st = stats, e = moi.e || equipeParDefaut(moi), arrets = st.arrets;
+  const st = stats, e = moi.e || effectifSur(equipeParDefaut(moi), moi), arrets = st.arrets;
   $('v-equipe-nom').textContent = e.n || '';
-  $('v-face').innerHTML = svgMaillot(moi.m); $('v-dos').innerHTML = svgMaillot(moi.m, { dos: true, nom: moi.nom || 'TON NOM' });
+  $('v-face').innerHTML = svgMaillot(moi.m); $('v-dos').innerHTML = svgMaillot(moi.m, { dos: true, nom: moi.nom || L('TON NOM', 'YOUR NAME') });
   const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
-  $('v-general').innerHTML = (st.m ? '' : '<p class="doux large">Pas encore de match fini : tes statistiques apparaîtront ici.</p>')
-    + tuile(st.m, 'matchs') + tuile(st.v, `victoires<br>${pc(st.v, st.m)}`, 'or') + tuile(st.m - st.v, 'défaites')
-    + tuile(pc(st.marques, st.tirs), `tirs marqués<br>${st.marques} sur ${st.tirs}`) + tuile(pc(arrets, st.subis), `tirs arrêtés<br>${arrets} sur ${st.subis}`)
-    + tuile(st.record, `meilleure série<br>de victoires (en cours : ${st.serie})`)
-    + tuile(`${st.ordi[1]}/${st.ordi[0]}`, 'victoires contre l\'ordi') + tuile(`${st.amis[1]}/${st.amis[0]}`, 'victoires contre des amis')
-    + tuile(st.m ? (st.marques / st.m).toFixed(1).replace('.', ',') : '–', 'buts par match')
-    + `<div class="stat large"><span>Où tu tires (la barre) et ta réussite${st.rates ? ` · ${st.rates} tir${st.rates > 1 ? 's' : ''} à côté ou sur le poteau` : ''}</span><div class="zones-stats">${[3, 0, 1, 2, 4].map((i) => [ZONES_COURT[i], i]).map(([z, i]) => {
-      const [n, b] = st.zones[i]; return `<div>${z}<i style="--p:${st.tirs ? Math.round(100 * n / st.tirs) : 0}%"></i><strong>${pc(b, n)}</strong>${n} tir${n > 1 ? 's' : ''}</div>`;
+  $('v-general').innerHTML = (st.m ? '' : `<p class="doux large">${L('Pas encore de match fini : tes statistiques apparaîtront ici.', 'No finished match yet: your stats will show up here.')}</p>`)
+    + tuile(st.m, L('matchs', 'matches')) + tuile(st.v, `${L('victoires', 'wins')}<br>${pc(st.v, st.m)}`, 'or') + tuile(st.m - st.v, L('défaites', 'losses'))
+    + tuile(pc(st.marques, st.tirs), L(`tirs marqués<br>${st.marques} sur ${st.tirs}`, `kicks scored<br>${st.marques} of ${st.tirs}`)) + tuile(pc(arrets, st.subis), L(`tirs arrêtés<br>${arrets} sur ${st.subis}`, `kicks saved<br>${arrets} of ${st.subis}`))
+    + tuile(st.record, L(`meilleure série<br>de victoires (en cours : ${st.serie})`, `best winning<br>streak (current: ${st.serie})`))
+    + tuile(`${st.ordi[1]}/${st.ordi[0]}`, L('victoires contre l\'ordi', 'wins against the computer')) + tuile(`${st.amis[1]}/${st.amis[0]}`, L('victoires contre des amis', 'wins against friends'))
+    + tuile(st.m ? (st.marques / st.m).toFixed(1).replace('.', L(',', '.')) : '–', L('buts par match', 'goals per match'))
+    + `<div class="stat large"><span>${L('Où tu tires (la barre) et ta réussite', 'Where you shoot (the bar) and your success')}${st.rates ? L(` · ${st.rates} tir${st.rates > 1 ? 's' : ''} à côté ou sur le poteau`, ` · ${st.rates} kick${st.rates !== 1 ? 's' : ''} off target or off the post`) : ''}</span><div class="zones-stats">${[3, 0, 1, 2, 4].map((i) => [ZONES_COURT[i], i]).map(([z, i]) => {
+      const [n, b] = st.zones[i]; return `<div>${z}<i style="--p:${st.tirs ? Math.round(100 * n / st.tirs) : 0}%"></i><strong>${pc(b, n)}</strong>${n} ${L('tir', 'kick')}${n > 1 || (EN && n === 0) ? 's' : ''}</div>`;
     }).join('')}</div></div>`;
-  $('v-joueurs').innerHTML = [0, 1, 2, 3, 4, 5].map((n) => {
-    const j = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? (nomDe(j) || 'Gardien') : nomDe(j) || 'Tireur ' + (n + 1);
+  $('v-joueurs').innerHTML = [...e.o, 5, ...banc(e)].map((n) => {
+    const j = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? (nomDe(j) || L('Gardien', 'Keeper')) : nomDe(j) || L('N° ', 'No. ') + j.m.num, r = e.o.indexOf(n);
     const [t, b] = n === 5 ? [st.subis, arrets] : st.j[n];
-    const detail = n === 5 ? `Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs` : `${n + 1}${n ? 'e' : 'er'} tireur · ${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`;
-    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} <span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span></b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? 'arrêts' : 'réussite'}</small></span></button>`;
+    const detail = n === 5 ? L(`Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs`, `Keeper · ${arrets} save${arrets !== 1 ? 's' : ''} from ${st.subis} kicks`)
+      : `${role(r)} · ${L(`${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`, `${b} goal${b !== 1 ? 's' : ''} from ${t} kick${t !== 1 ? 's' : ''}`)}`;
+    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} <span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span></b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? L('arrêts', 'saves') : L('réussite', 'scored')}</small></span></button>`;
   }).join('');
 }
 function vestiaire() { montrer('vestiaire'); dessinerVestiaire(); rafraichirDuels(); }
@@ -1084,6 +1220,7 @@ $('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vue]'); if (!b) return; audio();
   if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else montrer('encours');
 });
+$('v-compo').addEventListener('click', async () => { audio(); await choisirCompo(false); vestiaire(); });
 $('v-joueurs').addEventListener('click', (e) => { const b = e.target.closest('button[data-perso]'); if (b) atelier(vestiaire, Number(b.dataset.perso)); });
 $('v-equipe').addEventListener('click', () => atelier(vestiaire));
 
@@ -1106,8 +1243,8 @@ function accueil(message) {
     const img = lire('affiche', null);
     $('affiche').innerHTML = typeof img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) ? `<img class="affiche3d" src="${img}" alt="">` : '<div class="affiche-nuit"></div>';
   }
-  $('bonjour').textContent = moi.nom ? 'Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : à chaque tir, trois choix, gauche, milieu ou droite.'
-    : 'Cinq tirs chacun, puis mort subite. Commence par créer ton maillot : il te suit dans tous tes duels.';
+  $('bonjour').textContent = moi.nom ? L('Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : choisis où tirer, puis où plonger.', 'Five kicks each, then sudden death. You shoot, then you keep goal: pick where to shoot, then where to dive.')
+    : L('Cinq tirs chacun, puis mort subite. Commence par créer ton maillot : il te suit dans tous tes duels.', 'Five kicks each, then sudden death. Start by creating your kit: it follows you in all your duels.');
   if (message) $('bonjour').textContent = message;
   $('son').textContent = sonActif ? '🔊' : '🔇';
   $('son').setAttribute('aria-pressed', String(sonActif));
@@ -1123,26 +1260,28 @@ function dessinerDuels() {
   });
   const duels = [...enLigne, ...Object.entries(lire('duels', {}))].sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 15);
   const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
-  $('encours-resume').textContent = !enCours ? 'Aucun pour l\'instant. Tes duels entre amis s\'afficheront ici'
-    : `${enCours} match${enCours > 1 ? 's' : ''} en cours` + (aJouer ? ` · ${aJouer === 1 ? 'un est' : aJouer + ' sont'} à toi de jouer` : ' · en attente de tes amis');
+  $('encours-resume').textContent = !enCours ? L('Aucun pour l\'instant. Tes duels entre amis s\'afficheront ici', 'None yet. Your duels with friends will show up here')
+    : L(`${enCours} match${enCours > 1 ? 's' : ''} en cours` + (aJouer ? ` · ${aJouer === 1 ? 'un est' : aJouer + ' sont'} à toi de jouer` : ' · en attente de tes amis'),
+      `${enCours} ongoing match${enCours !== 1 ? 'es' : ''}` + (aJouer ? ` · ${aJouer === 1 ? 'one is' : aJouer + ' are'} your turn` : ' · waiting for your friends'));
   for (const id of ['pastille-encours', 'pastille-nav']) { $(id).hidden = !aJouer; $(id).textContent = aJouer; }
-  $('mes-duels').innerHTML = !duels.length ? '<p class="doux">Pas encore de match entre amis. Touche « Défier un ami », ou « J\'ai reçu un code » si un ami t\'a envoyé un code.</p>' : duels.map(([id, d]) => {
+  $('mes-duels').innerHTML = !duels.length ? `<p class="doux">${L('Pas encore de match entre amis. Touche « Défier un ami », ou « J\'ai reçu un code » si un ami t\'a envoyé un code.', 'No match with friends yet. Tap “Challenge a friend”, or “I got a code” if a friend sent you a code.')}</p>` : duels.map(([id, d]) => {
     const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
-    const etat = (d.annule ? 'Annulé : ton ami n\'est pas venu à temps' : d.fini ? (d.forfait ? 'Terminé (forfait)' : 'Terminé') : d.aMoi ? 'À toi de jouer' : `En attente de ${echap(d.adv || 'ton ami')}`) + (d.la ? ' · 🟢 il est là' : '');
+    const etat = (d.annule ? L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time') : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
-      <div class="infos"><b>${echap(d.adv || 'Ami (pas encore venu)')}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
-      <button class="second petit" data-duel="${echap(id)}">${d.fini ? 'Revoir' : d.aMoi ? 'Jouer' : d.enLigne ? (d.attente ? 'Lien' : 'Voir') : 'Code'}</button></div>`;
+      <div class="infos"><b>${echap(d.adv || L('Ami (pas encore venu)', 'Friend (not here yet)'))}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
+      <button class="second petit" data-duel="${echap(id)}">${d.fini ? L('Revoir', 'Replay') : d.aMoi ? L('Jouer', 'Play') : d.enLigne ? (d.attente ? L('Lien', 'Link') : L('Voir', 'View')) : 'Code'}</button></div>`;
   }).join('');
 }
 
 /* --- Atelier du maillot --- */
-let brouillon = null, apresAtelier = null, choisi = 0;
+let brouillon = null, apresAtelier = null, choisi = null; // choisi : le joueur ouvert dans « Joueurs » (aucun : null)
+const EDITEUR = $('j-editeur');
 function atelier(suite, joueur) {
   apresAtelier = suite || null;
-  const e = moi.e || equipeParDefaut(moi);
-  brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]) } };
+  const e = moi.e || effectifSur(equipeParDefaut(moi), moi);
+  brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]), o: [...e.o] }, numAvant: maillotSur(moi.m).num }; messageNumero = '';
   $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num; $('m-equipe').value = brouillon.e.n;
-  montrer('atelier'); if (joueur !== undefined) choisi = joueur;
+  montrer('atelier'); choisi = joueur ?? null;
   ongletAtelier(joueur !== undefined ? 'joueurs' : 'maillot'); dessinerAtelier();
 }
 function ongletAtelier(o) {
@@ -1156,26 +1295,35 @@ function boutons(id, noms, actuel, cle) {
   $(id).innerHTML = noms.map((nom, i) => `<button data-${cle}="${i}" aria-pressed="${actuel === i}">${echap(nom)}</button>`).join('');
 }
 function pastilles(id, couleurs, actuel, cle) {
-  $(id).innerHTML = couleurs.map((c, i) => `<button data-${cle}="${i}" style="background:${c}" aria-label="Couleur ${i + 1}" aria-pressed="${actuel === i}"></button>`).join('');
+  $(id).innerHTML = couleurs.map((c, i) => `<button data-${cle}="${i}" style="background:${c}" aria-label="${L('Couleur', 'Colour')} ${i + 1}" aria-pressed="${actuel === i}"></button>`).join('');
 }
 function dessinerJoueurs() {
-  const x = brouillon.e.j[choisi], gardien = choisi === 5;
-  $('j-liste').innerHTML = brouillon.e.j.map((_, n) => {
-    const j = joueurDuBrouillon(n), nom = n === 5 ? 'Gardien' : nomDe(j) || 'Tireur ' + (n + 1);
-    return `<button data-joueur="${n}" aria-pressed="${n === choisi}">${svgMaillot(j.m, { dos: true, nom: '' })}<span>${echap(nom)}<br><b class="niv">${'★'.repeat(brouillon.e.j[n][7])}</b></span></button>`;
+  const x = brouillon.e.j[choisi], gardien = choisi === 5, e = brouillon.e, aligne = choisi === 5 || e.o.includes(choisi);
+  // chaque joueur est un menu à dérouler : ses réglages s'ouvrent juste en dessous (demande du 16 décembre)
+  EDITEUR.remove();
+  $('j-liste').innerHTML = [...e.o, 5, ...banc(e)].map((n) => {
+    const j = joueurDuBrouillon(n), nom = n === 5 ? nomDe(j) || L('Gardien', 'Keeper') : nomDe(j) || L('N° ', 'No. ') + j.m.num, r = e.o.indexOf(n);
+    const sonRole = n === 5 ? L('Gardien', 'Keeper') : role(r);
+    return `<button data-joueur="${n}" aria-expanded="${n === choisi}"${r < 0 && n !== 5 ? ' class="remp"' : ''}>${svgMaillot(j.m, { dos: true, nom: '' })}<span><b class="nom">${echap(nom)}</b> <b class="niv">${'★'.repeat(e.j[n][7])}</b><small>${sonRole}</small></span></button>`;
   }).join('');
-  $('j-nom-titre').textContent = choisi === 0 ? 'Ton nom (au dos)' : gardien ? 'Nom du gardien (au dos)' : `Nom du tireur ${choisi + 1} (au dos)`;
+  EDITEUR.hidden = choisi === null;
+  if (choisi === null) { $('j-liste').after(EDITEUR); return; }
+  $('j-liste').querySelector(`[data-joueur="${choisi}"]`).after(EDITEUR);
+  $('j-nom-titre').textContent = choisi === 0 ? L('Ton nom (au dos)', 'Your name (on the back)') : gardien ? L('Nom du gardien (au dos)', 'Keeper\'s name (on the back)') : L(`Nom du n° ${joueurDuBrouillon(choisi).m.num} (au dos)`, `Name of no. ${joueurDuBrouillon(choisi).m.num} (on the back)`);
   $('j-nom').value = choisi === 0 ? brouillon.nom : x[0];
-  $('j-nom').placeholder = choisi === 0 ? 'Ton nom' : 'Sans nom : juste son numéro';
-  // niveau : 18 points pour les 6 joueurs (une étoile de plus coûte un point)
-  const pris = brouillon.e.j.reduce((t, y) => t + y[7], 0), libres = BUDGET - pris;
-  $('j-budget').textContent = `· ${libres} point${libres > 1 ? 's' : ''} à répartir sur ${BUDGET}`;
-  $('j-niv').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-niv="${n}" class="${n <= x[7] ? 'pleine' : ''}" aria-label="Niveau ${n}" aria-pressed="${n === x[7]}"${n - x[7] > libres ? ' disabled' : ''}>★</button>`).join('');
+  $('j-nom').placeholder = choisi === 0 ? L('Ton nom', 'Your name') : L('Sans nom : juste son numéro', 'No name: just their number');
+  // niveau : 18 points pour les 6 joueurs alignés (une étoile de plus coûte un point) ; un remplaçant n'en prend pas
+  const libres = BUDGET - etoilesAlignees(e);
+  $('j-budget').textContent = aligne ? L(`· aligné : ${libres} point${libres > 1 ? 's' : ''} à répartir sur ${BUDGET}`, `· in the line-up: ${libres} point${libres !== 1 ? 's' : ''} left out of ${BUDGET}`)
+    : L('· remplaçant : ses étoiles ne comptent que s\'il est aligné', '· substitute: their stars only count when in the line-up');
+  $('j-niv').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-niv="${n}" class="${n <= x[7] ? 'pleine' : ''}" aria-label="${L('Niveau', 'Level')} ${n}" aria-pressed="${n === x[7]}"${aligne && n - x[7] > libres ? ' disabled' : ''}>★</button>`).join('');
   $('j-niv-effet').textContent = gardien
-    ? `Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`
-    : `Lucarne ratée ${['1 fois sur 4', '1 fois sur 5', '1 fois sur 6', '1 fois sur 8', '1 fois sur 10'][x[7] - 1]}.`;
-  boutons('j-t', TAILLES.map((t, i) => `${t} · ${gardien ? ['1,98', '2,06', '2,14'][i] : ['1,62', '1,69', '1,76'][i]}`), x[1], 'tail');
-  boutons('j-c', CORPULENCES, x[2], 'corp');
+    ? L(`Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`, `Top corner guessed: saved ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)}% of the time.`)
+    : L(`Lucarne ratée 1 fois sur ${[4, 5, 6, 8, 10][x[7] - 1]}.${x[7] <= 2 ? ` Tir en bas ou au milieu raté 1 fois sur ${x[7] === 1 ? 10 : 20}.` : ''}`,
+      `Top corner missed 1 time in ${[4, 5, 6, 8, 10][x[7] - 1]}.${x[7] <= 2 ? ` Low or middle kick missed 1 time in ${x[7] === 1 ? 10 : 20}.` : ''}`);
+  $('j-num').value = choisi === 0 ? brouillon.m.num : x[9];
+  $('j-num-msg').textContent = messageNumero; $('j-num-msg').hidden = !messageNumero;
+  $('j-t').value = x[1]; $('j-po').value = x[2]; afficherMesures();
   boutons('j-co', COIFFURES_NOMS, x[3], 'coif');
   pastilles('j-ch', CHEVEUX, x[4], 'chev');
   pastilles('j-p', PEAUX, x[5], 'peau');
@@ -1185,6 +1333,7 @@ function dessinerJoueurs() {
 }
 // portrait du joueur choisi : en 3D si elle est prête, sinon dessiné
 function dessinerPortrait() {
+  if (choisi === null) return;
   const j = joueurDuBrouillon(choisi), el = $('j-portrait');
   const c = window.S3?.portrait?.(j, choisi === 5, el.clientWidth || 220, el.clientHeight || 280);
   if (c) el.replaceChildren(c); else el.innerHTML = personnage(j, 'face');
@@ -1192,10 +1341,10 @@ function dessinerPortrait() {
 function dessinerAtelier() {
   const m = brouillon.m;
   $('m-face').innerHTML = svgMaillot(m);
-  $('m-dos').innerHTML = svgMaillot(m, { dos: true, nom: brouillon.nom || 'TON NOM' });
+  $('m-dos').innerHTML = svgMaillot(m, { dos: true, nom: brouillon.nom || L('TON NOM', 'YOUR NAME') });
   $('m-motifs').innerHTML = MOTIFS.map(([k, nom]) => `<button data-motif="${k}" aria-label="${nom}" aria-pressed="${m.motif === k}">${svgMaillot({ ...m, motif: k, num: '' })}</button>`).join('');
   for (const c of ['c1', 'c2', 'c3']) {
-    $('m-' + c).innerHTML = COULEURS.map((x) => `<button data-c="${c}" data-v="${x}" style="background:${x}" aria-label="Couleur ${x}" aria-pressed="${m[c] === x}"></button>`).join('');
+    $('m-' + c).innerHTML = COULEURS.map((x) => `<button data-c="${c}" data-v="${x}" style="background:${x}" aria-label="${L('Couleur', 'Colour')} ${x}" aria-pressed="${m[c] === x}"></button>`).join('');
   }
 }
 $('atelier').addEventListener('click', (e) => {
@@ -1203,26 +1352,60 @@ $('atelier').addEventListener('click', (e) => {
   if (b.dataset.motif) { brouillon.m.motif = b.dataset.motif; dessinerAtelier(); }
   if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); }
   if (b.dataset.onglet) ongletAtelier(b.dataset.onglet);
-  if (b.dataset.joueur) { choisi = Number(b.dataset.joueur); dessinerJoueurs(); }
+  if (b.dataset.joueur) { const n = Number(b.dataset.joueur); choisi = choisi === n ? null : n; messageNumero = ''; dessinerJoueurs(); if (choisi !== null) document.querySelector(`[data-joueur="${n}"]`).scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' }); }
   if (b.dataset.niv) { brouillon.e.j[choisi][7] = Number(b.dataset.niv); dessinerJoueurs(); }
   const x = brouillon.e.j[choisi];
-  ['tail', 'corp', 'coif', 'chev', 'peau', 'cel'].forEach((cle, i) => { if (b.dataset[cle] !== undefined) { x[i + 1] = Number(b.dataset[cle]); dessinerJoueurs(); } });
+  [['coif', 3], ['chev', 4], ['peau', 5], ['cel', 6]].forEach(([cle, i]) => { if (b.dataset[cle] !== undefined) { x[i] = Number(b.dataset[cle]); dessinerJoueurs(); } });
 });
 $('j-nom').addEventListener('input', () => {
   const nom = texteSur($('j-nom').value, 12);
   if (choisi === 0) { brouillon.nom = nom; $('m-nom').value = nom; dessinerAtelier(); } else brouillon.e.j[choisi][0] = nom;
-  const b = $('j-liste').children[choisi]?.querySelector('span'); if (b) b.textContent = nom || (choisi === 5 ? 'Gardien' : 'Tireur ' + (choisi + 1));
+  const b = $('j-liste').querySelector(`[data-joueur="${choisi}"] b.nom`); if (b) b.textContent = nom || (choisi === 5 ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + joueurDuBrouillon(choisi).m.num);
   clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 400); // le nom au dos, sans redessiner à chaque lettre
 });
+// taille et poids : des jauges (16 décembre), seulement pour l'apparence
+function afficherMesures() {
+  const x = brouillon.e.j[choisi], imc = x[2] / (x[1] / 100) ** 2;
+  $('j-t-v').textContent = (x[1] / 100).toFixed(2).replace('.', L(',', '.')) + ' m'; $('j-po-v').textContent = x[2] + ' kg';
+  $('j-silhouette').textContent = '· ' + (imc < 18.5 ? L('très mince', 'very slim') : imc < 21 ? L('mince', 'slim') : imc < 25.5 ? L('athlétique', 'athletic') : imc < 30 ? L('costaud', 'stocky') : L('très costaud', 'very stocky'));
+}
+for (const [id, i] of [['j-t', 1], ['j-po', 2]]) {
+  $(id).addEventListener('input', () => {
+    brouillon.e.j[choisi][i] = Number($(id).value); afficherMesures();
+    clearTimeout(afficherMesures.t); afficherMesures.t = setTimeout(dessinerPortrait, 250);
+  });
+}
+// numéros : deux joueurs n'ont jamais le même ; si le numéro est pris, les deux joueurs échangent leurs numéros
+let messageNumero = '';
+const numeroDuBrouillon = (k) => (k === 0 ? brouillon.m.num : brouillon.e.j[k][9]);
+function changerNumero(k, n) {
+  const ancien = numeroDuBrouillon(k), autre = [0, 1, 2, 3, 4, 5, 6, 7].find((i) => i !== k && numeroDuBrouillon(i) === n);
+  if (n === ancien) return;
+  messageNumero = '';
+  if (autre !== undefined) {
+    if (autre === 0) { brouillon.m.num = ancien; $('m-num').value = ancien; } else brouillon.e.j[autre][9] = ancien;
+    const qui = autre === 5 ? nomDe(joueurDuBrouillon(5)) || L('le gardien', 'the keeper') : nomDe(joueurDuBrouillon(autre)) || L('l\'autre joueur', 'the other player');
+    messageNumero = L(`Le n° ${n} était à ${qui} : il prend le n° ${ancien}.`, `No. ${n} belonged to ${qui}: they take no. ${ancien}.`);
+  }
+  if (k === 0) { brouillon.m.num = n; $('m-num').value = n; } else brouillon.e.j[k][9] = n;
+  brouillon.e.j[0][9] = brouillon.m.num; brouillon.numAvant = brouillon.m.num;
+  dessinerAtelier();
+}
+$('j-num').addEventListener('change', () => {
+  const n = parseInt($('j-num').value, 10);
+  if (!(n >= 1 && n <= 99)) { messageNumero = L('Un numéro de 1 à 99.', 'A number from 1 to 99.'); dessinerJoueurs(); return; }
+  changerNumero(choisi, n); dessinerJoueurs();
+});
 $('m-equipe').addEventListener('input', () => { brouillon.e.n = texteSur($('m-equipe').value, 16); });
-$('m-nom').addEventListener('input', () => { brouillon.nom = $('m-nom').value.replace(/[<>]/g, '').slice(0, 12); $('m-dos').innerHTML = svgMaillot(brouillon.m, { dos: true, nom: brouillon.nom || 'TON NOM' }); });
+$('m-nom').addEventListener('input', () => { brouillon.nom = $('m-nom').value.replace(/[<>]/g, '').slice(0, 12); $('m-dos').innerHTML = svgMaillot(brouillon.m, { dos: true, nom: brouillon.nom || L('TON NOM', 'YOUR NAME') }); });
 $('m-num').addEventListener('input', () => { brouillon.m.num = maillotSur({ ...brouillon.m, num: $('m-num').value }).num; dessinerAtelier(); });
+$('m-num').addEventListener('change', () => { const n = brouillon.m.num; brouillon.m.num = brouillon.numAvant; changerNumero(0, n); });
 $('m-retour').addEventListener('click', () => { const suite = apresAtelier === vestiaire ? vestiaire : accueil; apresAtelier = null; suite(); });
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
-  if (!nom) { ongletAtelier('maillot'); $('m-nom').focus(); $('m-nom').placeholder = 'Écris ton nom'; return; }
+  if (!nom) { ongletAtelier('maillot'); $('m-nom').focus(); $('m-nom').placeholder = L('Écris ton nom', 'Type your name'); return; }
   brouillon.e.j[0][0] = nom;
-  moi = { ...moi, nom, m: maillotSur(brouillon.m), e: equipeSure(brouillon.e) }; ecrire('moi', moi);
+  const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrire('moi', moi);
   const suite = apresAtelier; apresAtelier = null;
   if (suite) suite(); else accueil();
 });
@@ -1239,7 +1422,7 @@ function tableau() {
     const t = p.tirs[i * 2 + j];
     return `<i class="${!t || t.d === null ? '' : estBut(t) ? 'b' : 'r'}"></i>`;
   }).join('');
-  const nomAff = (j) => (j === p.moi ? 'Toi' : p.joueurs[j] ? nomDe(p.joueurs[j]) : 'Ton ami');
+  const nomAff = (j) => (j === p.moi ? L('Toi', 'You') : p.joueurs[j] ? nomDe(p.joueurs[j]) : L('Ton ami', 'Your friend'));
   const gris = { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 };
   const eq = (j) => `<div class="equipe"><div class="nom">${svgMaillot(p.joueurs[j] ? p.joueurs[j].m : gris)}<b>${echap(nomAff(j))}</b></div>${p.joueurs[j]?.e?.n ? `<small class="nom-equipe">${echap(p.joueurs[j].e.n)}</small>` : ''}<div class="points">${pts(j)}</div></div>`;
   $('tableau').innerHTML = `${eq(0)}<div class="score">${b.buts[0]}–${b.buts[1]}</div>${eq(1)}`;
@@ -1253,7 +1436,7 @@ function presenter(j) {
   clearTimeout(presenter.t); e.classList.remove('vue');
   if (!j || j.nom === '?') return;
   const m = maillotSur(j.m), nom = nomDe(j), equipe = j.e?.n || (nom ? '' : j.nom) || '';
-  e.innerHTML = `<span class="num" style="background:${m.c1};color:${m.c3}">${m.num}</span><span class="qui"><b>${echap(nom || 'N° ' + m.num)}</b>${equipe ? `<small>${echap(equipe)}</small>` : ''}</span>`;
+  e.innerHTML = `<span class="num" style="background:${m.c1};color:${m.c3}">${m.num}</span><span class="qui"><b>${echap(nom || L('N° ', 'No. ') + m.num)}</b>${equipe ? `<small>${echap(equipe)}</small>` : ''}</span>`;
   void e.offsetWidth; e.classList.add('vue');
   presenter.t = setTimeout(() => e.classList.remove('vue'), 2600);
 }
@@ -1322,7 +1505,7 @@ async function annonce(texte, classe, ms = 1100) {
   const a = $('annonce'); a.textContent = texte; a.className = 'annonce ' + classe;
   void a.offsetWidth; a.classList.add('vue'); await attendre(ms); a.classList.remove('vue'); await attendre(200);
 }
-const ANNONCES = { a: 'ARRÊT !', p: 'POTEAU !', h: 'AU-DESSUS !' };
+const ANNONCES = L({ a: 'ARRÊT !', p: 'POTEAU !', h: 'AU-DESSUS !' }, { a: 'SAVED!', p: 'OFF THE POST!', h: 'OVER THE BAR!' });
 /* Joue un tir à l'écran : élan, frappe, plongeon, résultat. */
 async function jouerTir(k) {
   const p = partie, t = p.tirs[k], [tireur, gardien] = acteurs(p, k);
@@ -1336,7 +1519,7 @@ async function jouerTir(k) {
     // tir de la victoire : les coéquipiers du héros (le buteur, ou le gardien du dernier tir manqué) viennent fêter avec lui
     const heros = but ? Math.floor(k / 2) % 5 : 'g', equipe = fin.fini ? [0, 1, 2, 3, 4, 'g'].filter((x) => x !== heros).map((x) => equipier(p.joueurs[fin.gagnant], x)) : null;
     const geste = window.S3.reaction ? window.S3.reaction(but, fin.fini, r !== 'a', equipe) : null;
-    if (but) { if (!calme) anime($('flash'), [{ opacity: .45 }, { opacity: 0 }], { duration: 350 }); clameur(); vibrer(60); await annonce('BUT !', 'b'); }
+    if (but) { if (!calme) anime($('flash'), [{ opacity: .45 }, { opacity: 0 }], { duration: 350 }); clameur(); vibrer(60); await annonce(L('BUT !', 'GOAL!'), 'b'); }
     else { oh(); vibrer([30, 40, 30]); await annonce(ANNONCES[r], r === 'a' ? 'r' : 'r long'); }
     if (geste) await geste;
     tableau();
@@ -1375,7 +1558,7 @@ async function jouerTir(k) {
     secousse(4); ombreSur(0);
     $('scene').classList.remove('fete'); void $('scene').offsetWidth; $('scene').classList.add('fete');
     clameur(); vibrer(60);
-    await annonce('BUT !', 'b');
+    await annonce(L('BUT !', 'GOAL!'), 'b');
   } else {
     const rebond = centre + (col === 1 ? 9 : col === 0 ? 12 : -12);
     anime(ballon, [fin, { left: (rebond - 3) + '%', top: (haut - 8) + '%', width: '5.4%', offset: .4 }, { left: (rebond - 3.5) + '%', top: '56%', width: '6.2%' }], { duration: 650, easing: 'ease-out' });
@@ -1393,13 +1576,14 @@ async function jouerTir(k) {
 function auPoids(poids) { let x = Math.random() * poids.reduce((a, b) => a + b, 0), i = 0; while ((x -= poids[i]) > 0 && i < poids.length - 1) i++; return i; }
 async function messageMortSubite() {
   const p = partie;
-  if (p.tirs.length === 10 && !bilan(p.tirs).fini) { consigne('Mort subite !', 'Un tir chacun : le premier qui fait la différence gagne.'); await annonce('MORT SUBITE', 'o', 1400); }
+  if (p.tirs.length === 10 && !bilan(p.tirs).fini) { consigne(L('Mort subite !', 'Sudden death!'), L('Un tir chacun : le premier qui fait la différence gagne.', 'One kick each: the first to make the difference wins.')); await annonce(L('MORT SUBITE', 'SUDDEN DEATH'), 'o', 1400); }
 }
 
 async function partieOrdi() {
+  if (!(await choisirCompo(true))) { accueil(); return; }
   const riv = RIVAUX[hasard(RIVAUX.length)];
   partie = { mode: 'ordi', zones: 5, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
-  ouvrirMatch(`Contre l'ordi · ${riv.nom}`);
+  ouvrirMatch(L(`Contre l'ordi · ${riv.nom}`, `Against the computer · ${riv.nom}`));
   const p = partie; await presenterMatch(p); if (partie !== p) return;
   sifflet();
   while (!bilan(partie.tirs).fini && partie) {
@@ -1407,12 +1591,12 @@ async function partieOrdi() {
     placer(...acteurs(partie, k));
     const [nt, ng] = niveaux(partie, k), m = melangeOptimal(nt, ng);
     if (jeTire) {
-      consigne('À toi de tirer', 'Touche la cage là où tu veux tirer, vite !');
+      consigne(L('À toi de tirer', 'Your kick'), L('Touche la cage là où tu veux tirer, vite !', 'Tap the goal where you want to shoot, quick!'));
       const s = await choisirZone(); if (!partie) return;
       const d = auPoids(m.plongeon);
       partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random(), nt, ng) });
     } else {
-      consigne(`${partie.joueurs[1].nom} va tirer`, 'Touche la cage là où tu plonges.');
+      consigne(L(`${partie.joueurs[1].nom} va tirer`, `${partie.joueurs[1].nom} is about to shoot`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
       const d = await choisirZone(); if (!partie) return;
       const s = auPoids(m.tir);
       partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random(), nt, ng) });
@@ -1432,7 +1616,7 @@ function statsOrdi(nom) {
   const subis = m * 5 + h(4) % 20, j = [0, 1, 2, 3, 4].map((i) => { const t = m + h(10 + i) % 6; return [t, Math.round(t * (.66 + (h(20 + i) % 22) / 100))]; });
   return { m, v, serie: h(5) % 3 ? h(6) % 4 : 0, serieD: 0, tirs, marques: Math.round(tirs * (.7 + (h(7) % 12) / 100)), subis, arrets: Math.round(subis * (.17 + (h(8) % 10) / 100)), j };
 }
-const statsDe = (p, i) => (i === p.moi ? stats : p.mode === 'ordi' ? statsOrdi(p.joueurs[i].nom) : lireResume(p.joueurs[i]?.s));
+const statsDe = (p, i) => (i === p.moi ? { ...stats, j: [0, 1, 2, 3, 4].map((n) => stats.j[placeDe(p.joueurs[i], n)]) } : p.mode === 'ordi' ? statsOrdi(p.joueurs[i].nom) : lireResume(p.joueurs[i]?.s));
 // couleur d'une équipe : la plus vive de son maillot (une couleur trop sombre ne se lit pas sur le fond)
 function couleurEquipe(m) {
   const lum = (c) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return [(r * 299 + g * 587 + b * 114) / 1000, Math.max(r, g, b) - Math.min(r, g, b)]; };
@@ -1440,30 +1624,75 @@ function couleurEquipe(m) {
   ok.sort((a, b) => b[2] - a[2] || b[1] - a[1]);
   return ok[0]?.[0] || '#f5f7fa';
 }
-const nomEquipe = (j) => j?.e?.n || j?.nom || 'Équipe';
+const nomEquipe = (j) => j?.e?.n || j?.nom || L('Équipe', 'Team');
 const pcNum = (a, b) => (b ? Math.round((100 * a) / b) : null);
 function lignesFace(p) {
   const [g, d] = [p.moi, 1 - p.moi].map((i) => statsDe(p, i)), f = stats.adv[cleAdversaire(p)] || [0, 0];
   const nombre = (label, a, b, suffixe = '') => ({ label, a: a === null || a === undefined ? '–' : a + suffixe, b: b === null || b === undefined ? '–' : b + suffixe, mieux: a === null || b === null || a === undefined || b === undefined || a === b ? null : a > b ? 'g' : 'd' });
   const serie = (s) => (!s ? null : s.serie ? s.serie : s.serieD ? -s.serieD : 0);
-  const ser = [serie(g), serie(d)], texteSerie = (x) => (x === null ? '–' : x > 0 ? `${x} V` : x < 0 ? `${-x} D` : '–');
+  const ser = [serie(g), serie(d)], texteSerie = (x) => (x === null ? '–' : x > 0 ? `${x} ${L('V', 'W')}` : x < 0 ? `${-x} ${L('D', 'L')}` : '–');
   return [
-    nombre('Face-à-face', f[0], f[1]),
-    nombre('Victoires', g && pcNum(g.v, g.m), d && pcNum(d.v, d.m), ' %'),
-    nombre('Tirs réussis', g && pcNum(g.marques, g.tirs), d && pcNum(d.marques, d.tirs), ' %'),
-    nombre('Arrêts du gardien', g && pcNum(g.arrets, g.subis), d && pcNum(d.arrets, d.subis), ' %'),
-    { label: 'Série en cours', a: texteSerie(ser[0]), b: texteSerie(ser[1]), mieux: ser[0] === null || ser[1] === null || ser[0] === ser[1] ? null : ser[0] > ser[1] ? 'g' : 'd' },
+    nombre(L('Face-à-face', 'Head to head'), f[0], f[1]),
+    nombre(L('Victoires', 'Wins'), g && pcNum(g.v, g.m), d && pcNum(d.v, d.m), L(' %', '%')),
+    nombre(L('Tirs réussis', 'Kicks scored'), g && pcNum(g.marques, g.tirs), d && pcNum(d.marques, d.tirs), L(' %', '%')),
+    nombre(L('Arrêts du gardien', 'Keeper saves'), g && pcNum(g.arrets, g.subis), d && pcNum(d.arrets, d.subis), L(' %', '%')),
+    { label: L('Série en cours', 'Current streak'), a: texteSerie(ser[0]), b: texteSerie(ser[1]), mieux: ser[0] === null || ser[1] === null || ser[0] === ser[1] ? null : ser[0] > ser[1] ? 'g' : 'd' },
   ];
+}
+/* Ma compo (décision du 16 décembre) : 5 tireurs dans l'ordre de passage, 2 remplaçants ; on touche deux joueurs pour les
+   échanger. Les étoiles des 6 joueurs alignés (gardien compris) ne dépassent pas 18. Répond true si on valide. */
+function choisirCompo(avantMatch) {
+  return new Promise((fini) => {
+    if (!moi.e) { moi = { ...moi, e: effectifSur(equipeParDefaut(moi), moi) }; ecrire('moi', moi); }
+    const el = $('fiche'), chez = el.parentNode, e = moi.e, P = [...e.o, ...banc(e)];
+    document.body.appendChild(el); // l'écran du match n'est pas encore ouvert
+    let pris = null, msg = '';
+    const ligne = (n, k) => {
+      const q = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? nomDe(q) || L('Gardien', 'Keeper') : nomDe(q) || L('N° ', 'No. ') + q.m.num;
+      const [t, b] = n === 5 ? [stats.subis, stats.arrets] : stats.j[n];
+      return `<button class="fi-tir${n === 5 ? ' gk' : ''}${pris === k ? ' pris' : ''}"${n === 5 ? ' disabled' : ` data-k="${k}"`}>
+        <span class="no">${n === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>${svgMaillot(q.m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
+        <span class="q"><b>${echap(nom)}</b><i>${'★'.repeat(e.j[n][7])}</i></span>
+        <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></button>`;
+    };
+    const dessiner = () => {
+      const total = etoilesAlignees(e, P.slice(0, 5));
+      el.innerHTML = `<div class="compo"><div class="fi-ban"><b>${L('Ma compo', 'My line-up')}</b><small>${pris === null ? L('Touche deux joueurs pour les échanger', 'Tap two players to swap them') : L('Touche le joueur à mettre à sa place', 'Tap the player to put in their place')}</small></div>
+        <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${P.slice(0, 5).map((n, k) => ligne(n, k)).join('')}
+        <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5)}
+        <h4>${L('Les remplaçants', 'The substitutes')}</h4>${P.slice(5).map((n, k) => ligne(n, k + 5)).join('')}
+        <p class="co-budget">${L('Étoiles des 6 alignés', 'Stars of the 6 in the line-up')} : <b>${total} / ${BUDGET}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
+        <div class="fi-bas">${avantMatch ? `<button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button>` : ''}<button data-f="ok">${avantMatch ? L('C\'est parti ▸', 'Let\'s go ▸') : L('Valider', 'Done')}</button></div></div>`;
+    };
+    el.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b || b.disabled) return; audio();
+      if (b.dataset.f) {
+        if (b.dataset.f === 'ok') { moi = { ...moi, e: { ...e, o: P.slice(0, 5) } }; ecrire('moi', moi); }
+        el.hidden = true; el.innerHTML = ''; el.onclick = null; chez.appendChild(el); fini(b.dataset.f === 'ok'); return;
+      }
+      const k = Number(b.dataset.k); msg = '';
+      if (pris === null || pris === k) pris = pris === null ? k : null;
+      else {
+        const Q = [...P]; [Q[pris], Q[k]] = [Q[k], Q[pris]];
+        const t = etoilesAlignees(e, Q.slice(0, 5));
+        if (t > BUDGET) msg = L(`Pas possible : ${t} étoiles pour ${BUDGET} au plus. Aligne un joueur moins fort.`, `Not possible: ${t} stars, ${BUDGET} at most. Pick a weaker player.`); else P.splice(0, 7, ...Q);
+        pris = null;
+      }
+      dessiner();
+    };
+    el.classList.add('compos'); el.classList.remove('anime'); el.setAttribute('aria-label', L('Ma compo', 'My line-up'));
+    dessiner(); el.hidden = false; el.scrollTop = 0;
+  });
 }
 function presenterMatch(p) {
   return new Promise((fini) => {
     const el = $('fiche'), cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]), sts = cotes.map((i) => statsDe(p, i));
     const coul = js.map((j) => couleurEquipe(maillotSur(j.m))), f = stats.adv[cleAdversaire(p)] || [0, 0];
-    const bandeau = p.mode === 'ordi' ? ['Contre l\'ordi', '5 tirs chacun, puis mort subite']
-      : ['Duel entre amis', `${p.enLigne ? 'En ligne' : 'Par codes'} · 5 tirs chacun${p.egal ? ' · à armes égales' : ''}`];
-    const bilanTxt = (s) => (s && s.m ? `${s.v} V – ${s.m - s.v} D · ${pcNum(s.v, s.m)} % de victoires` : 'Premier match');
+    const bandeau = p.mode === 'ordi' ? [L('Contre l\'ordi', 'Against the computer'), L('5 tirs chacun, puis mort subite', '5 kicks each, then sudden death')]
+      : [L('Duel entre amis', 'Duel between friends'), `${p.enLigne ? L('En ligne', 'Online') : L('Par codes', 'With codes')} · ${L('5 tirs chacun', '5 kicks each')}${p.egal ? L(' · à armes égales', ' · level playing field') : ''}`];
+    const bilanTxt = (s) => (s && s.m ? L(`${s.v} V – ${s.m - s.v} D · ${pcNum(s.v, s.m)} % de victoires`, `${s.v} W – ${s.m - s.v} L · ${pcNum(s.v, s.m)}% wins`) : L('Premier match', 'First match'));
     const equipe = (j, s, c) => `<div class="fi-eq" style="--c:${c}"><div class="fi-rond">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' })}</div>
-      <div class="fi-nom">${echap(nomEquipe(j))}</div><div class="fi-sous">${j.u === 'ordi' ? 'L\'ordi' : echap(j.nom || '')}</div><div class="fi-bilan">${bilanTxt(s)}</div></div>`;
+      <div class="fi-nom">${echap(nomEquipe(j))}</div><div class="fi-sous">${j.u === 'ordi' ? L('L\'ordi', 'The computer') : echap(j.nom || '')}</div><div class="fi-bilan">${bilanTxt(s)}</div></div>`;
     const face = () => {
       const l = lignesFace(p);
       el.classList.remove('compos');
@@ -1471,31 +1700,31 @@ function presenterMatch(p) {
         <div class="fi-ban"><b>${bandeau[0]}</b><small>${bandeau[1]}</small></div>
         <div class="fi-top">${equipe(js[0], sts[0], coul[0])}<div class="fi-vs">VS</div>${equipe(js[1], sts[1], coul[1])}</div>
         <div class="fi-lignes">${l.map((x, i) => `<div class="fi-ligne" style="--i:${i}"><span class="${x.mieux === 'g' ? 'mieux' : ''}">${x.a}</span><span>${x.label}</span><span class="${x.mieux === 'd' ? 'mieux' : ''}">${x.b}</span></div>`).join('')}</div>
-        <p class="fi-cle">${f[0] + f[1] ? `${f[0] + f[1] + 1}ᵉ face-à-face.` : 'Premier face-à-face.'} ${p.moi === 0 ? 'Tu tires en premier.' : `${echap(js[1].nom || 'Ton adversaire')} tire en premier.`}</p>
-        <div class="fi-bas"><button class="second" data-f="passer">Passer ⏭</button><button data-f="compos">Les compos ▸</button></div></div>`;
+        <p class="fi-cle">${f[0] + f[1] ? L(`${f[0] + f[1] + 1}ᵉ face-à-face.`, `Meeting no. ${f[0] + f[1] + 1}.`) : L('Premier face-à-face.', 'First meeting.')} ${p.moi === 0 ? L('Tu tires en premier.', 'You shoot first.') : L(`${echap(js[1].nom || 'Ton adversaire')} tire en premier.`, `${echap(js[1].nom || 'Your opponent')} shoots first.`)}</p>
+        <div class="fi-bas"><button class="second" data-f="passer">${L('Passer', 'Skip')} ⏭</button><button data-f="compos">${L('Les compos', 'Line-ups')} ▸</button></div></div>`;
     };
     const compo = (j, s, c, i0) => {
       const e = j.e || equipeParDefaut(j), etoiles = (n) => '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3);
       const ligne = (n, i) => {
-        const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || 'Gardien' : (j.u !== 'ordi' && nomDe(q)) || `Tireur ${n + 1}`;
+        const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || L('Gardien', 'Keeper') : (j.u !== 'ordi' && nomDe(q)) || L(`Tireur ${n + 1}`, `Taker ${n + 1}`);
         const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
         return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b><i>${etoiles(n)}</i></span>
-          <span class="pc2"><b>${t ? pcNum(b, t) + ' %' : '–'}</b><small>${n === 5 ? 'arrêts' : t ? `${b}/${t}` : ''}</small></span></div>`;
+          <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></div>`;
       };
       return `<div style="--c:${c}">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' }).replace('<svg', '<svg class="fi-mini"')}<h3>${echap(nomEquipe(j))}</h3>${[0, 1, 2, 3, 4, 5].map((n, k) => ligne(n, i0 + k)).join('')}</div>`;
     };
     const compos = () => {
       el.classList.add('compos');
-      el.innerHTML = `<div><div class="fi-ban"><b>Feuille de match</b><small>Les tireurs, dans l'ordre de passage</small></div>
+      el.innerHTML = `<div><div class="fi-ban"><b>${L('Feuille de match', 'Team sheet')}</b><small>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</small></div>
         <div class="fi-compos">${compo(js[0], sts[0], coul[0], 0)}${compo(js[1], sts[1], coul[1], 1)}</div>
-        <div class="fi-bas"><button class="second" data-f="retour">◂ Retour</button><button data-f="go">C'est parti !</button></div></div>`;
+        <div class="fi-bas"><button class="second" data-f="retour">◂ ${L('Retour', 'Back')}</button><button data-f="go">${L('C\'est parti !', 'Let\'s go!')}</button></div></div>`;
     };
     const fermer = () => { el.hidden = true; el.innerHTML = ''; el.onclick = null; fini(); };
     el.onclick = (e) => {
       const b = e.target.closest('button[data-f]'); if (!b) return; audio();
       ({ passer: fermer, go: fermer, compos, retour: face })[b.dataset.f]();
     };
-    el.classList.toggle('anime', !calme); el.setAttribute('aria-label', 'Avant le match');
+    el.classList.toggle('anime', !calme); el.setAttribute('aria-label', L('Avant le match', 'Before the match'));
     face(); el.hidden = false; el.scrollTop = 0;
     if (!calme) clameur();
     el.querySelector('[data-f="compos"]').focus();
@@ -1514,45 +1743,46 @@ function chiffresMatch(p, i) {
   return {
     tirs: mes.length, buts: mes.filter(({ t }) => estBut(t)).length, lucarnes: mes.filter(({ t }) => LUCARNE[t.s]).length,
     lucBut: mes.filter(({ t }) => LUCARNE[t.s] && estBut(t)).length, arrets: subis.filter((t) => resultat(t) === 'a').length,
-    rates: mes.filter(({ t }) => ['p', 'h'].includes(resultat(t))).length, zone: mes.length && pref > 1 && zones.filter((x) => x === pref).length === 1 ? ZONES_COURT[z] : 'Variée', mes,
+    rates: mes.filter(({ t }) => ['p', 'h'].includes(resultat(t))).length, zone: mes.length && pref > 1 && zones.filter((x) => x === pref).length === 1 ? ZONES_COURT[z] : L('Variée', 'Varied'), mes,
   };
 }
 function hommeDuMatch(p, g) {
   const c = chiffresMatch(p, g), dernierBut = [...c.mes].reverse().find(({ t }) => estBut(t));
   const decisif = dernierBut && dernierBut.k === Math.max(...c.mes.map(({ k }) => k)) ? dernierBut.k : null;
-  const cands = [{ n: 'g', score: c.arrets * 1.6, texte: `${c.arrets} arrêt${c.arrets > 1 ? 's' : ''}` }];
+  const cands = [{ n: 'g', score: c.arrets * 1.6, texte: L(`${c.arrets} arrêt${c.arrets > 1 ? 's' : ''}`, `${c.arrets} save${c.arrets !== 1 ? 's' : ''}`) }];
   for (let n = 0; n < 5; n++) {
     const siens = c.mes.filter(({ k }) => Math.floor(k / 2) % 5 === n), buts = siens.filter(({ t }) => estBut(t));
     if (!buts.length) continue;
     const luc = buts.filter(({ t }) => LUCARNE[t.s]).length, dec = buts.some(({ k }) => k === decisif);
-    cands.push({ n, score: buts.length + luc * .3 + (dec ? 1.2 : 0), texte: `${buts.length} but${buts.length > 1 ? 's' : ''}${dec ? (buts.length > 1 ? ', dont le tir décisif' : ', le tir décisif') : luc ? `, dont ${luc} en lucarne` : ''}` });
+    cands.push({ n, score: buts.length + luc * .3 + (dec ? 1.2 : 0), texte: L(`${buts.length} but${buts.length > 1 ? 's' : ''}${dec ? (buts.length > 1 ? ', dont le tir décisif' : ', le tir décisif') : luc ? `, dont ${luc} en lucarne` : ''}`,
+      `${buts.length} goal${buts.length !== 1 ? 's' : ''}${dec ? (buts.length > 1 ? ', including the winning kick' : ', the winning kick') : luc ? `, ${luc} in the top corner` : ''}`) });
   }
   cands.sort((a, b) => b.score - a.score);
   const h = cands[0], j = equipier(p.joueurs[g], h.n);
   const nom = p.joueurs[g].u === 'ordi' ? '' : nomDe(j);
-  return { j, gardien: h.n === 'g', nom: h.n === 'g' ? nom || 'Le gardien' : nom || `Le n° ${maillotSur(j.m).num}`, texte: h.texte };
+  return { j, gardien: h.n === 'g', nom: h.n === 'g' ? nom || L('Le gardien', 'The keeper') : nom || L(`Le n° ${maillotSur(j.m).num}`, `No. ${maillotSur(j.m).num}`), texte: h.texte };
 }
 function ficheFin(p) {
   const b = bilan(p.tirs), g = b.gagnant, gagne = g === p.moi, cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]);
   const ch = cotes.map((i) => chiffresMatch(p, i)), noms = js.map((j) => echap(nomEquipe(j)));
   const pastille = (t) => { const r = resultat(t); return `<span class="ff-p ${r === 'b' ? 'b' : r}">${{ b: '✓', a: '✕', p: 'P', h: '↑' }[r]}</span>`; };
-  const ligne = (label, a, b, plusGrand = true) => { const m = a === b || typeof a !== 'number' ? null : (a > b) === plusGrand ? 0 : 1; return `<span class="${m === 0 ? 'mieux' : ''}">${a}${label.endsWith('%') ? ' %' : ''}</span><span>${label.replace(/ ?%$/, '')}</span><span class="${m === 1 ? 'mieux' : ''}">${b}${label.endsWith('%') ? ' %' : ''}</span>`; };
+  const ligne = (label, a, b, plusGrand = true) => { const m = a === b || typeof a !== 'number' ? null : (a > b) === plusGrand ? 0 : 1; return `<span class="${m === 0 ? 'mieux' : ''}">${a}${label.endsWith('%') ? L(' %', '%') : ''}</span><span>${label.replace(/ ?%$/, '')}</span><span class="${m === 1 ? 'mieux' : ''}">${b}${label.endsWith('%') ? L(' %', '%') : ''}</span>`; };
   const h = g === null ? null : hommeDuMatch(p, g);
   const pris = b.pris[0];
   return `<div>
-    <h2>${gagne ? 'Victoire !' : 'Défaite…'}</h2>
-    <p class="ff-sous">${noms[0]} – ${noms[1]}${pris > 5 ? ' · mort subite' : ''}</p>
-    <div class="score">${b.buts[p.moi]} – ${b.buts[1 - p.moi]}${pris > 5 ? `<small>après ${pris} tirs chacun</small>` : ''}</div>
-    <div class="ff-carte"><h3>Tir par tir</h3><div class="ff-tirs">${cotes.map((i, c) => `<b>${noms[c]}</b><div>${ch[c].mes.map(({ t }) => pastille(t)).join('')}</div>`).join('')}</div>
-      <div class="ff-leg"><span>✓ but</span><span>✕ arrêté</span><span>P poteau</span><span>↑ au-dessus</span></div></div>
-    <div class="ff-carte"><h3>Les chiffres du match</h3><div class="ff-chiffres">
-      ${ligne('Tirs marqués %', pcNum(ch[0].buts, ch[0].tirs) ?? 0, pcNum(ch[1].buts, ch[1].tirs) ?? 0)}
-      <span>${ch[0].lucBut} / ${ch[0].lucarnes}</span><span>Lucarnes réussies</span><span>${ch[1].lucBut} / ${ch[1].lucarnes}</span>
-      ${ligne('Arrêts', ch[0].arrets, ch[1].arrets)}${ligne('Tirs à côté', ch[0].rates, ch[1].rates, false)}
-      <span>${ch[0].zone}</span><span>Zone préférée</span><span>${ch[1].zone}</span></div></div>
-    ${h ? `<div class="ff-carte"><h3>Homme du match</h3><div class="ff-hdm">${svgMaillot(maillotSur(h.j.m), { dos: true, nom: '' })}<div><b>${echap(h.nom)}</b><small>${echap(nomEquipe(p.joueurs[g]))} · ${h.texte}</small></div></div></div>` : ''}
-    ${g !== null ? '<button class="une-bouton" id="f-une">📰 Voir la Une</button>' : ''}
-    <div class="ligne" style="width:100%"><button class="second" id="f-accueil">Accueil</button><button id="f-revanche">Revanche</button></div>
+    <h2>${gagne ? L('Victoire !', 'Victory!') : L('Défaite…', 'Defeat…')}</h2>
+    <p class="ff-sous">${noms[0]} – ${noms[1]}${pris > 5 ? L(' · mort subite', ' · sudden death') : ''}</p>
+    <div class="score">${b.buts[p.moi]} – ${b.buts[1 - p.moi]}${pris > 5 ? `<small>${L(`après ${pris} tirs chacun`, `after ${pris} kicks each`)}</small>` : ''}</div>
+    <div class="ff-carte"><h3>${L('Tir par tir', 'Kick by kick')}</h3><div class="ff-tirs">${cotes.map((i, c) => `<b>${noms[c]}</b><div>${ch[c].mes.map(({ t }) => pastille(t)).join('')}</div>`).join('')}</div>
+      <div class="ff-leg">${L('<span>✓ but</span><span>✕ arrêté</span><span>P poteau</span><span>↑ au-dessus</span>', '<span>✓ goal</span><span>✕ saved</span><span>P post</span><span>↑ over</span>')}</div></div>
+    <div class="ff-carte"><h3>${L('Les chiffres du match', 'Match stats')}</h3><div class="ff-chiffres">
+      ${ligne(L('Tirs marqués %', 'Kicks scored %'), pcNum(ch[0].buts, ch[0].tirs) ?? 0, pcNum(ch[1].buts, ch[1].tirs) ?? 0)}
+      <span>${ch[0].lucBut} / ${ch[0].lucarnes}</span><span>${L('Lucarnes réussies', 'Top corners scored')}</span><span>${ch[1].lucBut} / ${ch[1].lucarnes}</span>
+      ${ligne(L('Arrêts', 'Saves'), ch[0].arrets, ch[1].arrets)}${ligne(L('Tirs à côté', 'Kicks missed'), ch[0].rates, ch[1].rates, false)}
+      <span>${ch[0].zone}</span><span>${L('Zone préférée', 'Favourite spot')}</span><span>${ch[1].zone}</span></div></div>
+    ${h ? `<div class="ff-carte"><h3>${L('Homme du match', 'Player of the match')}</h3><div class="ff-hdm">${svgMaillot(maillotSur(h.j.m), { dos: true, nom: '' })}<div><b>${echap(h.nom)}</b><small>${echap(nomEquipe(p.joueurs[g]))} · ${h.texte}</small></div></div></div>` : ''}
+    ${g !== null ? `<button class="une-bouton" id="f-une">📰 ${L('Voir la Une', 'See the front page')}</button>` : ''}
+    <div class="ligne" style="width:100%"><button class="second" id="f-accueil">${L('Accueil', 'Home')}</button><button id="f-revanche">${L('Revanche', 'Rematch')}</button></div>
   </div>`;
 }
 
@@ -1560,7 +1790,7 @@ function ficheFin(p) {
    Le titre dépend du match : remontée (gagnant mené de 2 buts ou plus : « remontada » ; d'un but : « renverse la
    situation »), mort subite, gardien homme du match, sans faute, large victoire (3 buts d'écart ou plus), victoire serrée.
    [G] équipe gagnante, [P] perdante, [H] le héros. Photo : la célébration prise dans le jeu. */
-const UNE = {
+const UNE = L({
   remontada: ['LA REMONTADA DE [G] !'],
   renverse: ['[G] RENVERSE LA SITUATION'],
   mort: ['[G] CRUCIFIE [P] EN MORT SUBITE !', 'LE SUSPENSE JUSQU\'AU BOUT', 'NUIT BLANCHE POUR [P]'],
@@ -1568,10 +1798,21 @@ const UNE = {
   parfait: ['[G], 100 % RÉUSSITE !', 'CLINIQUE !'],
   large: ['[G] ÉCRASE [P] !', 'DÉMONSTRATION DE [G]', '[P] N\'A RIEN VU VENIR'],
   serre: ['[G] S\'EN SORT DE JUSTESSE', '[G] A EU CHAUD !', '[G] FAIT CRAQUER [P]'],
-};
-const UNE_LEGENDES = ['[H] savoure sa victoire.', 'Toute l\'équipe de [G] fête [H].', 'La joie de [G] après le dernier tir.'];
-const UNE_CITATIONS = ['Je l\'ai sentie dès l\'élan.', 'On a travaillé ces tirs toute la semaine.', 'Je savais qu\'il partirait de ce côté.',
-  'C\'est pour les supporters !', 'La pression, j\'aime ça.', 'Le gardien était fort, mais on y a cru.'];
+}, { // version anglaise (16 décembre)
+  remontada: ['WHAT A COMEBACK FROM [G]!'],
+  renverse: ['[G] TURN THE TABLES'],
+  mort: ['[G] SINK [P] IN SUDDEN DEATH!', 'SUSPENSE TO THE VERY END', 'SLEEPLESS NIGHT FOR [P]'],
+  gardien: ['[H], THE WALL!', '[H] FRUSTRATES [P]', 'UNBEATABLE!'],
+  parfait: ['[G], 100% PERFECT!', 'CLINICAL!'],
+  large: ['[G] THRASH [P]!', 'MASTERCLASS FROM [G]', '[P] NEVER SAW IT COMING'],
+  serre: ['[G] SCRAPE THROUGH', 'CLOSE CALL FOR [G]!', '[G] MAKE [P] CRACK'],
+});
+const UNE_LEGENDES = L(['[H] savoure sa victoire.', 'Toute l\'équipe de [G] fête [H].', 'La joie de [G] après le dernier tir.'],
+  ['[H] savours the win.', 'The whole [G] team celebrates with [H].', '[G] celebrate after the last kick.']);
+const UNE_CITATIONS = L(['Je l\'ai sentie dès l\'élan.', 'On a travaillé ces tirs toute la semaine.', 'Je savais qu\'il partirait de ce côté.',
+  'C\'est pour les supporters !', 'La pression, j\'aime ça.', 'Le gardien était fort, mais on y a cru.'],
+['I felt it from the run-up.', 'We worked on these kicks all week.', 'I knew the keeper would go that way.',
+  'This one\'s for the fans!', 'I love the pressure.', 'The keeper was good, but we believed.']);
 function laUne(p) {
   const b = bilan(p.tirs), g = b.gagnant; if (g === null) return null;
   const choix = (liste, sel) => liste[graine(p.id + sel) % liste.length]; // toujours le même texte pour un même match
@@ -1581,41 +1822,42 @@ function laUne(p) {
   p.tirs.forEach((t, k) => { if (t.d === null || t.d === undefined) return; if (estBut(t)) sc[k % 2]++; ecart = Math.max(ecart, sc[1 - g] - sc[g]); });
   const cat = ecart >= 2 ? 'remontada' : ecart === 1 ? 'renverse' : b.pris[0] > 5 ? 'mort' : h.gardien ? 'gardien'
     : ch[0].buts === ch[0].tirs ? 'parfait' : b.buts[g] - b.buts[1 - g] >= 3 ? 'large' : 'serre';
-  const remplir = (x, n = '') => x.replace(/\[G\]/g, G).replace(/\[P\]/g, P).replace(/(^|.)\[H\]/g, (m, a) => a + (a && /^Le /.test(H) ? 'l' + H.slice(1) : H)).replace(/\[N\]/g, n);
+  const remplir = (x, n = '') => x.replace(/\[G\]/g, G).replace(/\[P\]/g, P).replace(/(^|.)\[H\]/g, (m, a) => a + (a && /^(Le|The) /.test(H) ? H[0].toLowerCase() + H.slice(1) : H)).replace(/\[N\]/g, n);
   const S = `${b.buts[g]} – ${b.buts[1 - g]}`, serie = g === p.moi && stats.serie >= 2 ? stats.serie : 0;
-  const phrases = [remplir('[G] s\'impose ' + S + ' face à [P].')];
-  if (b.pris[0] > 5) phrases.push('Il a fallu la mort subite pour les départager.');
-  else if (h.gardien && ch[1].tirs - ch[1].buts >= 2) phrases.push(remplir('[H] a arrêté [N] tirs.', ch[0].arrets));
-  else if (ch[1].tirs - ch[1].buts >= 2) phrases.push(remplir('[P] a manqué [N] tirs.', ch[1].tirs - ch[1].buts));
-  if (serie) phrases.push(remplir('[G] signe sa [N]ᵉ victoire de suite.', serie));
+  const phrases = [remplir(L('[G] s\'impose ' + S + ' face à [P].', '[G] beat [P] ' + S + '.'))];
+  if (b.pris[0] > 5) phrases.push(L('Il a fallu la mort subite pour les départager.', 'It took sudden death to separate them.'));
+  else if (h.gardien && ch[1].tirs - ch[1].buts >= 2) phrases.push(remplir(L('[H] a arrêté [N] tirs.', '[H] saved [N] kicks.'), ch[0].arrets));
+  else if (ch[1].tirs - ch[1].buts >= 2) phrases.push(remplir(L('[P] a manqué [N] tirs.', '[P] missed [N] kicks.'), ch[1].tirs - ch[1].buts));
+  if (serie) phrases.push(remplir(L('[G] signe sa [N]ᵉ victoire de suite.', '[G] make it [N] wins in a row.'), serie));
   return { titre: remplir(choix(UNE[cat], 't')), legende: remplir(choix(UNE_LEGENDES, 'l')), chapo: phrases.join(' '), S, H, hdm: h, G,
     citation: choix(UNE_CITATIONS, 'c'), serie, j: p.joueurs[g] };
 }
 function voirUne(p) {
   const u = laUne(p); if (!u) return;
-  const el = $('fiche'), photo = window.S3?.photo?.(), date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  el.classList.remove('anime', 'compos'); el.setAttribute('aria-label', 'La Une');
+  const el = $('fiche'), photo = window.S3?.photo?.(), date = new Date().toLocaleDateString(L('fr-FR', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' });
+  el.classList.remove('anime', 'compos'); el.setAttribute('aria-label', L('La Une', 'Front page'));
   el.innerHTML = `<div><div class="une">
-    <div class="une-titre">Plein Filet</div>
-    <div class="une-bandeau"><span>${date}</span><span>Le quotidien des tirs au but</span><span>N° ${Math.max(1, stats.m)}</span></div>
+    <div class="une-titre">${L('Plein Filet', 'Back of the Net')}</div>
+    <div class="une-bandeau"><span>${date}</span><span>${L('Le quotidien des tirs au but', 'The penalty shootout daily')}</span><span>N° ${Math.max(1, stats.m)}</span></div>
     <h2 class="une-gros">${echap(u.titre)}</h2>
-    ${photo ? `<img class="une-photo" src="${photo}" alt="La célébration">` : `<div class="une-photo une-maillot">${svgMaillot(maillotSur(u.j.m), { dos: true, nom: '' })}</div>`}
+    ${photo ? `<img class="une-photo" src="${photo}" alt="${L('La célébration', 'The celebration')}">` : `<div class="une-photo une-maillot">${svgMaillot(maillotSur(u.j.m), { dos: true, nom: '' })}</div>`}
     <p class="une-leg">${echap(u.legende)}</p>
     <p class="une-chapo">${echap(u.chapo)}</p>
-    <div class="une-cols"><div><b>Homme du match</b><br>${echap(u.H)} : ${echap(u.hdm.texte)}. « ${echap(u.citation)} »</div>
-      <div><div class="une-encart"><small>SCORE FINAL</small>${u.S}</div>${u.serie ? `<p>${u.serie}ᵉ victoire de suite pour ${echap(u.G)}.</p>` : ''}</div></div>
+    <div class="une-cols"><div><b>${L('Homme du match', 'Player of the match')}</b><br>${echap(u.H)}${L(' : ', ': ')}${echap(u.hdm.texte)}. ${L(`« ${echap(u.citation)} »`, `“${echap(u.citation)}”`)}</div>
+      <div><div class="une-encart"><small>${L('SCORE FINAL', 'FINAL SCORE')}</small>${u.S}</div>${u.serie ? `<p>${L(`${u.serie}ᵉ victoire de suite pour ${echap(u.G)}.`, `${u.serie} wins in a row for ${echap(u.G)}.`)}</p>` : ''}</div></div>
   </div>
-  <div class="fi-bas"><button data-u="partager">📤 Partager</button><button class="second" data-u="fermer">Fermer</button></div></div>`;
+  <div class="fi-bas"><button data-u="partager">📤 ${L('Partager', 'Share')}</button><button class="second" data-u="fermer">${L('Fermer', 'Close')}</button></div></div>`;
   el.hidden = false; el.scrollTop = 0;
   el.onclick = async (e) => {
     const bt = e.target.closest('button[data-u]'); if (!bt) return; audio();
     if (bt.dataset.u === 'fermer') { el.hidden = true; el.innerHTML = ''; el.onclick = null; return; }
-    const texte = `📰 Plein Filet : ${u.titre} (${u.S})\nViens jouer aux tirs au but : ${location.origin}${location.pathname}`;
+    const texte = L(`📰 Plein Filet : ${u.titre} (${u.S})\nViens jouer aux tirs au but : ${location.origin}${location.pathname}`,
+      `📰 Back of the Net: ${u.titre} (${u.S})\nCome and play Penalty Shootout: ${location.origin}${location.pathname}`);
     try {
-      const fichier = photo ? new File([await (await fetch(photo)).blob()], 'plein-filet.jpg', { type: 'image/jpeg' }) : null;
+      const fichier = photo ? new File([await (await fetch(photo)).blob()], L('plein-filet.jpg', 'back-of-the-net.jpg'), { type: 'image/jpeg' }) : null;
       if (fichier && navigator.canShare?.({ files: [fichier] })) await navigator.share({ files: [fichier], text: texte });
       else if (navigator.share) await navigator.share({ text: texte });
-      else { await navigator.clipboard.writeText(texte); bt.textContent = 'Copié ✓'; }
+      else { await navigator.clipboard.writeText(texte); bt.textContent = L('Copié ✓', 'Copied ✓'); }
     } catch { /* partage annulé */ }
   };
 }
@@ -1645,6 +1887,7 @@ function finDeMatch() {
 /* --- Duel entre amis, chacun son tour --- */
 function nouveauDuel() {
   avecMaillot(async () => {
+    if (!(await choisirCompo(true))) { accueil(); return; }
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
     partie = { mode: 'ami', enLigne, zones: 5, egal: lire('egal', false), id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
@@ -1654,15 +1897,15 @@ function nouveauDuel() {
 /* Envoie un coup au serveur et met la partie à jour ; en cas d'échec, on le dit et on revient à l'accueil. */
 async function coupEnLigne(p, nom, args) {
   try { const v = await serveur(nom, args); Object.assign(p, depuisServeur(v)); return true; }
-  catch { if (partie === p) accueil('Le coup n\'a pas pu être envoyé (pas de connexion ?). Rouvre le duel pour rejouer ce tour.'); return false; }
+  catch { if (partie === p) accueil(L('Le coup n\'a pas pu être envoyé (pas de connexion ?). Rouvre le duel pour rejouer ce tour.', 'Your move could not be sent (no connection?). Open the duel again to replay this turn.')); return false; }
 }
 function ouvrirCode(texte) {
   const d = depuisCode(texte); if (!d) return false;
-  avecMaillot(() => {
+  avecMaillot(async () => {
     let mi = d.joueurs.findIndex((x) => x && x.u === moi.u);
-    if (mi === -1 && !d.joueurs[1]) { mi = 1; d.joueurs[1] = monProfil(); }
+    if (mi === -1 && !d.joueurs[1]) { if (!(await choisirCompo(true))) { accueil(); return; } mi = 1; d.joueurs[1] = monProfil(); }
     if (mi === -1) mi = aQuiLeTour({ ...d }) ?? 1; // autre téléphone : on prend la place de celui qui doit jouer
-    d.joueurs[mi] = monProfil();
+    d.joueurs[mi] = { ...monProfil(), ...(d.joueurs[mi]?.e ? { e: d.joueurs[mi].e } : {}) }; // la compo du duel ne change plus
     partie = { mode: 'ami', ...d, moi: mi };
     tourAmi();
   });
@@ -1670,32 +1913,32 @@ function ouvrirCode(texte) {
 }
 async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
-  ouvrirMatch(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.egal ? ' · à armes égales' : ''}`);
+  ouvrirMatch(L(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.egal ? ' · à armes égales' : ''}`, `Duel against ${p.joueurs[1 - p.moi] ? adv() : 'a friend'}${p.egal ? ' · level playing field' : ''}`));
   if (p.joueurs[1 - p.moi] && p.id && !bilan(p.tirs).fini && !p.fini && !dejaPresente(p)) { marquerPresente(p); await presenterMatch(p); if (partie !== p) return; }
   const k = p.tirs.length, dernier = p.tirs[k - 1];
   if (p.enLigne && p.fini && !bilan(p.tirs).fini) { // délai de 24 h dépassé
     const gagne = p.gagnant === p.moi; compterMatch(p, p.gagnant);
-    consigne(p.gagnant === null ? 'Duel annulé' : gagne ? 'Victoire par forfait' : 'Défaite par forfait',
-      p.gagnant === null ? 'Ton ami n\'a pas répondu à temps.' : gagne ? `${adv()} n'a pas joué à temps.` : 'Tu n\'as pas joué à temps (24 h).');
+    consigne(p.gagnant === null ? L('Duel annulé', 'Duel cancelled') : gagne ? L('Victoire par forfait', 'Win by forfeit') : L('Défaite par forfait', 'Loss by forfeit'),
+      p.gagnant === null ? L('Ton ami n\'a pas répondu à temps.', 'Your friend did not answer in time.') : gagne ? L(`${adv()} n'a pas joué à temps.`, `${adv()} did not play in time.`) : L('Tu n\'as pas joué à temps (24 h).', 'You did not play in time (24 h).'));
     return;
   }
   // 1. Revoir mon dernier tir, maintenant que l'ami a plongé.
   if (dernier && dernier.d !== null && (k - 1) % 2 === p.moi && !dejaVu(p, k - 1)) {
-    consigne('Ton tir précédent…', `${adv()} a choisi où plonger.`);
+    consigne(L('Ton tir précédent…', 'Your last kick…'), L(`${adv()} a choisi où plonger.`, `${adv()} has picked where to dive.`));
     await attendre(700); await jouerTir(k - 1); if (partie !== p) return; marquerVu(p, k - 1);
   } else if (k >= 2 && p.tirs[k - 2].d !== null && (k - 2) % 2 === p.moi && dernier && dernier.d === null && !dejaVu(p, k - 2)) {
-    consigne('Ton tir précédent…', `${adv()} a choisi où plonger.`);
+    consigne(L('Ton tir précédent…', 'Your last kick…'), L(`${adv()} a choisi où plonger.`, `${adv()} has picked where to dive.`));
     await attendre(700); await jouerTir(k - 2); if (partie !== p) return; marquerVu(p, k - 2);
   }
   if (bilan(p.tirs).fini) { finDeMatch(); return; }
   const tour = aQuiLeTour(p);
-  if (tour !== p.moi) { rangerDuel(p); consigne(`C'est à ${adv()} de jouer`); montrerEnvoi(false); if (p.enLigne) attendreEnDirect(p); return; }
+  if (tour !== p.moi) { rangerDuel(p); consigne(L(`C'est à ${adv()} de jouer`, `${adv()}'s turn`)); montrerEnvoi(false); if (p.enLigne) attendreEnDirect(p); return; }
   // 2. Plonger sur le tir de l'ami.
   const enAttente = p.tirs[p.tirs.length - 1];
   if (enAttente && enAttente.d === null) {
     placer(...acteurs(p, p.tirs.length - 1));
     rangerDuel(p);
-    consigne(`${adv()} a tiré !`, 'Touche la cage là où tu plonges.');
+    consigne(L(`${adv()} a tiré !`, `${adv()} has shot!`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
     const d = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
     if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d }))) return; } // le serveur révèle son tir
     else { const k = p.tirs.length - 1; enAttente.d = d; if (p.zones === 5) enAttente.r = issue(enAttente.s, d, ...jetsFixes(p.id, k), ...niveaux(p, k)); }
@@ -1706,7 +1949,7 @@ async function tourAmi() {
   } else if (k === 0) sifflet();
   // 3. Mon tir, qu'il découvrira de son côté.
   placer(...acteurs(p, p.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
-  consigne('À toi de tirer', p.joueurs[1 - p.moi] ? `${adv()} découvrira ton tir en plongeant.` : 'Ton ami découvrira ton tir en plongeant.');
+  consigne(L('À toi de tirer', 'Your kick'), p.joueurs[1 - p.moi] ? L(`${adv()} découvrira ton tir en plongeant.`, `${adv()} will find out your kick when diving.`) : L('Ton ami découvrira ton tir en plongeant.', 'Your friend will find out your kick when diving.'));
   const s = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
   if (p.enLigne) {
     const [px, py] = enCentiemes(pointChoisi);
@@ -1714,25 +1957,27 @@ async function tourAmi() {
     if (partie !== p) return;
   } else p.tirs.push({ s, d: null, p: pointChoisi });
   anime($('tireur'), [{ transform: 'none' }, { transform: 'translate(12%, -2%)' }], { duration: 400, easing: 'ease-out' });
-  consigne(`Tir préparé ${ZONES[s]}`, 'Le résultat, quand ton ami aura plongé.');
+  consigne(L(`Tir préparé ${ZONES[s]}`, `Kick ready: ${ZONES[s]}`), L('Le résultat, quand ton ami aura plongé.', 'The result once your friend has dived.'));
   tableau(); rangerDuel(p); montrerEnvoi(false);
   if (p.enLigne) attendreEnDirect(p);
 }
 function montrerEnvoi(final) {
   if (partie?.enLigne) { montrerLien(final); return; }
-  const p = partie, code = versCode(p), adv = p.joueurs[1 - p.moi] ? nomDe(p.joueurs[1 - p.moi]) : 'ton ami';
+  const p = partie, code = versCode(p), adv = p.joueurs[1 - p.moi] ? nomDe(p.joueurs[1 - p.moi]) : L('ton ami', 'your friend');
   const message = final
-    ? `⚽ Tirs au but : le duel est fini, viens voir le résultat ! Dans le jeu, touche « J'ai reçu un code » et colle ce message.\n${code}`
-    : `⚽ Tirs au but : à toi de plonger contre ${moi.nom} ! Dans le jeu, touche « J'ai reçu un code » et colle ce message.\n${code}`;
+    ? L(`⚽ Tirs au but : le duel est fini, viens voir le résultat ! Dans le jeu, touche « J'ai reçu un code » et colle ce message.\n${code}`,
+      `⚽ Penalty Shootout: the duel is over, come and see the result! In the game, tap “I got a code” and paste this message.\n${code}`)
+    : L(`⚽ Tirs au but : à toi de plonger contre ${moi.nom} ! Dans le jeu, touche « J'ai reçu un code » et colle ce message.\n${code}`,
+      `⚽ Penalty Shootout: your turn to dive against ${moi.nom}! In the game, tap “I got a code” and paste this message.\n${code}`);
   const e = $('envoi'); e.hidden = false;
-  e.innerHTML = `<b>${final ? `Envoie le résultat à ${echap(adv)}` : `Envoie ce message à ${echap(adv)}`}</b>
-    <p class="doux">Copie-le, puis colle-le dans un SMS ou sur WhatsApp. ${final ? '' : 'Ton ami ne voit pas où tu as tiré.'}</p>
+  e.innerHTML = `<b>${final ? L(`Envoie le résultat à ${echap(adv)}`, `Send the result to ${echap(adv)}`) : L(`Envoie ce message à ${echap(adv)}`, `Send this message to ${echap(adv)}`)}</b>
+    <p class="doux">${L('Copie-le, puis colle-le dans un SMS ou sur WhatsApp.', 'Copy it, then paste it in a text or on WhatsApp.')} ${final ? '' : L('Ton ami ne voit pas où tu as tiré.', 'Your friend cannot see where you shot.')}</p>
     <div class="code" id="e-code"></div>
-    <div class="ligne"><button id="e-copier">Copier le message</button>${final ? '' : '<button class="second" id="e-accueil">Accueil</button>'}</div>`;
+    <div class="ligne"><button id="e-copier">${L('Copier le message', 'Copy the message')}</button>${final ? '' : `<button class="second" id="e-accueil">${L('Accueil', 'Home')}</button>`}</div>`;
   $('e-code').textContent = message;
   $('e-copier').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(message); $('e-copier').textContent = 'Copié ✓'; }
-    catch { const sel = getSelection(); const r = document.createRange(); r.selectNodeContents($('e-code')); sel.removeAllRanges(); sel.addRange(r); $('e-copier').textContent = 'Sélectionné : copie-le'; }
+    try { await navigator.clipboard.writeText(message); $('e-copier').textContent = L('Copié ✓', 'Copied ✓'); }
+    catch { const sel = getSelection(); const r = document.createRange(); r.selectNodeContents($('e-code')); sel.removeAllRanges(); sel.addRange(r); $('e-copier').textContent = L('Sélectionné : copie-le', 'Selected: copy it'); }
   });
   if (!final) $('e-accueil').addEventListener('click', () => accueil());
 }
@@ -1743,21 +1988,21 @@ function montrerLien(final) {
   if (final) { e.hidden = true; return; }
   e.hidden = false;
   if (ami) {
-    e.innerHTML = `<b>C'est à ${echap(nomDe(ami))} de jouer</b>
+    e.innerHTML = `<b>${L(`C'est à ${echap(nomDe(ami))} de jouer`, `${echap(nomDe(ami))}'s turn`)}</b>
       <p class="doux" id="e-direct"></p>
-      <div class="ligne"><button class="second" id="e-accueil">Accueil</button></div>`;
+      <div class="ligne"><button class="second" id="e-accueil">${L('Accueil', 'Home')}</button></div>`;
   } else {
-    const message = `⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`;
-    e.innerHTML = `<b>Envoie ce lien à ton ami</b>
-      <p class="doux">Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.</p>
+    const message = L(`⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you! Tap the link to dive on my kick: ${lienDuel(p.id)}`);
+    e.innerHTML = `<b>${L('Envoie ce lien à ton ami', 'Send this link to your friend')}</b>
+      <p class="doux">${L('Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.', 'By text or WhatsApp. They cannot see where you shot. They have 24 h to come.')}</p>
       <div class="code" id="e-code"></div>
       <p class="doux" id="e-direct"></p>
-      <div class="ligne">${navigator.share ? '<button id="e-partager">Envoyer</button>' : ''}<button ${navigator.share ? 'class="second" ' : ''}id="e-copier">Copier</button><button class="second" id="e-accueil">Accueil</button></div>`;
+      <div class="ligne">${navigator.share ? `<button id="e-partager">${L('Envoyer', 'Send')}</button>` : ''}<button ${navigator.share ? 'class="second" ' : ''}id="e-copier">${L('Copier', 'Copy')}</button><button class="second" id="e-accueil">${L('Accueil', 'Home')}</button></div>`;
     $('e-code').textContent = message;
     if (navigator.share) $('e-partager').addEventListener('click', () => navigator.share({ text: message }).catch(() => { /* annulé */ }));
     $('e-copier').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(message); $('e-copier').textContent = 'Copié ✓'; }
-      catch { const sel = getSelection(); const r = document.createRange(); r.selectNodeContents($('e-code')); sel.removeAllRanges(); sel.addRange(r); $('e-copier').textContent = 'Sélectionné : copie-le'; }
+      try { await navigator.clipboard.writeText(message); $('e-copier').textContent = L('Copié ✓', 'Copied ✓'); }
+      catch { const sel = getSelection(); const r = document.createRange(); r.selectNodeContents($('e-code')); sel.removeAllRanges(); sel.addRange(r); $('e-copier').textContent = L('Sélectionné : copie-le', 'Selected: copy it'); }
     });
   }
   $('e-accueil').addEventListener('click', () => accueil());
@@ -1779,7 +2024,7 @@ $('r-annuler').addEventListener('click', () => { $('boite-recu').hidden = true; 
 $('r-ok').addEventListener('click', () => {
   audio();
   const ok = depuisCode($('r-texte').value);
-  if (!ok) { $('r-erreur').textContent = 'Code introuvable : colle bien tout le message, avec « TAB1. » au début du code.'; $('r-erreur').hidden = false; return; }
+  if (!ok) { $('r-erreur').textContent = L('Code introuvable : colle bien tout le message, avec « TAB1. » au début du code.', 'Code not found: paste the whole message, with “TAB1.” at the start of the code.'); $('r-erreur').hidden = false; return; }
   $('boite-recu').hidden = true; ouvrirCode($('r-texte').value);
 });
 $('mes-duels').addEventListener('click', (e) => {
@@ -1787,7 +2032,7 @@ $('mes-duels').addEventListener('click', (e) => {
   audio();
   if (b.dataset.duel.startsWith('L')) {
     const v = duelsEnLigne.find((x) => 'L' + x.id === b.dataset.duel);
-    if (v && !v.fini && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch('Duel contre un ami'); montrerLien(false); consigne('En attente de ton ami'); attendreEnDirect(partie); return; }
+    if (v && !v.fini && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch(L('Duel contre un ami', 'Duel against a friend')); montrerLien(false); consigne(L('En attente de ton ami', 'Waiting for your friend')); attendreEnDirect(partie); return; }
     ouvrirDuelEnLigne(b.dataset.duel.slice(1)); return;
   }
   const d = lire('duels', {})[b.dataset.duel]; if (!d) return;
@@ -1800,10 +2045,10 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.TAB = { COTE, LUCARNE, portrait3D: () => { if (!$('atelier').hidden && !$('o-joueurs').hidden) dessinerPortrait(); }, maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
+window.TAB = { EN, COTE, LUCARNE, portrait3D: () => { if (!$('atelier').hidden && !$('o-joueurs').hidden) dessinerPortrait(); }, maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
 $('ballon').innerHTML = ballonSVG();
 $('decor').innerHTML = decorSVG({ pre: 's' });
-document.querySelector('h1 .logo').innerHTML = ballonSVG();
+document.querySelector('h1 .logo').innerHTML = ballonSVG(); document.querySelector('.langue .logo').innerHTML = ballonSVG();
 const invitation = new URLSearchParams(location.search).get('duel');
 if (invitation && /^[0-9a-f-]{36}$/.test(invitation)) { try { history.replaceState(null, '', location.pathname); } catch { /* rien */ } accueil(); ouvrirDuelEnLigne(invitation); }
 else accueil();
@@ -1815,7 +2060,7 @@ import * as THREE from 'three';
 const T = THREE, TAB = window.TAB;
 const scene3 = document.getElementById('scene');
 const attente3D = document.createElement('div');
-attente3D.className = 'attente3d'; attente3D.textContent = 'Chargement de la 3D…';
+attente3D.className = 'attente3d'; attente3D.textContent = window.TAB?.EN ? 'Loading 3D…' : 'Chargement de la 3D…';
 scene3.append(attente3D);
 try { await demarrer(); } catch (e) { console.warn('3D indisponible, scène dessinée gardée', e); attente3D.remove(); window.AFFICHE2D = true; TAB.affiche2D(); }
 
@@ -2115,7 +2360,7 @@ async function demarrer() {
      (-0,13 ; 1). On tourne et on place le joueur pour que ce point tombe sur le point de penalty, tir vers la cage. */
   /* Taille des joueurs (le modèle fait 1,84 m) : tireurs de 1,62, 1,69 ou 1,76 m et plus fins (largeur × 0,86, choix du
      16 décembre) ; le gardien moyen fait 2,06 m (+12 %, proportionné à la barre à 2,44 m), le petit 1,98 et le grand 2,14 m. */
-  const ECHELLES = [.88, .92, .957], FINESSE = .86;
+  const FINESSE = .86;
   const CAPTURE = (() => {
     const dir = new T.Vector3(-.13, 0, 1).normalize(), angle = Math.PI - Math.atan2(dir.x, dir.z);
     const b = new T.Vector3(-.98, 0, 2.22).applyAxisAngle(new T.Vector3(0, 1, 0), angle);
@@ -2219,9 +2464,11 @@ async function demarrer() {
     const visage = app.visage || {};
     corps.traverse((o) => { if (o.morphTargetDictionary) for (const [n, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = visage[n] || 0; });
     racine.add(corps);
-    // le gardien est plus grand que les tireurs : +12 %, environ 2,06 m sous une barre à 2,44 m (choix du 16 décembre)
-    const ech = ECHELLES[app.taille] ?? ECHELLES[1], sol = gardien ? 1.12 * ech / ECHELLES[1] : ech * FINESSE;
-    if (gardien) corps.scale.setScalar(sol); else corps.scale.set(sol, ech, sol);
+    // taille au centimètre (le modèle mesure 1,837 m) ; les tireurs sont affinés ; au-delà des variantes mince et costaud,
+    // un poids extrême élargit ou affine encore un peu la silhouette
+    const imc = app.imc ?? 23, large = 1 + Math.min(.2, Math.max(0, (imc - 29) / 30)) - Math.min(.08, Math.max(0, (19 - imc) / 25));
+    const ech = (app.taille || 169) / 183.7, sol = (gardien ? ech : ech * FINESSE) * large;
+    corps.scale.set(sol, ech, sol);
     const os = {}; corps.traverse((o) => { if (o.isBone) os[o.name] = o; });
     const mixer = new T.AnimationMixer(corps), actions = {};
     for (const n of ['Idle_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Dance_Loop', 'Frappe']) { const c = modele.clip(n); if (c) actions[n] = mixer.clipAction(c); }
@@ -2575,7 +2822,7 @@ async function demarrer() {
     const cible = p ? new T.Vector3(dans(-L / 2 + p[0] * L, x0, x1), dans(H * (1 - p[1]), y0, y1), 0)
       : new T.Vector3(x0 + Math.random() * (x1 - x0), y0 + Math.random() * (y1 - y0), 0);
     // lucarne ratée : sur le poteau (ou la barre), ou au-dessus
-    if (r === 'p') { if (Math.random() < .5) cible.x = Math.sign(cible.x || 1) * (L / 2); else cible.y = H; }
+    if (r === 'p') { if (!TAB.LUCARNE[s] || Math.random() < .5) cible.x = Math.sign(cible.x || 1) * (L / 2); else cible.y = H; }
     if (r === 'h') { cible.y = H + .35 + Math.random() * .5; cible.x *= 1.05; }
     // où le gardien va : sur le ballon s'il l'arrête ; tout près s'il a deviné mais ne l'a pas eu ; sinon dans sa zone
     // bon côté mais pas la bonne hauteur (ou lucarne devinée mais trop bien placée) : les gants passent juste à côté du ballon,
