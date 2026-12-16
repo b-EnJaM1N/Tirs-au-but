@@ -267,7 +267,24 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **Vestiaire en menus à dérouler (16 décembre, demande du porteur du projet)** : « 📊 Mes statistiques » (ouvert au départ),
   « 🧍 Mes joueurs », « 👕 Maillot et équipe » (maillot devant/dos et bouton de réglage) ; chaque menu reste ouvert ou fermé
   comme on l'a laissé (`tab-tiroirs`).
-- **Jetons et objets à gagner (idée du porteur du projet, 16 décembre, comme HandSlam)** : proposition en cours de discussion.
+- **Jetons et objets à gagner (idée du porteur du projet, 16 décembre, comme HandSlam)** : proposition faite (barème, boutique
+  d'apparence), en attente : le porteur du projet a d'abord choisi l'orientation du jeu (ci-dessous).
+- **Orientation du jeu (16 décembre, choix du porteur du projet)** : un mélange « risque contre sûreté » plutôt que la stratégie
+  pure ou un jeu de gestion complet. Étapes : 1) 5 zones avec risque (fait) ; plus tard, si ça plaît : tireurs plus ou moins
+  précis, option « à armes égales » entre amis, entraînement avec les jetons, mode carrière contre l'ordi (divisions), budget.
+- **5 zones de tir (16 décembre, choix du porteur du projet)** : 2 lucarnes, le milieu, 2 tirs en bas (ras de terre ou
+  mi-hauteur). Grille de visée : lucarne et bas de chaque côté, milieu sur toute la hauteur. Le gardien choisit aussi une des
+  5 zones. Règles (fonction `issue` du jeu, `tab_issue` du serveur, vérifiées identiques) : lucarne ratée 1 fois sur 6
+  (poteau ou au-dessus), arrêtée 55 % du temps si le gardien y plonge, 10 % s'il plonge en bas du même côté ; bas jamais
+  raté, arrêté si le gardien y plonge, 30 % du temps s'il plonge dans la lucarne du même côté ; milieu arrêté si le gardien
+  reste au milieu. Contre un gardien qui choisit au hasard : 74 % de buts en bas, 80 % au milieu, 73 % en lucarne. Annonces
+  « POTEAU ! » et « AU-DESSUS ! ». Le résultat est gardé dans le tir (`r` : b, a, p, h) : tiré au sort par le serveur au
+  plongeon (duels en ligne, [`serveur/etape-4-cinq-zones.sql`](../serveur/etape-4-cinq-zones.sql), tests
+  `tests-etape-4.sql`), par un tirage fixé par le duel et le numéro du tir (duels par code, version 2 des codes), au hasard
+  contre l'ordi. Les duels commencés avant gardent 3 zones (une lucarne y compte comme le côté). L'ordi plonge 24 % à gauche,
+  au milieu et à droite en bas, 14 % dans chaque lucarne (ou vers la zone préférée du joueur une fois sur deux) ; il tire
+  24/18/24 % en bas et au milieu, 17 % dans chaque lucarne. Stats : réussite par zone, tirs ratés (poteau, au-dessus) ;
+  « tirs arrêtés » ne compte que les vrais arrêts.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
