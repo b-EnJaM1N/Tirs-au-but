@@ -249,6 +249,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   seule effacerait cette vérification, il faudrait alors recoller l'étape 3) ; tests : `serveur/tests-etape-3.sql`.
   Les célébrations nouvelles viendront plus tard si le porteur du projet le demande.
 
+- **Présentation du tireur (16 décembre, demande du porteur du projet)** : quand un tireur se place face au gardien, un bandeau
+  en bas à gauche montre son numéro (aux couleurs du maillot), son nom (ou « N° x » s'il n'en a pas) et le nom de l'équipe,
+  pendant 2,6 s. Séance à rallonge : les 5 tireurs reviennent dans le même ordre (comme jusqu'ici), en attendant la réponse du
+  porteur du projet sur des joueurs 6, 7, 8…
+
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
 - Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).
