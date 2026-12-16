@@ -100,8 +100,8 @@ h3 { font: 800 22px/1.1 var(--titre); margin: 6px 0 0; }
 .stat span { display: block; font-size: 13px; color: var(--doux); margin-top: 4px; line-height: 1.2; }
 .stat.or b { color: var(--or); }
 .stats .large { grid-column: 1 / -1; text-align: left; padding: 12px; }
-.zones-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-.zones-stats div { text-align: center; font-size: 13px; color: var(--doux); }
+.zones-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.zones-stats div { text-align: center; font-size: 13px; color: var(--doux); display: flex; flex-direction: column; justify-content: flex-end; }
 .zones-stats i { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); margin: 4px 0; overflow: hidden; }
 .zones-stats i::after { content: ''; display: block; height: 100%; width: var(--p); background: var(--but); }
 .zones-stats strong { display: block; color: var(--blanc); font-size: 16px; }
@@ -215,9 +215,13 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .eclats { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
 .eclats i { position: absolute; width: 2.2%; height: 1.2%; border-radius: 1px; }
 .ombre-ballon { position: absolute; left: 46%; top: 75.3%; width: 8%; height: 1.6%; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(1px); z-index: 5; }
-.zones { display: flex; gap: 3px; z-index: 7; }
+.zones { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; z-index: 7; }
+.zones .z-lg { grid-area: 1 / 1; } .zones .z-bg { grid-area: 2 / 1; } .zones .z-m { grid-area: 1 / 2 / 3 / 3; }
+.zones .z-ld { grid-area: 1 / 3; } .zones .z-bd { grid-area: 2 / 3; }
+.zones .z-bg, .zones .z-bd { align-items: flex-end !important; }
+.zones .z-m { align-items: center !important; }
 .zones button {
-  flex: 1; height: 100%; min-height: 0; border-radius: 6px; background: transparent; color: var(--blanc); padding: 4px;
+  height: 100%; min-height: 0; border-radius: 6px; background: transparent; color: var(--blanc); padding: 4px;
   display: flex; align-items: flex-start; justify-content: center; font-size: 14px; opacity: 0; transition: opacity .2s, background .2s;
 }
 .zones.actives button { opacity: 1; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 0 0 1px rgba(0,0,0,.35); }
@@ -258,6 +262,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .annonce.b { color: var(--but); }
 .annonce.r { color: var(--rate); }
 .annonce.o { color: var(--or); font-size: 46px; }
+.annonce.long { font-size: 52px; }
 .bandeau { background: var(--panneau); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .code { font: 600 13px/1.35 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; background: rgba(0,0,0,.3); border-radius: 10px; padding: 10px; user-select: all; -webkit-user-select: all; }
 .fin { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
@@ -363,9 +368,11 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
       <div class="impact" id="impact"></div>
     </div>
     <div class="zones" id="zones">
-      <button data-z="0"><span>Gauche</span></button>
-      <button data-z="1"><span>Milieu</span></button>
-      <button data-z="2"><span>Droite</span></button>
+      <button data-z="3" class="z-lg"><span>Lucarne</span></button>
+      <button data-z="0" class="z-bg"><span>Bas</span></button>
+      <button data-z="1" class="z-m"><span>Milieu</span></button>
+      <button data-z="4" class="z-ld"><span>Lucarne</span></button>
+      <button data-z="2" class="z-bd"><span>Bas</span></button>
     </div>
     <div class="gardien" id="gardien"></div>
     <div class="tireur" id="tireur"></div>
@@ -401,7 +408,31 @@ const MOTIFS = [
   ['uni', 'Uni'], ['rayures', 'Rayures'], ['cerceaux', 'Cerceaux'], ['moitie', 'Moitié-moitié'],
   ['echarpe', 'Écharpe'], ['damier', 'Damier'], ['manches', 'Manches'], ['chevron', 'Chevron'],
 ];
-const ZONES = ['à gauche', 'au milieu', 'à droite'];
+/* Cinq zones de tir (choix du porteur du projet, 16 décembre) : 0 bas gauche, 1 milieu, 2 bas droite, 3 lucarne gauche,
+   4 lucarne droite (0, 1, 2 gardent le sens des anciens duels à 3 zones). Le gardien choisit aussi une des 5 zones.
+   Lucarne : presque imparable, mais ratée 1 fois sur 6 (poteau ou au-dessus) ; arrêtée 55 % du temps si le gardien y
+   plonge, 10 % s'il plonge en bas du même côté. Bas (ras de terre ou mi-hauteur) : jamais raté ; arrêté si le gardien y
+   plonge, 30 % du temps s'il plonge dans la lucarne du même côté. Milieu : jamais raté, arrêté si le gardien reste au milieu.
+   Résultat : 'b' but, 'a' arrêt, 'p' poteau, 'h' au-dessus (même calcul sur le serveur : etape-4-cinq-zones.sql). */
+const ZONES = ['en bas à gauche', 'au milieu', 'en bas à droite', 'dans la lucarne gauche', 'dans la lucarne droite'];
+const ZONES_COURT = ['Bas gauche', 'Milieu', 'Bas droite', 'Lucarne gauche', 'Lucarne droite'];
+const COTE = [-1, 0, 1, -1, 1], LUCARNE = [false, false, false, true, true];
+const RATE_LUCARNE = 1 / 6;
+function issue(s, d, r1, r2) {
+  if (LUCARNE[s]) {
+    if (r1 < RATE_LUCARNE) return r2 < .4 ? 'p' : 'h';
+    if (d === s) return r2 < .55 ? 'a' : 'b';
+    return COTE[d] === COTE[s] && r2 < .1 ? 'a' : 'b';
+  }
+  if (d === s) return 'a';
+  return s !== 1 && LUCARNE[d] && COTE[d] === COTE[s] && r2 < .3 ? 'a' : 'b';
+}
+// tirage fixé par le duel et le numéro du tir (duels par code : les deux téléphones trouvent le même résultat)
+function jetsFixes(id, k) { const a = graine(id + '·' + k), b = graine(k + '·' + id); return [a / 4294967296, b / 4294967296]; }
+const resultat = (t) => t.r || (t.s !== t.d ? 'b' : 'a');
+const estBut = (t) => resultat(t) === 'b';
+// anciens duels à 3 zones : une lucarne compte comme le côté
+const zoneDuDuel = (p, z) => (p.zones === 3 ? [0, 1, 2, 0, 2][z] : z);
 /* Adversaires de l'ordi : un univers inventé, aucun vrai club ni joueur. */
 const RIVAUX = [
   { nom: 'MOUSTIK', m: { c1: '#ffc83d', c2: '#111827', c3: '#111827', motif: 'rayures', num: 7 } },
@@ -718,7 +749,7 @@ function bilan(tirs) {
   const buts = [0, 0], pris = [0, 0];
   for (let k = 0; k < tirs.length; k++) {
     const t = tirs[k]; if (t.d === null || t.d === undefined) break;
-    const j = k % 2; pris[j]++; if (t.s !== t.d) buts[j]++;
+    const j = k % 2; pris[j]++; if (estBut(t)) buts[j]++;
   }
   let gagnant = null;
   if (pris[0] <= 5 && pris[1] <= 5) {
@@ -735,7 +766,8 @@ function bilan(tirs) {
 const CLE = 'tirsaubut-duel';
 function brouiller(octets) { return octets.map((o, i) => o ^ CLE.charCodeAt(i % CLE.length) ^ (i * 7 & 255)); }
 function versCode(duel) {
-  const brut = JSON.stringify({ v: 1, id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [])]) });
+  // v 1 : anciens duels à 3 zones ; v 2 : 5 zones (le résultat se recalcule à l'arrivée, avec le tirage fixé du duel)
+  const brut = JSON.stringify({ v: duel.zones === 5 ? 2 : 1, id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [])]) });
   const octets = brouiller([...new TextEncoder().encode(brut)]);
   let bin = ''; octets.forEach((o) => { bin += String.fromCharCode(o); });
   return PREFIXE + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -748,14 +780,16 @@ function depuisCode(texte) {
     const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
     const octets = brouiller([...bin].map((c) => c.charCodeAt(0)));
     const o = JSON.parse(new TextDecoder().decode(new Uint8Array(octets)));
-    if (o.v !== 1 || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
-    const zoneOk = (z) => z === 0 || z === 1 || z === 2;
+    if ((o.v !== 1 && o.v !== 2) || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
+    const zones = o.v === 2 ? 5 : 3, zoneOk = (z) => Number.isInteger(z) && z >= 0 && z < zones;
     const centieme = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
     const tirs = o.t.map(([s, d, px, py]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null }));
     if (!tirs.every((t, i) => zoneOk(t.s) && (zoneOk(t.d) || (t.d === null && i === tirs.length - 1)))) return null;
     const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m), e: equipeSure(x.e) });
     while (joueurs.length < 2) joueurs.push(null);
-    return { id: o.id.slice(0, 16), joueurs, tirs };
+    const id = o.id.slice(0, 16);
+    if (zones === 5) tirs.forEach((t, k) => { if (t.d !== null) t.r = issue(t.s, t.d, ...jetsFixes(id, k)); });
+    return { id, zones, joueurs, tirs };
   } catch { return null; }
 }
 function rangerDuel(duel) {
@@ -806,10 +840,10 @@ const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: mo
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
-  mode: 'ami', enLigne: true, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e) }),
-  tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null })),
+  tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
 });
 let duelsEnLigne = lire('duels-en-ligne', []);
 function rafraichirDuels() {
@@ -870,18 +904,21 @@ function montrer(id) {
 
 /* ---------- Statistiques (16 décembre) : gardées sur le téléphone ; chaque match fini compte une fois ---------- */
 const statsVides = () => ({ ids: [], m: 0, v: 0, serie: 0, record: 0, ordi: [0, 0], amis: [0, 0], marques: 0, tirs: 0, encaisses: 0, subis: 0,
-  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0]] });
+  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rates: 0, arrets: 0 });
 let stats = { ...statsVides(), ...lire('stats', {}) };
+while (stats.zones.length < 5) stats.zones.push([0, 0]); // stats d'avant les 5 zones
+stats.arrets ??= stats.subis - stats.encaisses; // (avant les 5 zones, un tir non marqué était toujours arrêté)
 function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
   const id = (p.mode === 'ordi' ? 'o' : 'a') + p.id;
   if (!p.id || gagnant === null || gagnant === undefined || p.moi === null || stats.ids.includes(id)) return;
   for (let k = 0; k < p.tirs.length; k++) {
     const t = p.tirs[k]; if (t.d === null || t.d === undefined) break;
-    const but = t.s !== t.d ? 1 : 0;
+    const but = estBut(t) ? 1 : 0;
     if (k % 2 === p.moi) {
       const n = Math.floor(k / 2) % 5; stats.j[n][0]++; stats.j[n][1] += but;
       stats.tirs++; stats.marques += but; stats.zones[t.s][0]++; stats.zones[t.s][1] += but;
-    } else { stats.subis++; stats.encaisses += but; }
+      if (resultat(t) === 'p' || resultat(t) === 'h') stats.rates = (stats.rates || 0) + 1;
+    } else { stats.subis++; stats.encaisses += but; if (resultat(t) === 'a') stats.arrets++; }
   }
   const gagne = gagnant === p.moi ? 1 : 0, mode = p.mode === 'ordi' ? stats.ordi : stats.amis;
   stats.m++; stats.v += gagne; mode[0]++; mode[1] += gagne;
@@ -891,7 +928,7 @@ function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
 }
 const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
 function dessinerVestiaire() {
-  const st = stats, e = moi.e || equipeParDefaut(moi), arrets = st.subis - st.encaisses;
+  const st = stats, e = moi.e || equipeParDefaut(moi), arrets = st.arrets;
   $('v-equipe-nom').textContent = e.n || '';
   $('v-face').innerHTML = svgMaillot(moi.m); $('v-dos').innerHTML = svgMaillot(moi.m, { dos: true, nom: moi.nom || 'TON NOM' });
   const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
@@ -901,8 +938,8 @@ function dessinerVestiaire() {
     + tuile(st.record, `meilleure série<br>de victoires (en cours : ${st.serie})`)
     + tuile(`${st.ordi[1]}/${st.ordi[0]}`, 'victoires contre l\'ordi') + tuile(`${st.amis[1]}/${st.amis[0]}`, 'victoires contre des amis')
     + tuile(st.m ? (st.marques / st.m).toFixed(1).replace('.', ',') : '–', 'buts par match')
-    + `<div class="stat large"><span>Où tu tires (et combien tu marques)</span><div class="zones-stats">${['Gauche', 'Milieu', 'Droite'].map((z, i) => {
-      const [n, b] = st.zones[i]; return `<div>${z}<i style="--p:${st.tirs ? Math.round(100 * n / st.tirs) : 0}%"></i><strong>${pc(n, st.tirs)}</strong>des tirs · ${pc(b, n)} marqués</div>`;
+    + `<div class="stat large"><span>Où tu tires (la barre) et ta réussite${st.rates ? ` · ${st.rates} tir${st.rates > 1 ? 's' : ''} à côté ou sur le poteau` : ''}</span><div class="zones-stats">${[3, 0, 1, 2, 4].map((i) => [ZONES_COURT[i], i]).map(([z, i]) => {
+      const [n, b] = st.zones[i]; return `<div>${z}<i style="--p:${st.tirs ? Math.round(100 * n / st.tirs) : 0}%"></i><strong>${pc(b, n)}</strong>${n} tir${n > 1 ? 's' : ''}</div>`;
     }).join('')}</div></div>`;
   $('v-joueurs').innerHTML = [0, 1, 2, 3, 4, 5].map((n) => {
     const j = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? (nomDe(j) || 'Gardien') : nomDe(j) || 'Tireur ' + (n + 1);
@@ -955,7 +992,7 @@ function dessinerDuels() {
   // matchs en cours : ceux à jouer d'abord, puis ceux en attente de l'ami, puis les terminés
   const rang = (d) => d.fini ? 2 : d.aMoi ? 0 : 1;
   const enLigne = duelsEnLigne.map((v) => {
-    const adv = v.joueurs[1 - v.moi], t = v.tirs.map((x) => ({ s: x.s, d: x.d }));
+    const adv = v.joueurs[1 - v.moi], t = v.tirs.map((x) => ({ s: x.s, d: x.d, r: x.r }));
     return ['L' + v.id, { enLigne: true, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && v.tour === v.moi, fini: v.fini,
       quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !adv, forfait: v.forfait, annule: v.fini && !adv, la: !v.fini && !!v.ami_la }];
   });
@@ -1067,7 +1104,7 @@ function tableau() {
   const total = Math.max(5, Math.ceil((p.tirs.filter((t) => t.d !== null).length) / 2));
   const pts = (j) => [...Array(total)].map((_, i) => {
     const t = p.tirs[i * 2 + j];
-    return `<i class="${!t || t.d === null ? '' : t.s !== t.d ? 'b' : 'r'}"></i>`;
+    return `<i class="${!t || t.d === null ? '' : estBut(t) ? 'b' : 'r'}"></i>`;
   }).join('');
   const nomAff = (j) => (j === p.moi ? 'Toi' : p.joueurs[j] ? nomDe(p.joueurs[j]) : 'Ton ami');
   const gris = { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 };
@@ -1138,7 +1175,7 @@ const choisirZone = () => new Promise((r) => {
     reste--;
     if (reste > 0) { chiffre.textContent = reste; c.classList.toggle('urgent', reste === 1); tic(reste === 1); if (reste === 1) vibrer(40); return; }
     if (choixEnAttente !== r) return;
-    choisir(hasard(3));
+    choisir(hasard(5));
   }, 1000);
 });
 $('zones').addEventListener('click', (e) => {
@@ -1152,18 +1189,19 @@ async function annonce(texte, classe, ms = 1100) {
   const a = $('annonce'); a.textContent = texte; a.className = 'annonce ' + classe;
   void a.offsetWidth; a.classList.add('vue'); await attendre(ms); a.classList.remove('vue'); await attendre(200);
 }
+const ANNONCES = { a: 'ARRÊT !', p: 'POTEAU !', h: 'AU-DESSUS !' };
 /* Joue un tir à l'écran : élan, frappe, plongeon, résultat. */
 async function jouerTir(k) {
   const p = partie, t = p.tirs[k], [tireur, gardien] = acteurs(p, k);
   placer(tireur, gardien);
   if (window.S3) {
     /* Version 3D : la scène joue l'élan, la frappe, le plongeon et la suite (filet, confettis, public). */
-    const but = t.s !== t.d;
-    await window.S3.tir({ s: t.s, d: t.d, but, frappe, p: t.p });
+    const r = resultat(t), but = r === 'b';
+    await window.S3.tir({ s: t.s, d: t.d, r, frappe, p: t.p, zones: p.zones });
     // gestes des joueurs (célébration ou dépit), en même temps que l'annonce ; plus marqués sur le tir de la victoire
-    const geste = window.S3.reaction ? window.S3.reaction(but, bilan(p.tirs.slice(0, k + 1)).fini) : null;
+    const geste = window.S3.reaction ? window.S3.reaction(but, bilan(p.tirs.slice(0, k + 1)).fini, r !== 'a') : null;
     if (but) { if (!calme) anime($('flash'), [{ opacity: .45 }, { opacity: 0 }], { duration: 350 }); clameur(); vibrer(60); await annonce('BUT !', 'b'); }
-    else { oh(); vibrer([30, 40, 30]); await annonce('ARRÊT !', 'r'); }
+    else { oh(); vibrer([30, 40, 30]); await annonce(ANNONCES[r], r === 'a' ? 'r' : 'r long'); }
     if (geste) await geste;
     tableau();
     return but;
@@ -1173,16 +1211,19 @@ async function jouerTir(k) {
   if (!calme) anime($('camera'), [{ transform: 'none' }, { transform: 'scale(1.06) translateY(2%)' }], { duration: 900, easing: 'ease-in-out' });
   await attendre(500);
   frappe();
-  const dans = (v, a, b) => Math.min(b, Math.max(a, v)), bord = [[8.5, 34], [37, 63], [66, 91.5]][t.s];
-  const centre = t.p ? dans(6.7 + t.p[0] * 86.6, ...bord) : [21.1, 50, 78.9][t.s], haut = t.p ? dans(19.2 + t.p[1] * 28.4, 22, 45) : 24 + hasard(14), but = t.s !== t.d;
+  const r = resultat(t), col = COTE[t.s] + 1, dans = (v, a, b) => Math.min(b, Math.max(a, v)), bord = [[8.5, 34], [37, 63], [66, 91.5]][col];
+  const hauteurs = p.zones === 3 || col === 1 ? [22, 45] : LUCARNE[t.s] ? [22, 31] : [36, 45];
+  let centre = t.p ? dans(6.7 + t.p[0] * 86.6, ...bord) : [21.1, 50, 78.9][col], haut = t.p ? dans(19.2 + t.p[1] * 28.4, ...hauteurs) : hauteurs[0] + hasard(hauteurs[1] - hauteurs[0]);
+  const but = r === 'b';
+  if (r === 'h') haut = 12; if (r === 'p') centre = col === 0 ? 7.5 : 92.5;
   const ballon = $('ballon'); ballon.classList.add('vole');
   const fin = { left: (centre - 2.4) + '%', top: haut + '%', width: '4.8%' };
   anime(ballon, [{ left: '46.5%', top: '69.5%', width: '7%' }, { left: (48 + (centre - 50) * .55 - 2.9) + '%', top: (haut - 4) + '%', width: '5.8%', offset: .55 }, fin], { duration: 480, easing: 'cubic-bezier(.3,.6,.5,1)' });
   anime($('ombre'), [{ left: '46%', top: '75.3%', width: '8%', opacity: 1 }, { left: (centre - 3) + '%', top: '49.2%', width: '5%', opacity: .35 }], { duration: 480, easing: 'cubic-bezier(.3,.6,.5,1)' });
   setTimeout(() => {
     $('gardien').classList.add('plonge');
-    const fins = ['translate(-60%, -2%) rotate(-74deg)', 'translateY(-20%) scale(1.04)', 'translate(60%, -2%) rotate(74deg)'];
-    const milieux = ['translate(-36%, -14%) rotate(-40deg)', 'translateY(-24%) scale(1.04)', 'translate(36%, -14%) rotate(40deg)'];
+    const fins = ['translate(-60%, -2%) rotate(-74deg)', 'translateY(-20%) scale(1.04)', 'translate(60%, -2%) rotate(74deg)', 'translate(-58%, -30%) rotate(-62deg)', 'translate(58%, -30%) rotate(62deg)'];
+    const milieux = ['translate(-36%, -14%) rotate(-40deg)', 'translateY(-24%) scale(1.04)', 'translate(36%, -14%) rotate(40deg)', 'translate(-34%, -30%) rotate(-36deg)', 'translate(34%, -30%) rotate(36deg)'];
     anime($('gardien'), [{ transform: 'none' }, { transform: 'translateY(4%) scaleY(.93)', offset: .2 }, { transform: milieux[t.d], offset: .6 }, { transform: fins[t.d] }], { duration: 470, easing: 'ease-out' });
   }, 60);
   await attendre(500);
@@ -1200,25 +1241,28 @@ async function jouerTir(k) {
     clameur(); vibrer(60);
     await annonce('BUT !', 'b');
   } else {
-    const rebond = centre + (t.s === 1 ? 9 : t.s === 0 ? 12 : -12);
+    const rebond = centre + (col === 1 ? 9 : col === 0 ? 12 : -12);
     anime(ballon, [fin, { left: (rebond - 3) + '%', top: (haut - 8) + '%', width: '5.4%', offset: .4 }, { left: (rebond - 3.5) + '%', top: '56%', width: '6.2%' }], { duration: 650, easing: 'ease-out' });
     anime($('ombre'), [{ left: (centre - 3) + '%', top: '49.2%', opacity: .35 }, { left: (rebond - 4) + '%', top: '62%', width: '7%', opacity: .9 }], { duration: 650 });
     eclats(centre, haut + 2, ['#ffffff', '#fff3c4', '#ffc83d'], 18, 55);
     secousse(2);
     oh(); vibrer([30, 40, 30]);
-    await annonce('ARRÊT !', 'r');
+    await annonce(ANNONCES[r], r === 'a' ? 'r' : 'r long');
   }
   $('scene').classList.remove('fete');
   tableau();
   return but;
 }
 /* L'ordi : il retient un peu les habitudes du joueur. */
+function auPoids(poids) { let x = Math.random() * poids.reduce((a, b) => a + b, 0), i = 0; while ((x -= poids[i]) > 0 && i < poids.length - 1) i++; return i; }
+// le gardien de l'ordi plonge le plus souvent en bas, parfois dans la lucarne ; une fois sur deux, vers la zone préférée du joueur
 function choixOrdi(historique) {
-  if (historique.length < 2 || Math.random() < .5) return hasard(3);
-  const compte = [0, 0, 0]; historique.slice(-6).forEach((z) => { compte[z]++; });
-  const max = Math.max(...compte); const favoris = [0, 1, 2].filter((z) => compte[z] === max);
+  if (historique.length < 2 || Math.random() < .5) return auPoids([.24, .24, .24, .14, .14]);
+  const compte = [0, 0, 0, 0, 0]; historique.slice(-6).forEach((z) => { compte[z]++; });
+  const max = Math.max(...compte); const favoris = [0, 1, 2, 3, 4].filter((z) => compte[z] === max);
   return favoris[hasard(favoris.length)];
 }
+const tirOrdi = () => auPoids([.24, .18, .24, .17, .17]);
 async function messageMortSubite() {
   const p = partie;
   if (p.tirs.length === 10 && !bilan(p.tirs).fini) { consigne('Mort subite !', 'Un tir chacun : le premier qui fait la différence gagne.'); await annonce('MORT SUBITE', 'o', 1400); }
@@ -1226,7 +1270,7 @@ async function messageMortSubite() {
 
 async function partieOrdi() {
   const riv = RIVAUX[hasard(RIVAUX.length)];
-  partie = { mode: 'ordi', id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
+  partie = { mode: 'ordi', zones: 5, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
   ouvrirMatch(`Contre l'ordi · ${riv.nom}`);
   sifflet();
   while (!bilan(partie.tirs).fini && partie) {
@@ -1236,11 +1280,13 @@ async function partieOrdi() {
     if (jeTire) {
       consigne('À toi de tirer', 'Touche la cage là où tu veux tirer, vite !');
       const s = await choisirZone(); if (!partie) return;
-      partie.tirs.push({ s, d: choixOrdi(mesTirs), p: pointChoisi });
+      const d = choixOrdi(mesTirs);
+      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random()) });
     } else {
       consigne(`${partie.joueurs[1].nom} va tirer`, 'Touche la cage là où tu plonges.');
       const d = await choisirZone(); if (!partie) return;
-      partie.tirs.push({ s: hasard(3), d });
+      const s = tirOrdi();
+      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random()) });
     }
     consigne(''); await jouerTir(k); if (!partie) return;
     await messageMortSubite();
@@ -1280,7 +1326,7 @@ function nouveauDuel() {
   avecMaillot(async () => {
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
-    partie = { mode: 'ami', enLigne, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
+    partie = { mode: 'ami', enLigne, zones: 5, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
     tourAmi();
   });
 }
@@ -1328,9 +1374,9 @@ async function tourAmi() {
     placer(...acteurs(p, p.tirs.length - 1));
     rangerDuel(p);
     consigne(`${adv()} a tiré !`, 'Touche la cage là où tu plonges.');
-    const d = await choisirZone(); if (partie !== p) return;
+    const d = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
     if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d }))) return; } // le serveur révèle son tir
-    else enAttente.d = d;
+    else { enAttente.d = d; if (p.zones === 5) enAttente.r = issue(enAttente.s, d, ...jetsFixes(p.id, p.tirs.length - 1)); }
     consigne(''); await jouerTir(p.tirs.length - 1); if (partie !== p) return;
     marquerVu(p, p.tirs.length - 1); rangerDuel(p);
     if (bilan(p.tirs).fini) { finDeMatch(); return; }
@@ -1339,7 +1385,7 @@ async function tourAmi() {
   // 3. Mon tir, qu'il découvrira de son côté.
   placer(...acteurs(p, p.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
   consigne('À toi de tirer', p.joueurs[1 - p.moi] ? `${adv()} découvrira ton tir en plongeant.` : 'Ton ami découvrira ton tir en plongeant.');
-  const s = await choisirZone(); if (partie !== p) return;
+  const s = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
   if (p.enLigne) {
     const [px, py] = enCentiemes(pointChoisi);
     if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: monProfil(), s, px, py })))) return;
@@ -1430,7 +1476,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.TAB = { portrait3D: () => { if (!$('atelier').hidden && !$('o-joueurs').hidden) dessinerPortrait(); }, maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
+window.TAB = { COTE, LUCARNE, portrait3D: () => { if (!$('atelier').hidden && !$('o-joueurs').hidden) dessinerPortrait(); }, maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
 $('ballon').innerHTML = ballonSVG();
 $('decor').innerHTML = decorSVG({ pre: 's' });
 document.querySelector('h1 .logo').innerHTML = ballonSVG();
@@ -1944,7 +1990,7 @@ async function demarrer() {
   }
   function auHasard(liste) { const v = Object.values(liste); return v[Math.floor(Math.random() * v.length)]; }
   /* Après le tir : le tireur se retourne (à demi s'il a raté) et fait son geste ; le gardien qui a arrêté lève le poing. */
-  function reaction(but, fin) {
+  function reaction(but, fin, rate) { // rate : le tir n'a pas été arrêté (but, poteau ou au-dessus)
     const t = tireur, g = gardien; if (!t?.modele) return null;
     const geste = but ? (fin ? VICTOIRE : CELEBRATIONS[t.celebration] || auHasard(CELEBRATIONS)) : auHasard(DEPITS);
     const duree = fin ? 2.4 : 1.5;
@@ -1958,7 +2004,7 @@ async function demarrer() {
       // il revient en position debout (fin de la frappe → attente) : le bassin reste sur place pendant le fondu
       t.jouer('Idle_Loop', .35);
       t.geste = { ...geste, e: 0 };
-      if (!but && g.modele) g.geste = g.cotePlonge ? { ciel: g.cotePlonge > 0 ? 'r' : 'l', e: 0 } : { ...CELEBRATIONS.poing, e: 0 };
+      if (!rate && g.modele) g.geste = g.cotePlonge ? { ciel: g.cotePlonge > 0 ? 'r' : 'l', e: 0 } : { ...CELEBRATIONS.poing, e: 0 };
       await tache(duree, (x) => {
         const s = x * duree, r = t.racine.rotation.y = r0 + dr * lisse(Math.min(1, s / .55));
         const v = Lp.clone().multiplyScalar(1 - t.poids('Idle_Loop')).applyAxisAngle(AXE_Y, r); t.racine.position.x = P.x - v.x; t.racine.position.z = P.z - v.z;
@@ -2028,12 +2074,27 @@ async function demarrer() {
   }
 
   /* Un tir : élan, frappe, plongeon ; la promesse se termine quand le ballon arrive (but ou arrêt). */
-  async function tir({ s, d, but, frappe, p }) {
+  // limites d'une zone dans la cage : [x min, x max, y min, y max] (colonne entière pour les anciens duels à 3 zones)
+  function boiteZone(z, colonne) {
+    const c = TAB.COTE[z], x = c === 0 ? [-L / 6 + .14, L / 6 - .14] : c < 0 ? [-L / 2 + .3, -L / 6 - .14] : [L / 6 + .14, L / 2 - .3];
+    const y = colonne || c === 0 ? [.2, H - .3] : TAB.LUCARNE[z] ? [1.62, H - .2] : [.16, 1.2];
+    return [...x, ...y];
+  }
+  async function tir({ s, d, r, frappe, p, zones }) {
     mode = 'tir';
-    // le ballon va là où le tireur a touché (gardé dans sa case et dans la cage), sinon au hasard dans la case
-    const dans = (v, a, b) => Math.min(b, Math.max(a, v)), gauche = -L / 2 + s * L / 3;
-    const cible = p ? new T.Vector3(dans(-L / 2 + p[0] * L, Math.max(gauche + .12, -L / 2 + .3), Math.min(gauche + L / 3 - .12, L / 2 - .3)), dans(H * (1 - p[1]), .2, H - .25), 0)
-      : new T.Vector3([-2.55, 0, 2.55][s] + (Math.random() - .5) * .5, .35 + Math.random() * 1.75, 0);
+    const but = r === 'b', rate = r === 'p' || r === 'h';
+    // le ballon va là où le tireur a touché (gardé dans sa zone), sinon au hasard dans la zone
+    const dans = (v, a, b) => Math.min(b, Math.max(a, v)), [x0, x1, y0, y1] = boiteZone(s, zones === 3);
+    const cible = p ? new T.Vector3(dans(-L / 2 + p[0] * L, x0, x1), dans(H * (1 - p[1]), y0, y1), 0)
+      : new T.Vector3(x0 + Math.random() * (x1 - x0), y0 + Math.random() * (y1 - y0), 0);
+    // lucarne ratée : sur le poteau (ou la barre), ou au-dessus
+    if (r === 'p') { if (Math.random() < .5) cible.x = Math.sign(cible.x || 1) * (L / 2); else cible.y = H; }
+    if (r === 'h') { cible.y = H + .35 + Math.random() * .5; cible.x *= 1.05; }
+    // où le gardien va : sur le ballon s'il l'arrête ; tout près s'il a deviné mais ne l'a pas eu ; sinon dans sa zone
+    const c = TAB.COTE[d];
+    const vise = r === 'a' ? cible.clone()
+      : d === s && !rate ? new T.Vector3(cible.x * .72, Math.max(.3, cible.y - .35), 0)
+        : new T.Vector3(c * (TAB.LUCARNE[d] ? 2.9 : 2.5), TAB.LUCARNE[d] ? 2.05 : .45, 0);
     const depart = tireur.racine.position.clone(), arrivee = new T.Vector3(-.14, 0, 11.36);
     const camDepart = camera.position.clone(), camFin = new T.Vector3(.05, 2.55, 20.2);
     // élan et frappe enregistrés sur un vrai joueur (capture de mouvement)
@@ -2061,10 +2122,10 @@ async function demarrer() {
     frappe && frappe();
     // vol du ballon et plongeon du gardien
     const duree = .55, p0 = SPOT.clone();
-    const plonge = gardienPlonge(d, cible);
+    const plonge = gardienPlonge(d, vise);
     let rebond = null;
     // la caméra glisse un peu sur le côté du plongeon et monte : le tireur ne cache plus le gardien
-    const camVol = camera.position.clone(), cote = d === 0 ? -1 : d === 2 ? 1 : (cible.x < 0 ? -1 : 1);
+    const camVol = camera.position.clone(), cote = c || (cible.x < 0 ? -1 : 1);
     await tache(duree, (x) => {
       if (!TAB.calme) { const e = lisse(Math.min(1, x * 1.6)); camera.position.set(camVol.x + cote * 1.4 * e, camVol.y + .5 * e, camVol.z); }
       const e = 1 - (1 - x) * (1 - x) * .35;
@@ -2086,6 +2147,14 @@ async function demarrer() {
       const m = TAB.maillotSur(tireur && dernier[0]?.m);
       lancerConfettis(new T.Vector3(cible.x, 2.6, -.5), [m.c1, m.c2, m.c3, '#ffc83d']);
       fete = 1;
+    } else if (r === 'h') {
+      // au-dessus : le ballon file dans les tribunes
+      const p1 = ballon.position.clone();
+      tache(.7, (x) => { ballon.position.set(p1.x * (1 + x * .15), p1.y + x * 2.2 - x * x * .6, p1.z - x * 9); ballon.rotation.x -= .4; });
+    } else if (r === 'p') {
+      // sur le poteau ou la barre : le ballon revient en jeu
+      const p1 = ballon.position.clone(), poteau = Math.abs(p1.x) > L / 2 - .2, v = new T.Vector3(poteau ? -Math.sign(p1.x) * 2.2 : (Math.random() - .5) * 2, poteau ? 1.6 : 2.6, 5);
+      rebond = tache(1.1, (x) => { const t = x * 1.1; ballon.position.set(p1.x + v.x * t, Math.max(.11, p1.y + v.y * t - 4.9 * t * t), p1.z + v.z * t); ballon.rotation.x += .3; });
     } else {
       // repoussé par le gardien
       const p1 = ballon.position.clone(), v = new T.Vector3(-cible.x * .5 + (Math.random() - .5) * 2, 3.2, 7.5);
@@ -2093,8 +2162,8 @@ async function demarrer() {
     }
     return rebond ? undefined : undefined;
   }
-  function gardienPlonge(d, cible) {
-    const g = gardien, cote = d === 0 ? -1 : d === 2 ? 1 : 0, x0 = 0;
+  function gardienPlonge(d, vise) {
+    const g = gardien, cote = TAB.COTE[d], x0 = 0;
     g.cotePlonge = cote;
     if (g.modele) {
       g.jouer(cote === 0 ? 'Jump_Loop' : 'Jump_Start', .08, cote === 0 ? 1 : .6);
@@ -2102,7 +2171,6 @@ async function demarrer() {
       /* Plongeon en trois temps, comme un vrai gardien : petit pas d'appel du côté du ballon, poussée sur cette jambe
          (l'autre genou monte), puis vol allongé, bras tendus vers le ballon. C'est le bassin qui suit une courbe en l'air
          (le corps tourne autour de lui, pas autour des pieds), puis le gardien retombe sur le côté. */
-      const vise = Math.sign(cible.x) === cote ? cible : new T.Vector3(cote * 2.4, .9, 0);
       const L = 1.25, H0 = .93, hx = Math.abs(vise.x), hy = Math.max(.15, vise.y);
       const angle = Math.min(1.42, Math.max(.45, Math.atan2(hx, Math.max(.05, hy - .5))));
       const fin = new T.Vector3(Math.min(1.75, Math.max(.6, hx - Math.sin(angle) * L)), Math.max(.4, hy - Math.cos(angle) * L), 0);
