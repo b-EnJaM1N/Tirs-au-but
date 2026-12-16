@@ -1486,10 +1486,15 @@ async function demarrer() {
   /* Frappe enregistrée (base de capture de mouvement de l'université Carnegie Mellon, enregistrement 11_01) : dans
      l'enregistrement, le pied droit touche le ballon à 1,47 s, ballon en (-0,98 ; 2,22) au sol, tir dans la direction
      (-0,13 ; 1). On tourne et on place le joueur pour que ce point tombe sur le point de penalty, tir vers la cage. */
+  /* Taille et largeur des tireurs (le modèle fait 1,84 m) : 1,69 m et plus fins, choix du 16 décembre.
+     largeur = finesse par rapport à la taille (le gardien, lui, garde le modèle agrandi de 12 %). */
+  const TIREUR = window.TT ? { taille: window.TT[0], largeur: window.TT[1] } : { taille: .92, largeur: .86 };
+  const ECHELLE_SOL = TIREUR.taille * TIREUR.largeur;
   const CAPTURE = (() => {
     const dir = new T.Vector3(-.13, 0, 1).normalize(), angle = Math.PI - Math.atan2(dir.x, dir.z);
     const b = new T.Vector3(-.98, 0, 2.22).applyAxisAngle(new T.Vector3(0, 1, 0), angle);
-    return { contact: 1.48, angle, depart: new T.Vector3(SPOT.x - b.x, 0, SPOT.z - b.z) };
+    // l'élan grandit ou rétrécit avec le tireur (échelle e au sol) : il part de plus près s'il est plus petit
+    return { contact: 1.48, angle, depart: new T.Vector3(SPOT.x - b.x * ECHELLE_SOL, 0, SPOT.z - b.z * ECHELLE_SOL) };
   })();
   const MOTIF_N = { uni: 0, rayures: 1, cerceaux: 2, moitie: 3, echarpe: 4, damier: 5, manches: 6, chevron: 7 };
   function textureDos(j) {
@@ -1590,6 +1595,7 @@ async function demarrer() {
     racine.add(corps);
     // le gardien est plus grand que les tireurs : +12 %, environ 2,06 m sous une barre à 2,44 m (choix du 16 décembre)
     if (gardien) corps.scale.setScalar(1.12);
+    else corps.scale.set(ECHELLE_SOL, TIREUR.taille, ECHELLE_SOL);
     const os = {}; corps.traverse((o) => { if (o.isBone) os[o.name] = o; });
     const mixer = new T.AnimationMixer(corps), actions = {};
     for (const n of ['Idle_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Dance_Loop', 'Frappe']) { const c = modele.clip(n); if (c) actions[n] = mixer.clipAction(c); }

@@ -232,6 +232,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   épais. **Gardien agrandi de 12 %** (environ 2,06 m ; la cage est à l'échelle réelle, 7,32 m × 2,44 m).
 - **Caméra du match reculée (16 décembre, demande du porteur du projet)** : champ de 30° au lieu de 26°, la cage entière
   avec de la marge de chaque côté ; les cases de visée suivent la cage.
+- **Tireur moins imposant (16 décembre, choix du porteur du projet parmi 4 essais)** : 1,69 m au lieu de 1,84 m (-8 %) et
+  plus fin (-14 % en largeur par rapport à sa taille) ; le gardien garde ses +12 %. La course d'élan est raccourcie d'autant
+  pour que le pied arrive toujours sur le ballon (`TIREUR` et `ECHELLE_SOL` dans `jeu/index.html`). Vaut aussi pour l'affiche.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
