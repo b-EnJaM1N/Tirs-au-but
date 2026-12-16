@@ -335,14 +335,20 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Maquettes faites. Avant-match en deux panneaux, sur le modèle de la présentation de HandSlam (sa demande) : 1) face-à-face
   (bandeau, deux maillots en grand, VS, 5 lignes : face-à-face, % victoires, % tirs réussis, % arrêts, série) ; 2) feuille
   de match (compos dans l'ordre de passage, étoiles et % de réussite de chaque joueur, gardien : % d'arrêts). Fiche
-  d'après-match et Une validées telles que maquettées. Journal : **Plein Filet** (choix du 16 décembre) ; titres de la Une
-  à valider avant de la coder.
+  d'après-match et Une validées telles que maquettées. Journal : **Plein Filet** (choix du 16 décembre).
   **Fait le 16 décembre** : `presenterMatch` (panneau 1 « face-à-face », panneau 2 « feuille de match » ; une fois par duel
   entre amis, quand l'adversaire est connu ; à chaque match contre l'ordi), `ficheFin` (score, tir par tir, chiffres du match,
   homme du match : `hommeDuMatch`). Stats de l'adversaire : son profil porte ses stats en bref (`s`, 18 nombres :
   `resumeStats`), gardées par le serveur ([`serveur/etape-8-fiches.sql`](../serveur/etape-8-fiches.sql), tests
   `tests-etape-8.sql`) et par les codes. Contre l'ordi, stats inventées et fixes pour chaque rival (`statsOrdi`).
   Face-à-face : bilan contre chaque adversaire, gardé sur le téléphone (`stats.adv`), à partir du 16 décembre.
+  **Une « Plein Filet » faite le 16 décembre** (bouton « 📰 Voir la Une » sur la fiche d'après-match, s'il y a un vainqueur) :
+  `laUne` choisit la catégorie du titre, `voirUne` l'affiche, avec la photo prise pendant la célébration collective
+  (`S3.photo`), légende, chapô, homme du match et sa citation, score final ; bouton Partager. Titres, légendes et citations
+  validés le 16 décembre (tableaux `UNE`, `UNE_LEGENDES`, `UNE_CITATIONS`). Règle de la remontée (sa décision) : mené de
+  **2 buts ou plus** → « LA REMONTADA DE [G] ! » ; mené d'**un seul** but → « [G] RENVERSE LA SITUATION ». Ensuite, dans
+  l'ordre : mort subite, gardien héros, sans-faute, large victoire (3 buts d'écart), victoire serrée. Pour un même match, le
+  texte tiré au sort est toujours le même.
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
