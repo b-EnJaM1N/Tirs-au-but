@@ -70,8 +70,9 @@ button.hub:active { transform: scale(.99); }
   border-radius: 18px; overflow: hidden; padding-bottom: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
 }
 .affiche .fond { position: absolute; inset: 0; z-index: -1; }
+.affiche .affiche-nuit { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 120%, #2a4a2a 0, #12301c 30%, #0a1630 62%, #02040b 100%); }
 .affiche::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .45)); }
-.affiche .affiche3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+.affiche .affiche3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; object-fit: cover; }
 .affiche .fond svg { width: 100%; height: 100%; display: block; }
 .affiche .pers { width: 118px; }
 .affiche .pers:nth-child(2) { transform: translateX(8%); }
@@ -730,13 +731,24 @@ function montrer(id) {
 }
 
 let afficheJoueurs = null;
+function dessinerAffiche2D() {
+  if (!afficheJoueurs) return;
+  const [jm, jr] = afficheJoueurs;
+  $('affiche').innerHTML = `<div class="fond">${decorSVG({ cage: false, pre: 'a', cadre: 'xMidYMin' })}</div><div class="pers">${personnage(jm, 'dos')}</div><div class="pers">${personnage(jr, 'face')}</div>`;
+}
 function accueil(message) {
   partie = null;
   montrer('accueil');
   const riv = RIVAUX[hasard(RIVAUX.length)];
   afficheJoueurs = [moi, riv];
-  $('affiche').innerHTML = `<div class="fond">${decorSVG({ cage: false, pre: 'a', cadre: 'xMidYMin' })}</div><div class="pers">${personnage(moi, 'dos')}</div><div class="pers">${personnage(riv, 'face')}</div>`;
-  if (window.S3?.affiche) window.S3.affiche(moi, riv); // en 3D, si elle est chargée
+  // Affiche : en 3D dès qu'elle est prête ; en attendant, la dernière image 3D gardée sur le téléphone (ou un fond de nuit) ;
+  // l'image dessinée seulement si la 3D ne peut pas se charger (demande du 16 décembre).
+  if (window.S3?.affiche) window.S3.affiche(moi, riv);
+  else if (window.AFFICHE2D) dessinerAffiche2D();
+  else {
+    const img = lire('affiche', null);
+    $('affiche').innerHTML = typeof img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) ? `<img class="affiche3d" src="${img}" alt="">` : '<div class="affiche-nuit"></div>';
+  }
   $('bonjour').textContent = moi.nom ? 'Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : à chaque tir, trois choix, gauche, milieu ou droite.'
     : 'Cinq tirs chacun, puis mort subite. Commence par créer ton maillot : il te suit dans tous tes duels.';
   if (message) $('bonjour').textContent = message;
@@ -1161,7 +1173,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.TAB = { maillotSur, apparence, nomDe, calme, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
+window.TAB = { maillotSur, apparence, nomDe, calme, affiche2D: () => { if (!$('accueil').hidden) dessinerAffiche2D(); }, dernierPlacement: () => dernierPlacement, affiche: () => afficheJoueurs };
 $('ballon').innerHTML = ballonSVG();
 $('decor').innerHTML = decorSVG({ pre: 's' });
 document.querySelector('h1 .logo').innerHTML = ballonSVG();
@@ -1170,7 +1182,7 @@ if (invitation && /^[0-9a-f-]{36}$/.test(invitation)) { try { history.replaceSta
 else accueil();
 }
 </script>
-<script type="module">
+<script type="module" onerror="window.AFFICHE2D = true; window.TAB?.affiche2D()">
 /* Essai 3D (Three.js) : la scène du penalty en vraie 3D. Si la 3D ne se charge pas, le jeu garde la scène dessinée. */
 import * as THREE from 'three';
 const T = THREE, TAB = window.TAB;
@@ -1178,7 +1190,7 @@ const scene3 = document.getElementById('scene');
 const attente3D = document.createElement('div');
 attente3D.className = 'attente3d'; attente3D.textContent = 'Chargement de la 3D…';
 scene3.append(attente3D);
-try { await demarrer(); } catch (e) { console.warn('3D indisponible, scène dessinée gardée', e); attente3D.remove(); }
+try { await demarrer(); } catch (e) { console.warn('3D indisponible, scène dessinée gardée', e); attente3D.remove(); window.AFFICHE2D = true; TAB.affiche2D(); }
 
 async function demarrer() {
   // le joueur 3D (3,4 Mo) se télécharge pendant qu'on prépare le reste ; en attendant, la scène dessinée sert
@@ -1602,6 +1614,15 @@ async function demarrer() {
   const entre = (a, b, x) => new T.Vector3().lerpVectors(a, b, x).normalize();
   /* Pose : liste [os, direction] ; une pose « entre » deux autres se mélange membre par membre. */
   function poser(j, pose, poids) { j.racine.updateMatrixWorld(true); for (const [n, d] of pose) viser(j, n, d, poids); }
+  /* Gardien en attente : l'animation « accroupi » le penche trop en avant ; genoux fléchis, mais buste plus redressé
+     (demande du 16 décembre). */
+  // bras écartés vers l'avant, mains ouvertes à hauteur de la taille
+  const PRET = [['upperarm_l', V(.6, -.62, .45)], ['lowerarm_l', V(.35, -.15, .92)], ['upperarm_r', V(-.6, -.62, .45)], ['lowerarm_r', V(-.35, -.15, .92)]];
+  function redresser(g, part = 1) {
+    const w = (g.poids ? g.poids('Crouch_Idle_Loop') : 0) * part; if (w <= 0) return;
+    g.racine.updateMatrixWorld(true); viser(g, 'spine_01', V(0, 1, .45), w);
+    for (const [n, d] of PRET) viser(g, n, d, w);
+  }
   function melanger(a, b, x) { return a.map(([n, d], i) => [n, entre(d, b[i][1], x)]); }
   // Frappe du pied droit : armer, toucher le ballon, accompagner.
   const BRAS_FRAPPE = [['upperarm_l', V(.9, -.15, .35)], ['lowerarm_l', V(.8, -.3, .5)], ['upperarm_r', V(-.45, -.8, -.35)], ['lowerarm_r', V(-.35, -.85, -.1)]];
@@ -1895,7 +1916,8 @@ async function demarrer() {
     if (tireur?.modele) {
       tireur.mixer.update(dt); gardien.mixer.update(dt);
       if (tireur.frappe !== undefined) poseFrappe(tireur, tireur.frappe);
-      if (gardien.plonge) poser(gardien, gardien.plonge.pose, gardien.plonge.e);
+      if (gardien.plonge) { redresser(gardien, 1 - Math.min(1, gardien.plonge.e)); poser(gardien, gardien.plonge.pose, gardien.plonge.e); }
+      else if (!gardien.geste) redresser(gardien);
       appliquerGeste(tireur); appliquerGeste(gardien);
     } else if (mode === 'attente' && gardien) { poseGardienPret(gardien, temps); poseDebout(tireur); tireur.bassin.position.y = .95 + Math.sin(temps * 2) * .006; }
     if (fete > 0) { fete = Math.max(0, fete - dt * .35); placerFoule(Math.min(1, fete * 2), temps); if (fete === 0) placerFoule(0, 0); }
@@ -1932,7 +1954,7 @@ async function demarrer() {
     const el = document.getElementById('affiche'), r = el.getBoundingClientRect(); if (!r.width) return;
     const a = joueurModele(jm, false), b = joueurModele(jr, true);
     a.racine.position.set(-.5, 0, 11.75); a.racine.rotation.y = Math.PI - .1; a.jouer('Idle_Loop', 0); a.mixer.update(.9);
-    b.racine.position.set(0, 0, .3); b.jouer('Crouch_Idle_Loop', 0); b.mixer.update(1.1);
+    b.racine.position.set(0, 0, .3); b.jouer('Crouch_Idle_Loop', 0); b.mixer.update(1.1); redresser(b);
     const caches = [tireur, gardien].filter(Boolean).map((o) => [o.racine, o.racine.visible]);
     caches.forEach(([o]) => { o.visible = false; });
     const ballonAvant = ballon.position.clone(), ballonVu = ballon.visible; ballon.position.copy(SPOT); ballon.visible = true;
@@ -1946,7 +1968,7 @@ async function demarrer() {
     nuit.flashs.forEach((f) => { const [x, y, z] = places[Math.floor(Math.random() * places.length)]; f.position.set(x, y + .25, z + .3); });
     monde.add(a.racine, b.racine);
     // longue focale, de loin : le tireur au premier plan et le gardien restent tous deux bien visibles
-    const cam = new T.PerspectiveCamera(14, r.width / r.height, .1, 200);
+    const cam = new T.PerspectiveCamera(11.5, r.width / r.height, .1, 200);
     cam.position.set(.7, 1, 24); cam.lookAt(-.15, 1.45, 0);
     rendu.setSize(r.width, r.height, false); rendu.render(monde, cam);
     const c = document.createElement('canvas'), pr = rendu.getPixelRatio();
@@ -1959,6 +1981,8 @@ async function demarrer() {
     caches.forEach(([o, v]) => { o.visible = v; }); ballon.position.copy(ballonAvant); ballon.visible = ballonVu;
     taille();
     el.replaceChildren(c);
+    // gardée sur le téléphone, pour l'afficher tout de suite à la prochaine ouverture
+    try { localStorage.setItem('tab-affiche', JSON.stringify(c.toDataURL('image/jpeg', .8))); } catch { /* plein : tant pis */ }
   }
 
   /* La 3D remplace la scène dessinée tout de suite si aucun match n'est en cours, sinon au tir suivant
@@ -1969,6 +1993,7 @@ async function demarrer() {
     // les cases sont dans la « caméra » de la scène dessinée : on retire le zoom qu'elle a pu garder (sinon elles sont décalées)
     document.getElementById('camera')?.getAnimations().forEach((a) => a.cancel());
     window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, affiche: modele ? affiche : null };
+    if (!modele) { window.AFFICHE2D = true; TAB.affiche2D(); } // joueurs 3D pas chargés : affiche dessinée
     taille();
   };
   if (scene3.offsetParent === null) {
