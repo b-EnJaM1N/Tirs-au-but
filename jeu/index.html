@@ -301,9 +301,9 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-compos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fi-compos h3 { margin: 0 0 8px; text-align: center; font: 800 20px/1.05 var(--titre); text-transform: uppercase; color: var(--c); word-break: break-word; }
 .fi-compos .fi-mini { width: 58px; height: 58px; display: block; margin: 0 auto 4px; }
-.fi-tir { display: flex; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
+.fi-tir { display: flex; min-height: 66px; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
 .fi-tir .no { font: 800 21px var(--titre); width: 26px; text-align: center; flex: none; }
-.fi-tir .q { flex: 1; min-width: 0; } .fi-tir .q b { display: block; font: 700 17px/1.1 var(--titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fi-tir .q { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; } .fi-tir .q b { display: block; font: 700 16px/1.05 var(--titre); overflow-wrap: anywhere; }
 .fi-tir .q i { font-style: normal; color: var(--or); font-size: 12px; letter-spacing: -1px; }
 .fi-tir .pc2 { text-align: right; line-height: 1; flex: none; } .fi-tir .pc2 b { display: block; font: 800 19px var(--titre); color: var(--but); }
 .fi-tir .pc2 small { font-size: 11px; color: var(--doux); }
@@ -331,7 +331,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .ff-carte { background: var(--panneau); border-radius: 14px; padding: 10px 12px; }
 .ff-carte h3 { margin: 0 0 8px; font: 700 14px var(--titre); letter-spacing: 1px; color: var(--or); text-transform: uppercase; }
 .ff-tirs { display: grid; grid-template-columns: auto 1fr; gap: 7px 8px; align-items: center; }
-.ff-tirs b { font: 700 14px var(--titre); text-transform: uppercase; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-tirs b { font: 700 13px/1.05 var(--titre); text-transform: uppercase; width: 112px; flex: none; overflow-wrap: anywhere; }
 .ff-tirs div { display: flex; flex-wrap: wrap; gap: 5px; }
 .ff-p { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--titre); }
 .ff-p.b { background: var(--but); color: #06301a; } .ff-p.a { background: var(--rate); color: #fff; } .ff-p.p { background: #ff9f43; color: #111; } .ff-p.h { background: #7a8899; color: #fff; }
