@@ -350,6 +350,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   l'ordre : mort subite, gardien héros, sans-faute, large victoire (3 buts d'écart), victoire serrée. Pour un même match, le
   texte tiré au sort est toujours le même.
   Étape 8 collée dans Supabase par le porteur du projet le 16 décembre.
+- **Noms entiers (16 décembre, fait)** : sur la feuille de match et la fiche de fin, les noms longs passent sur deux lignes,
+  toutes les lignes ont la même hauteur.
+- **Compo avant le match (demande du 16 décembre, à décider)** : l'entraîneur choisit l'ordre de ses tireurs ; idée d'un
+  effectif de 7 joueurs de champ (5 tireurs + 2 remplaçants) pour surprendre l'adversaire. Proposition faite, en attente
+  de sa réponse (question des étoiles : 18 points pour les 6 joueurs alignés, ou pour tout l'effectif).
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
