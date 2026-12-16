@@ -220,7 +220,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   projecteurs »)** : vue de loin à longue focale, derrière son joueur (dos, nom et numéro), ballon au point de penalty,
   gardien adverse accroupi sur sa ligne ; ciel de nuit, projecteurs (contre-jour sur le tireur), public dans l'ombre, flashs
   d'appareils photo, coins assombris. Une image fixe, dessinée avec le moteur du match, qui reprend ensuite son éclairage
-  de jour.
+  de jour. Retouches du jour (demandes du porteur du projet) : cadrage plus serré ; **plus d'image dessinée (2D) avant la
+  3D** : la dernière affiche 3D est gardée sur le téléphone et s'affiche tout de suite (fond de nuit au tout premier
+  lancement) ; l'image dessinée ne sert que si la 3D ne peut pas se charger.
+- **Gardien en attente (16 décembre)** : l'animation « accroupi » le penchait trop ; genoux toujours fléchis, mais buste
+  redressé et bras écartés vers l'avant, mains ouvertes (`redresser`, aussi sur l'affiche) ; la posture s'efface
+  progressivement au début du plongeon.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
