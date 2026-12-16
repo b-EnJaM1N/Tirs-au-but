@@ -78,6 +78,16 @@ button.hub:active { transform: scale(.99); }
 .affiche .pers:nth-child(2) { transform: translateX(8%); }
 .liste { display: flex; flex-direction: column; gap: 8px; }
 h3 { font: 800 22px/1.1 var(--titre); margin: 6px 0 0; }
+/* menus à dérouler du Vestiaire */
+.tiroir { background: rgba(255,255,255,.035); border-radius: 16px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12); }
+.tiroir > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font: 800 22px/1.1 var(--titre); }
+.tiroir > summary::-webkit-details-marker { display: none; }
+.tiroir > summary::after { content: '▾'; color: var(--or); font-size: 22px; transition: transform .2s; }
+.tiroir[open] > summary::after { transform: rotate(180deg); }
+.tiroir[open] > summary { padding-bottom: 8px; }
+.tiroir > :not(summary) { margin: 0 12px 12px; }
+.tiroir > button { width: calc(100% - 24px); }
+.tiroir .vitrine figure { width: 38%; }
 /* menu du haut (comme HandSlam) */
 .onglets-haut { display: flex; gap: 6px; max-width: 520px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top, 0px)) 16px 0; }
 .onglets-haut button { flex: 1; min-height: 46px; padding: 8px 4px; font-size: 17px; color: var(--doux); background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); border-radius: 12px; position: relative; }
@@ -298,11 +308,13 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 <!-- VESTIAIRE : les stats générales, puis celles de chaque joueur, et l'équipe -->
 <section class="ecran" id="vestiaire" hidden>
   <div class="haut"><h2>Vestiaire</h2><small class="doux" id="v-equipe-nom"></small></div>
-  <div class="stats" id="v-general"></div>
-  <h3>Mes joueurs</h3>
-  <p class="doux">Touche un joueur pour changer son apparence.</p>
-  <div class="liste" id="v-joueurs"></div>
-  <button class="second" id="v-equipe">👕 Maillot et équipe</button>
+  <details class="tiroir" data-tiroir="stats" open><summary>📊 Mes statistiques</summary><div class="stats" id="v-general"></div></details>
+  <details class="tiroir" data-tiroir="joueurs"><summary>🧍 Mes joueurs</summary>
+    <p class="doux">Leurs stats ; touche un joueur pour changer son apparence.</p>
+    <div class="liste" id="v-joueurs"></div></details>
+  <details class="tiroir" data-tiroir="equipe"><summary>👕 Maillot et équipe</summary>
+    <div class="vitrine"><figure><div id="v-face"></div><figcaption>Devant</figcaption></figure><figure><div id="v-dos"></div><figcaption>Dos</figcaption></figure></div>
+    <button class="second" id="v-equipe">Modifier le maillot et l'équipe</button></details>
 </section>
 
 <!-- MAILLOT -->
@@ -881,6 +893,7 @@ const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
 function dessinerVestiaire() {
   const st = stats, e = moi.e || equipeParDefaut(moi), arrets = st.subis - st.encaisses;
   $('v-equipe-nom').textContent = e.n || '';
+  $('v-face').innerHTML = svgMaillot(moi.m); $('v-dos').innerHTML = svgMaillot(moi.m, { dos: true, nom: moi.nom || 'TON NOM' });
   const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
   $('v-general').innerHTML = (st.m ? '' : '<p class="doux large">Pas encore de match fini : tes statistiques apparaîtront ici.</p>')
     + tuile(st.m, 'matchs') + tuile(st.v, `victoires<br>${pc(st.v, st.m)}`, 'or') + tuile(st.m - st.v, 'défaites')
@@ -899,6 +912,12 @@ function dessinerVestiaire() {
   }).join('');
 }
 function vestiaire() { montrer('vestiaire'); dessinerVestiaire(); rafraichirDuels(); }
+// les menus à dérouler restent comme on les a laissés
+const tiroirs = lire('tiroirs', {});
+document.querySelectorAll('.tiroir').forEach((d) => {
+  if (tiroirs[d.dataset.tiroir] !== undefined) d.open = tiroirs[d.dataset.tiroir];
+  d.addEventListener('toggle', () => { tiroirs[d.dataset.tiroir] = d.open; ecrire('tiroirs', tiroirs); });
+});
 $('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vue]'); if (!b) return; audio();
   if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else montrer('encours');

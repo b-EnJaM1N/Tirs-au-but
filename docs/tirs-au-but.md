@@ -264,6 +264,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   fini compte une fois (contre l'ordi, par code, en ligne, y compris les duels en ligne finis pendant l'absence du joueur,
   vus dans la liste) ; un duel annulé ne compte pas ; les stats d'un joueur sont celles de sa place dans l'ordre des tirs.
 
+- **Vestiaire en menus à dérouler (16 décembre, demande du porteur du projet)** : « 📊 Mes statistiques » (ouvert au départ),
+  « 🧍 Mes joueurs », « 👕 Maillot et équipe » (maillot devant/dos et bouton de réglage) ; chaque menu reste ouvert ou fermé
+  comme on l'a laissé (`tab-tiroirs`).
+- **Jetons et objets à gagner (idée du porteur du projet, 16 décembre, comme HandSlam)** : proposition en cours de discussion.
+
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
 - Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).
