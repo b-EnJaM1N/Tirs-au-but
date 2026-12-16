@@ -352,9 +352,16 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Étape 8 collée dans Supabase par le porteur du projet le 16 décembre.
 - **Noms entiers (16 décembre, fait)** : sur la feuille de match et la fiche de fin, les noms longs passent sur deux lignes,
   toutes les lignes ont la même hauteur.
-- **Compo avant le match (demande du 16 décembre, à décider)** : l'entraîneur choisit l'ordre de ses tireurs ; idée d'un
-  effectif de 7 joueurs de champ (5 tireurs + 2 remplaçants) pour surprendre l'adversaire. Proposition faite, en attente
-  de sa réponse (question des étoiles : 18 points pour les 6 joueurs alignés, ou pour tout l'effectif).
+- **Compo avant le match (demande et décision du 16 décembre, faite)** : effectif de **8 joueurs** (7 de champ + le gardien).
+  Avant chaque nouveau match (contre l'ordi, en créant ou en rejoignant un duel), l'écran « Ma compo » : 5 tireurs dans
+  l'ordre de passage, le gardien, 2 remplaçants ; on touche deux joueurs pour les échanger. Aussi dans le Vestiaire
+  (« Ma compo »). **Les 18 points d'étoiles comptent pour les 6 joueurs alignés** (son choix) : un remplaçant peut avoir
+  autant d'étoiles qu'on veut, mais on ne peut pas l'aligner si ça dépasse 18. En mort subite, les 5 mêmes retirent dans
+  le même ordre ; les remplaçants ne tirent pas. L'adversaire ne voit que les 6 alignés (pas le banc).
+  Technique : sur le téléphone, `moi.e` = l'effectif (`j` : 8 joueurs, places 0-4, 6, 7 de champ, 5 gardien ; `o` : les 5
+  tireurs dans l'ordre) ; le profil envoyé (`alignee`) ne porte que les 6 alignés, chacun avec sa place dans l'effectif en
+  9e case (numéro, visage et stats suivent le joueur). Serveur : [`serveur/etape-9-compo.sql`](../serveur/etape-9-compo.sql)
+  (garde cette 9e case), tests `tests-etape-9.sql`. Sans l'étape 9, le jeu marche mais les numéros suivent la place de tir.
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les

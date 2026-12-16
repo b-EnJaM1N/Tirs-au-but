@@ -308,6 +308,14 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir .pc2 { text-align: right; line-height: 1; flex: none; } .fi-tir .pc2 b { display: block; font: 800 19px var(--titre); color: var(--but); }
 .fi-tir .pc2 small { font-size: 11px; color: var(--doux); }
 .fi-tir.gk { background: rgba(47,143,70,.25); outline: 1px solid #2f8f46; }
+.compo h4 { margin: 14px 0 6px; font: 600 12px var(--texte); color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
+.compo button.fi-tir { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.compo button.fi-tir:disabled { cursor: default; opacity: 1; }
+.compo .fi-tir.pris { outline: 3px solid var(--or); background: rgba(255,200,61,.16); }
+.compo .co-mai { width: 34px; height: 34px; flex: none; }
+.compo .fi-tir .q b { font-size: 17px; }
+.co-budget { text-align: center; color: #d8e2ec; margin: 14px 0; } .co-msg { color: #ff8a8a; }
+#j-liste button.remp { opacity: .75; border-style: dashed; }
 .fiche.anime .fi-ban { animation: fi-tombe .45s cubic-bezier(.2,.9,.3,1) both; }
 .fiche.anime .fi-eq:first-child { animation: fi-g .6s .3s cubic-bezier(.2,1.1,.3,1) both; }
 .fiche.anime .fi-eq:last-child { animation: fi-d .6s .55s cubic-bezier(.2,1.1,.3,1) both; }
@@ -409,6 +417,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <details class="tiroir" data-tiroir="stats" open><summary>📊 Mes statistiques</summary><div class="stats" id="v-general"></div></details>
   <details class="tiroir" data-tiroir="joueurs"><summary>🧍 Mes joueurs</summary>
     <p class="doux">Leurs stats ; touche un joueur pour changer son apparence.</p>
+    <button class="large" id="v-compo">📋 Ma compo : l'ordre des tireurs et les remplaçants</button>
     <div class="liste" id="v-joueurs"></div></details>
   <details class="tiroir" data-tiroir="equipe"><summary>👕 Maillot et équipe</summary>
     <div class="vitrine"><figure><div id="v-face"></div><figcaption>Devant</figcaption></figure><figure><div id="v-dos"></div><figcaption>Dos</figcaption></figure></div>
@@ -560,7 +569,6 @@ const PREFIXE = 'TAB1.';
 const lire = (cle, defaut) => { try { const v = localStorage.getItem('tab-' + cle); return v ? JSON.parse(v) : defaut; } catch { return defaut; } };
 const ecrire = (cle, v) => { try { localStorage.setItem('tab-' + cle, JSON.stringify(v)); } catch { /* rien */ } };
 let moi = lire('moi', null);
-if (moi) moi.e = equipeSure(moi.e) || undefined;
 if (!moi) {
   moi = { u: Math.random().toString(36).slice(2, 10), nom: '', m: { c1: '#3aa0ff', c2: '#ffffff', c3: '#ffffff', motif: 'rayures', num: 10 } };
   ecrire('moi', moi);
@@ -636,19 +644,38 @@ const CELEBRATIONS_NOMS = [['', 'Au hasard'], ['poing', 'Poing serré'], ['index
 // (fonctions déclarées : appelées dès la lecture de la sauvegarde, plus haut)
 function entier(v, max, defaut) { return Number.isInteger(v) && v >= 0 && v <= max ? v : defaut; }
 function texteSur(t, n) { return String(t ?? '').replace(/[<>&"]/g, '').trim().slice(0, n); }
+function joueurSur(x) {
+  const a = Array.isArray(x) ? x : [], niv = entier(a[7], 5, 3);
+  return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
+}
+/* L'équipe d'un profil (celle d'un match) : les 6 joueurs alignés, 5 tireurs dans l'ordre de passage puis le gardien ;
+   chacun porte en 9e case sa place dans l'effectif (0 à 4, 6 et 7 : joueurs de champ ; 5 : le gardien). */
 function equipeSure(e) {
   if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
-  const j = e.j.slice(0, 6).map((x) => {
-    const a = Array.isArray(x) ? x : [];
-    const niv = entier(a[7], 5, 3);
-    return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
-  });
-  // niveaux : 18 points pour les 6 joueurs ; au-delà, tout le monde revient à 3
+  const j = e.j.slice(0, 6).map(joueurSur);
+  // niveaux : 18 points pour les 6 joueurs alignés ; au-delà, tout le monde revient à 3
   if (j.reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 3; });
+  const places = e.j.slice(0, 6).map((x) => (Array.isArray(x) ? entier(x[8], 7, -1) : -1));
+  if (places.every((q, i) => q >= 0 && (i === 5) === (q === 5)) && new Set(places).size === 6) j.forEach((x, i) => x.push(places[i]));
   return { n: texteSur(e.n, 16), j };
 }
+/* L'effectif (sur le téléphone, décision du 16 décembre) : 8 joueurs, 7 de champ (places 0 à 4, 6 et 7) et le gardien
+   (place 5) ; o = les 5 tireurs alignés, dans l'ordre de passage ; les 2 autres sont remplaçants. */
+const TERRAIN = [0, 1, 2, 3, 4, 6, 7];
+function effectifSur(e, qui) {
+  if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
+  const defaut = e.j.length < 8 ? equipeParDefaut(qui) : null; // effectif d'avant la compo : 2 remplaçants en plus
+  const j = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => joueurSur(e.j[i] ?? defaut.j[i]));
+  const o = Array.isArray(e.o) && e.o.length === 5 && new Set(e.o).size === 5 && e.o.every((q) => TERRAIN.includes(q)) ? [...e.o] : [0, 1, 2, 3, 4];
+  // 18 points pour les 6 joueurs alignés ; au-delà, les alignés reviennent à 3
+  if ([...o, 5].reduce((t, i) => t + j[i][7], 0) > BUDGET) [...o, 5].forEach((i) => { j[i][7] = 3; });
+  return { n: texteSur(e.n, 16), j, o };
+}
+const alignee = (e) => ({ n: e.n, j: [...e.o.map((i) => [...e.j[i], i]), [...e.j[5], 5]] });
+const banc = (e) => TERRAIN.filter((i) => !e.o.includes(i));
+const etoilesAlignees = (e, o = e.o) => [...o, 5].reduce((t, i) => t + e.j[i][7], 0);
 // le joueur choisi pour ce rôle (tireur 1 à 5 ou gardien), s'il a une équipe personnalisée
-const persoDe = (j) => (j?.perso !== undefined ? j.perso : (j && !j.coequipier && j.e ? j.e.j[0] : null));
+const persoDe = (j) => (j?.perso !== undefined ? j.perso : (j && !j.coequipier && j.e ? j.e.j.find((x) => x[8] === 0) || j.e.j[0] : null));
 function apparence(j) {
   const h = graine((j && (j.u || j.nom)) || 'x'), perso = persoDe(j);
   const peau = perso ? perso[5] : h % 5;
@@ -674,24 +701,26 @@ function apparence(j) {
 // l'équipe telle qu'elle était avant la personnalisation (tirée de l'identifiant), pour partir de là
 function equipeParDefaut(j) {
   const sans = { ...j, e: null };
-  return { n: '', j: [0, 1, 2, 3, 4, 'g'].map((n) => {
+  return { n: '', j: [0, 1, 2, 3, 4, 'g', 6, 7].map((n) => {
     const a = apparence(equipier(sans, n));
     return [n === 0 ? texteSur(j.nom, 12) : '', 1, 1, COIFFURES.indexOf(a.coiffure), Math.max(0, CHEVEUX.indexOf(a.cheveux)), PEAUX.indexOf(a.peau), 0, 3];
-  }) };
+  }), o: [0, 1, 2, 3, 4] };
 }
 /* Cinq tireurs par équipe (décision du 15 décembre) : le joueur lui-même tire en premier, puis quatre coéquipiers au même
    maillot (autre visage, autre numéro, pas de nom), puis on recommence ; le gardien est encore un autre joueur (n° 1). */
 const NUMEROS = [10, 9, 11, 8, 4, 6, 5, 3, 2, 14, 17, 7, 21];
 function equipier(j, n) {
   if (!j) return j;
-  const perso = j.e ? j.e.j[n === 'g' ? 5 : n] : null;
-  if (n === 0) return perso ? { ...j, perso } : j;
+  // n : place dans l'équipe du match (0-4, 'g') ou dans l'effectif (0-7) ; q : place dans l'effectif (numéro, visage)
+  const perso = j.e ? j.e.j[n === 'g' ? 5 : n] : null, q = n === 'g' ? 'g' : entier(perso?.[8], 7, n);
+  if (q === 0) return perso ? { ...j, perso } : j;
   // un coéquipier sans nom n'a que son numéro dans le dos
   const m = maillotSur(j.m), id = (j.u || j.nom || 'x'), nom = perso?.[0], qui = { coequipier: !nom, nom: nom || j.nom, perso };
-  if (n === 'g') return { ...j, ...qui, u: id + '·g', m: { ...m, num: 1 } };
+  if (q === 'g' || q === 5) return { ...j, ...qui, u: id + '·g', m: { ...m, num: 1 } };
   const libres = NUMEROS.filter((x) => x !== m.num).sort((a, b) => graine(id + a) - graine(id + b));
-  return { ...j, ...qui, u: id + '·' + n, m: { ...m, num: libres[n - 1] } };
+  return { ...j, ...qui, u: id + '·' + q, m: { ...m, num: libres[q < 5 ? q - 1 : q - 2] } };
 }
+if (moi) moi.e = effectifSur(moi.e, moi) || undefined;
 // pour le tir n° k : [tireur, gardien]
 function acteurs(p, k, gardienParDefaut) {
   const jt = p.joueurs[k % 2], jg = p.joueurs[1 - (k % 2)] || gardienParDefaut;
@@ -952,7 +981,7 @@ async function serveur(nom, args) {
   try { return await appel('/rest/v1/rpc/' + nom, args, await connecte()); }
   catch (e) { if (e.statut !== 401) throw e; session = { ...session, expires_at: 0 }; return appel('/rest/v1/rpc/' + nom, args, await connecte()); }
 }
-const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: moi.e } : {}), s: resumeStats() });
+const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: alignee(moi.e) } : {}), s: resumeStats() });
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
@@ -1001,7 +1030,7 @@ function ouvrirDuelEnLigne(id) {
   avecMaillot(async () => {
     try {
       let v = await serveur('tab_duel', { duel: id });
-      if (v && v.moi === null) v = await serveur('tab_rejoindre', { duel: id, profil: monProfil() });
+      if (v && v.moi === null && !v.fini) { if (!(await choisirCompo(true))) { accueil(); return; } v = await serveur('tab_rejoindre', { duel: id, profil: monProfil() }); }
       if (!v) { accueil('Ce duel est introuvable.'); return; }
       if (v.moi === null) { accueil(v.fini ? 'Ce duel est terminé.' : 'Ce duel a déjà ses deux joueurs.'); return; }
       partie = depuisServeur(v); tourAmi();
@@ -1020,18 +1049,21 @@ function montrer(id) {
 
 /* ---------- Statistiques (16 décembre) : gardées sur le téléphone ; chaque match fini compte une fois ---------- */
 const statsVides = () => ({ ids: [], m: 0, v: 0, serie: 0, record: 0, ordi: [0, 0], amis: [0, 0], marques: 0, tirs: 0, encaisses: 0, subis: 0,
-  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rates: 0, arrets: 0, serieD: 0, adv: {} });
+  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rates: 0, arrets: 0, serieD: 0, adv: {} });
 let stats = { ...statsVides(), ...lire('stats', {}) };
 while (stats.zones.length < 5) stats.zones.push([0, 0]); // stats d'avant les 5 zones
 stats.arrets ??= stats.subis - stats.encaisses; // (avant les 5 zones, un tir non marqué était toujours arrêté)
 stats.serieD ??= 0; stats.adv ??= {};
+while (stats.j.length < 8) stats.j.push([0, 0]); // stats de chaque joueur de l'effectif, par place (la 6e, le gardien, reste vide)
 // face-à-face : bilan contre chaque adversaire (un ami par son identifiant, un rival de l'ordi par son nom)
 const cleAdversaire = (p) => { const a = p.joueurs[1 - p.moi]; return !a ? null : p.mode === 'ordi' ? 'ordi:' + a.nom : a.u || null; };
 // mes stats en bref, envoyées avec mon profil (fiche d'avant-match de l'adversaire) : matchs, victoires, séries de victoires et
 // de défaites, tirs, buts, tirs subis, arrêts, puis tirs et buts de chacun des 5 tireurs
-const resumeStats = () => [stats.m, stats.v, stats.serie, stats.serieD, stats.tirs, stats.marques, stats.subis, stats.arrets, ...stats.j.flat()];
+const resumeStats = () => [stats.m, stats.v, stats.serie, stats.serieD, stats.tirs, stats.marques, stats.subis, stats.arrets, ...(moi.e?.o || [0, 1, 2, 3, 4]).map((i) => stats.j[i]).flat()];
 const statsSures = (s) => (Array.isArray(s) && s.length === 18 && s.every((x) => Number.isInteger(x) && x >= 0 && x < 1e6) ? s : undefined);
 const lireResume = (s) => s && { m: s[0], v: s[1], serie: s[2], serieD: s[3], tirs: s[4], marques: s[5], subis: s[6], arrets: s[7], j: [0, 1, 2, 3, 4].map((i) => [s[8 + 2 * i], s[9 + 2 * i]]) };
+// place dans l'effectif du tireur n° n (0 à 4) d'une équipe de match
+const placeDe = (j, n) => entier(j?.e?.j?.[n]?.[8], 7, n);
 function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
   const id = (p.mode === 'ordi' ? 'o' : 'a') + p.id;
   if (!p.id || gagnant === null || gagnant === undefined || p.moi === null || stats.ids.includes(id)) return;
@@ -1039,7 +1071,7 @@ function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
     const t = p.tirs[k]; if (t.d === null || t.d === undefined) break;
     const but = estBut(t) ? 1 : 0;
     if (k % 2 === p.moi) {
-      const n = Math.floor(k / 2) % 5; stats.j[n][0]++; stats.j[n][1] += but;
+      const n = Math.floor(k / 2) % 5, q = placeDe(p.joueurs[p.moi], n); stats.j[q][0]++; stats.j[q][1] += but;
       stats.tirs++; stats.marques += but; stats.zones[t.s][0]++; stats.zones[t.s][1] += but;
       if (resultat(t) === 'p' || resultat(t) === 'h') stats.rates = (stats.rates || 0) + 1;
     } else { stats.subis++; stats.encaisses += but; if (resultat(t) === 'a') stats.arrets++; }
@@ -1066,10 +1098,10 @@ function dessinerVestiaire() {
     + `<div class="stat large"><span>Où tu tires (la barre) et ta réussite${st.rates ? ` · ${st.rates} tir${st.rates > 1 ? 's' : ''} à côté ou sur le poteau` : ''}</span><div class="zones-stats">${[3, 0, 1, 2, 4].map((i) => [ZONES_COURT[i], i]).map(([z, i]) => {
       const [n, b] = st.zones[i]; return `<div>${z}<i style="--p:${st.tirs ? Math.round(100 * n / st.tirs) : 0}%"></i><strong>${pc(b, n)}</strong>${n} tir${n > 1 ? 's' : ''}</div>`;
     }).join('')}</div></div>`;
-  $('v-joueurs').innerHTML = [0, 1, 2, 3, 4, 5].map((n) => {
-    const j = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? (nomDe(j) || 'Gardien') : nomDe(j) || 'Tireur ' + (n + 1);
+  $('v-joueurs').innerHTML = [...e.o, 5, ...banc(e)].map((n) => {
+    const j = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? (nomDe(j) || 'Gardien') : nomDe(j) || 'N° ' + j.m.num, r = e.o.indexOf(n);
     const [t, b] = n === 5 ? [st.subis, arrets] : st.j[n];
-    const detail = n === 5 ? `Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs` : `${n + 1}${n ? 'e' : 'er'} tireur · ${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`;
+    const detail = n === 5 ? `Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs` : `${r < 0 ? 'Remplaçant' : `${r + 1}${r ? 'e' : 'er'} tireur`} · ${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`;
     return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} <span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span></b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? 'arrêts' : 'réussite'}</small></span></button>`;
   }).join('');
 }
@@ -1084,6 +1116,7 @@ $('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vue]'); if (!b) return; audio();
   if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else montrer('encours');
 });
+$('v-compo').addEventListener('click', async () => { audio(); await choisirCompo(false); vestiaire(); });
 $('v-joueurs').addEventListener('click', (e) => { const b = e.target.closest('button[data-perso]'); if (b) atelier(vestiaire, Number(b.dataset.perso)); });
 $('v-equipe').addEventListener('click', () => atelier(vestiaire));
 
@@ -1140,7 +1173,7 @@ let brouillon = null, apresAtelier = null, choisi = 0;
 function atelier(suite, joueur) {
   apresAtelier = suite || null;
   const e = moi.e || equipeParDefaut(moi);
-  brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]) } };
+  brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]), o: [...e.o] } };
   $('m-nom').value = brouillon.nom; $('m-num').value = brouillon.m.num; $('m-equipe').value = brouillon.e.n;
   montrer('atelier'); if (joueur !== undefined) choisi = joueur;
   ongletAtelier(joueur !== undefined ? 'joueurs' : 'maillot'); dessinerAtelier();
@@ -1159,18 +1192,18 @@ function pastilles(id, couleurs, actuel, cle) {
   $(id).innerHTML = couleurs.map((c, i) => `<button data-${cle}="${i}" style="background:${c}" aria-label="Couleur ${i + 1}" aria-pressed="${actuel === i}"></button>`).join('');
 }
 function dessinerJoueurs() {
-  const x = brouillon.e.j[choisi], gardien = choisi === 5;
-  $('j-liste').innerHTML = brouillon.e.j.map((_, n) => {
-    const j = joueurDuBrouillon(n), nom = n === 5 ? 'Gardien' : nomDe(j) || 'Tireur ' + (n + 1);
-    return `<button data-joueur="${n}" aria-pressed="${n === choisi}">${svgMaillot(j.m, { dos: true, nom: '' })}<span>${echap(nom)}<br><b class="niv">${'★'.repeat(brouillon.e.j[n][7])}</b></span></button>`;
+  const x = brouillon.e.j[choisi], gardien = choisi === 5, e = brouillon.e, aligne = choisi === 5 || e.o.includes(choisi);
+  $('j-liste').innerHTML = [...e.o, 5, ...banc(e)].map((n) => {
+    const j = joueurDuBrouillon(n), nom = n === 5 ? 'Gardien' : nomDe(j) || 'N° ' + j.m.num;
+    return `<button data-joueur="${n}" aria-pressed="${n === choisi}"${e.o.includes(n) || n === 5 ? '' : ' class="remp"'}>${svgMaillot(j.m, { dos: true, nom: '' })}<span>${echap(nom)}<br><b class="niv">${'★'.repeat(e.j[n][7])}</b></span></button>`;
   }).join('');
-  $('j-nom-titre').textContent = choisi === 0 ? 'Ton nom (au dos)' : gardien ? 'Nom du gardien (au dos)' : `Nom du tireur ${choisi + 1} (au dos)`;
+  $('j-nom-titre').textContent = choisi === 0 ? 'Ton nom (au dos)' : gardien ? 'Nom du gardien (au dos)' : `Nom du n° ${joueurDuBrouillon(choisi).m.num} (au dos)`;
   $('j-nom').value = choisi === 0 ? brouillon.nom : x[0];
   $('j-nom').placeholder = choisi === 0 ? 'Ton nom' : 'Sans nom : juste son numéro';
-  // niveau : 18 points pour les 6 joueurs (une étoile de plus coûte un point)
-  const pris = brouillon.e.j.reduce((t, y) => t + y[7], 0), libres = BUDGET - pris;
-  $('j-budget').textContent = `· ${libres} point${libres > 1 ? 's' : ''} à répartir sur ${BUDGET}`;
-  $('j-niv').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-niv="${n}" class="${n <= x[7] ? 'pleine' : ''}" aria-label="Niveau ${n}" aria-pressed="${n === x[7]}"${n - x[7] > libres ? ' disabled' : ''}>★</button>`).join('');
+  // niveau : 18 points pour les 6 joueurs alignés (une étoile de plus coûte un point) ; un remplaçant n'en prend pas
+  const libres = BUDGET - etoilesAlignees(e);
+  $('j-budget').textContent = aligne ? `· aligné : ${libres} point${libres > 1 ? 's' : ''} à répartir sur ${BUDGET}` : '· remplaçant : ses étoiles ne comptent que s\'il est aligné';
+  $('j-niv').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-niv="${n}" class="${n <= x[7] ? 'pleine' : ''}" aria-label="Niveau ${n}" aria-pressed="${n === x[7]}"${aligne && n - x[7] > libres ? ' disabled' : ''}>★</button>`).join('');
   $('j-niv-effet').textContent = gardien
     ? `Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`
     : `Lucarne ratée ${['1 fois sur 4', '1 fois sur 5', '1 fois sur 6', '1 fois sur 8', '1 fois sur 10'][x[7] - 1]}.`;
@@ -1211,7 +1244,7 @@ $('atelier').addEventListener('click', (e) => {
 $('j-nom').addEventListener('input', () => {
   const nom = texteSur($('j-nom').value, 12);
   if (choisi === 0) { brouillon.nom = nom; $('m-nom').value = nom; dessinerAtelier(); } else brouillon.e.j[choisi][0] = nom;
-  const b = $('j-liste').children[choisi]?.querySelector('span'); if (b) b.textContent = nom || (choisi === 5 ? 'Gardien' : 'Tireur ' + (choisi + 1));
+  const b = $('j-liste').querySelector(`[data-joueur="${choisi}"] span`); if (b) b.textContent = nom || (choisi === 5 ? 'Gardien' : 'N° ' + joueurDuBrouillon(choisi).m.num);
   clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 400); // le nom au dos, sans redessiner à chaque lettre
 });
 $('m-equipe').addEventListener('input', () => { brouillon.e.n = texteSur($('m-equipe').value, 16); });
@@ -1222,7 +1255,7 @@ $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
   if (!nom) { ongletAtelier('maillot'); $('m-nom').focus(); $('m-nom').placeholder = 'Écris ton nom'; return; }
   brouillon.e.j[0][0] = nom;
-  moi = { ...moi, nom, m: maillotSur(brouillon.m), e: equipeSure(brouillon.e) }; ecrire('moi', moi);
+  moi = { ...moi, nom, m: maillotSur(brouillon.m), e: effectifSur(brouillon.e, moi) }; ecrire('moi', moi);
   const suite = apresAtelier; apresAtelier = null;
   if (suite) suite(); else accueil();
 });
@@ -1397,6 +1430,7 @@ async function messageMortSubite() {
 }
 
 async function partieOrdi() {
+  if (!(await choisirCompo(true))) { accueil(); return; }
   const riv = RIVAUX[hasard(RIVAUX.length)];
   partie = { mode: 'ordi', zones: 5, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
   ouvrirMatch(`Contre l'ordi · ${riv.nom}`);
@@ -1432,7 +1466,7 @@ function statsOrdi(nom) {
   const subis = m * 5 + h(4) % 20, j = [0, 1, 2, 3, 4].map((i) => { const t = m + h(10 + i) % 6; return [t, Math.round(t * (.66 + (h(20 + i) % 22) / 100))]; });
   return { m, v, serie: h(5) % 3 ? h(6) % 4 : 0, serieD: 0, tirs, marques: Math.round(tirs * (.7 + (h(7) % 12) / 100)), subis, arrets: Math.round(subis * (.17 + (h(8) % 10) / 100)), j };
 }
-const statsDe = (p, i) => (i === p.moi ? stats : p.mode === 'ordi' ? statsOrdi(p.joueurs[i].nom) : lireResume(p.joueurs[i]?.s));
+const statsDe = (p, i) => (i === p.moi ? { ...stats, j: [0, 1, 2, 3, 4].map((n) => stats.j[placeDe(p.joueurs[i], n)]) } : p.mode === 'ordi' ? statsOrdi(p.joueurs[i].nom) : lireResume(p.joueurs[i]?.s));
 // couleur d'une équipe : la plus vive de son maillot (une couleur trop sombre ne se lit pas sur le fond)
 function couleurEquipe(m) {
   const lum = (c) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return [(r * 299 + g * 587 + b * 114) / 1000, Math.max(r, g, b) - Math.min(r, g, b)]; };
@@ -1454,6 +1488,51 @@ function lignesFace(p) {
     nombre('Arrêts du gardien', g && pcNum(g.arrets, g.subis), d && pcNum(d.arrets, d.subis), ' %'),
     { label: 'Série en cours', a: texteSerie(ser[0]), b: texteSerie(ser[1]), mieux: ser[0] === null || ser[1] === null || ser[0] === ser[1] ? null : ser[0] > ser[1] ? 'g' : 'd' },
   ];
+}
+/* Ma compo (décision du 16 décembre) : 5 tireurs dans l'ordre de passage, 2 remplaçants ; on touche deux joueurs pour les
+   échanger. Les étoiles des 6 joueurs alignés (gardien compris) ne dépassent pas 18. Répond true si on valide. */
+function choisirCompo(avantMatch) {
+  return new Promise((fini) => {
+    if (!moi.e) { moi = { ...moi, e: equipeParDefaut(moi) }; ecrire('moi', moi); }
+    const el = $('fiche'), chez = el.parentNode, e = moi.e, P = [...e.o, ...banc(e)];
+    document.body.appendChild(el); // l'écran du match n'est pas encore ouvert
+    let pris = null, msg = '';
+    const ligne = (n, k) => {
+      const q = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? nomDe(q) || 'Gardien' : nomDe(q) || 'N° ' + q.m.num;
+      const [t, b] = n === 5 ? [stats.subis, stats.arrets] : stats.j[n];
+      return `<button class="fi-tir${n === 5 ? ' gk' : ''}${pris === k ? ' pris' : ''}"${n === 5 ? ' disabled' : ` data-k="${k}"`}>
+        <span class="no">${n === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>${svgMaillot(q.m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
+        <span class="q"><b>${echap(nom)}</b><i>${'★'.repeat(e.j[n][7])}</i></span>
+        <span class="pc2"><b>${t ? pcNum(b, t) + ' %' : '–'}</b><small>${n === 5 ? 'arrêts' : t ? `${b}/${t}` : ''}</small></span></button>`;
+    };
+    const dessiner = () => {
+      const total = etoilesAlignees(e, P.slice(0, 5));
+      el.innerHTML = `<div class="compo"><div class="fi-ban"><b>Ma compo</b><small>${pris === null ? 'Touche deux joueurs pour les échanger' : 'Touche le joueur à mettre à sa place'}</small></div>
+        <h4>Les tireurs, dans l'ordre de passage</h4>${P.slice(0, 5).map((n, k) => ligne(n, k)).join('')}
+        <h4>Le gardien</h4>${ligne(5)}
+        <h4>Les remplaçants</h4>${P.slice(5).map((n, k) => ligne(n, k + 5)).join('')}
+        <p class="co-budget">Étoiles des 6 alignés : <b>${total} / ${BUDGET}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
+        <div class="fi-bas">${avantMatch ? '<button class="second" data-f="annuler">◂ Annuler</button>' : ''}<button data-f="ok">${avantMatch ? 'C\'est parti ▸' : 'Valider'}</button></div></div>`;
+    };
+    el.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b || b.disabled) return; audio();
+      if (b.dataset.f) {
+        if (b.dataset.f === 'ok') { moi = { ...moi, e: { ...e, o: P.slice(0, 5) } }; ecrire('moi', moi); }
+        el.hidden = true; el.innerHTML = ''; el.onclick = null; chez.appendChild(el); fini(b.dataset.f === 'ok'); return;
+      }
+      const k = Number(b.dataset.k); msg = '';
+      if (pris === null || pris === k) pris = pris === null ? k : null;
+      else {
+        const Q = [...P]; [Q[pris], Q[k]] = [Q[k], Q[pris]];
+        const t = etoilesAlignees(e, Q.slice(0, 5));
+        if (t > BUDGET) msg = `Pas possible : ${t} étoiles pour ${BUDGET} au plus. Aligne un joueur moins fort.`; else P.splice(0, 7, ...Q);
+        pris = null;
+      }
+      dessiner();
+    };
+    el.classList.add('compos'); el.classList.remove('anime'); el.setAttribute('aria-label', 'Ma compo');
+    dessiner(); el.hidden = false; el.scrollTop = 0;
+  });
 }
 function presenterMatch(p) {
   return new Promise((fini) => {
@@ -1645,6 +1724,7 @@ function finDeMatch() {
 /* --- Duel entre amis, chacun son tour --- */
 function nouveauDuel() {
   avecMaillot(async () => {
+    if (!(await choisirCompo(true))) { accueil(); return; }
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
     partie = { mode: 'ami', enLigne, zones: 5, egal: lire('egal', false), id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
@@ -1658,11 +1738,11 @@ async function coupEnLigne(p, nom, args) {
 }
 function ouvrirCode(texte) {
   const d = depuisCode(texte); if (!d) return false;
-  avecMaillot(() => {
+  avecMaillot(async () => {
     let mi = d.joueurs.findIndex((x) => x && x.u === moi.u);
-    if (mi === -1 && !d.joueurs[1]) { mi = 1; d.joueurs[1] = monProfil(); }
+    if (mi === -1 && !d.joueurs[1]) { if (!(await choisirCompo(true))) { accueil(); return; } mi = 1; d.joueurs[1] = monProfil(); }
     if (mi === -1) mi = aQuiLeTour({ ...d }) ?? 1; // autre téléphone : on prend la place de celui qui doit jouer
-    d.joueurs[mi] = monProfil();
+    d.joueurs[mi] = { ...monProfil(), ...(d.joueurs[mi]?.e ? { e: d.joueurs[mi].e } : {}) }; // la compo du duel ne change plus
     partie = { mode: 'ami', ...d, moi: mi };
     tourAmi();
   });
