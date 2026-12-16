@@ -209,6 +209,17 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   transform: scale(.3) rotate(-8deg); opacity: 0; transition: transform .3s cubic-bezier(.3,1.7,.5,1), opacity .2s;
 }
 .annonce.vue { transform: scale(1) rotate(-4deg); opacity: 1; }
+/* nom du tireur quand il se présente face au gardien (demande du 16 décembre) */
+.presente {
+  position: absolute; left: 12px; bottom: 14px; z-index: 9; pointer-events: none; display: flex; align-items: stretch;
+  border-radius: 10px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  transform: translateX(-120%); opacity: 0; transition: transform .35s cubic-bezier(.2,.8,.3,1), opacity .25s;
+}
+.presente.vue { transform: none; opacity: 1; }
+.presente .num { display: grid; place-items: center; min-width: 44px; padding: 0 8px; font: 800 30px/1 var(--titre); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.presente .qui { display: flex; flex-direction: column; justify-content: center; padding: 6px 12px; background: rgba(10,20,34,.88); }
+.presente .qui b { font: 800 22px/1.05 var(--titre); text-transform: uppercase; letter-spacing: .03em; }
+.presente .qui small { font-size: 12px; color: var(--doux); }
 .annonce.b { color: var(--but); }
 .annonce.r { color: var(--rate); }
 .annonce.o { color: var(--or); font-size: 46px; }
@@ -310,6 +321,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <div class="flash" id="flash"></div>
     <div class="chrono" id="chrono" hidden aria-live="off"><b>3</b><span><i></i></span></div>
     <div class="annonce" id="annonce"></div>
+    <div class="presente" id="presente" aria-live="polite"></div>
   </div>
   <div class="fin" id="fin" hidden></div>
   <div class="bandeau" id="envoi" hidden></div>
@@ -948,8 +960,18 @@ function consigne(t, petit = '') { $('consigne').innerHTML = echap(t) + (petit ?
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const anime = (el, images, options) => el.animate(images, { fill: 'forwards', ...options });
 let dernierPlacement = null;
+function presenter(j) {
+  const e = $('presente'); if (!e) return;
+  clearTimeout(presenter.t); e.classList.remove('vue');
+  if (!j || j.nom === '?') return;
+  const m = maillotSur(j.m), nom = nomDe(j), equipe = j.e?.n || (nom ? '' : j.nom) || '';
+  e.innerHTML = `<span class="num" style="background:${m.c1};color:${m.c3}">${m.num}</span><span class="qui"><b>${echap(nom || 'N° ' + m.num)}</b>${equipe ? `<small>${echap(equipe)}</small>` : ''}</span>`;
+  void e.offsetWidth; e.classList.add('vue');
+  presenter.t = setTimeout(() => e.classList.remove('vue'), 2600);
+}
 function placer(tireur, gardien) {
   dernierPlacement = [tireur, gardien];
+  presenter(tireur);
   if (!window.S3 && window.activer3D) window.activer3D(); // la 3D est prête : elle prend le relais entre deux tirs
   if (window.S3) { window.S3.placer(tireur, gardien); $('annonce').className = 'annonce'; return; }
   for (const id of ['tireur', 'gardien', 'ballon', 'ombre', 'camera', 'impact', 'flash']) $(id).getAnimations().forEach((x) => x.cancel());
