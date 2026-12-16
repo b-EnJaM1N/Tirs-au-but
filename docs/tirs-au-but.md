@@ -254,6 +254,16 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   pendant 2,6 s. Séance à rallonge : les 5 tireurs reviennent dans le même ordre (comme jusqu'ici), en attendant la réponse du
   porteur du projet sur des joueurs 6, 7, 8…
 
+- **Séance à rallonge (16 décembre, décision du porteur du projet)** : on garde 5 tireurs, qui reviennent dans le même ordre.
+- **Menu et statistiques (16 décembre, demande du porteur du projet)** : menu du haut comme celui de HandSlam, « 🎮 Jouer »
+  (l'accueil, inchangé), « 👥 Amis » (défier un ami, code reçu, matchs en cours ; pastille rouge s'il y a un duel à jouer),
+  « 👕 Vestiaire ». Le Vestiaire montre d'abord les stats générales (matchs, victoires, défaites, tirs marqués, tirs arrêtés,
+  meilleure série et série en cours, victoires contre l'ordi et contre des amis, buts par match, où on tire et ce qu'on y
+  marque), puis une ligne par joueur (5 tireurs : buts sur tirs ; gardien : arrêts sur tirs subis) ; toucher un joueur ouvre
+  son réglage, « Maillot et équipe » ouvre le maillot. Les stats sont gardées sur le téléphone (`tab-stats`) ; chaque match
+  fini compte une fois (contre l'ordi, par code, en ligne, y compris les duels en ligne finis pendant l'absence du joueur,
+  vus dans la liste) ; un duel annulé ne compte pas ; les stats d'un joueur sont celles de sa place dans l'ordre des tirs.
+
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
 - Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).
