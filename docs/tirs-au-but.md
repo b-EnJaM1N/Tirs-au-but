@@ -311,6 +311,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   (lucarne) : le ballon passe juste à côté des gants au lieu de passer loin sous lui. Depuis l'étape 6, c'est seulement une
   animation : c'est toujours but.
 
+- **Règles validées (16 décembre)** : le porteur du projet a testé les trois règles simples et les niveaux : « Ça me paraît
+  bon ». **À reprendre ensuite : les animations, qu'il trouve faibles** (lesquelles et quoi améliorer : à préciser avec lui).
+
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
 - Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).
