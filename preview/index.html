@@ -1211,7 +1211,7 @@ async function demarrer() {
   const monde = new T.Scene();
   monde.background = new T.Color('#0b1220');
   monde.fog = new T.Fog('#0b1220', 40, 85);
-  const camera = new T.PerspectiveCamera(26, 3 / 3.7, .1, 200);
+  const camera = new T.PerspectiveCamera(30, 3 / 3.7, .1, 200); // 30° (avant 26°) : la cage entière avec de la marge (16 décembre)
   const CAM = { pos: new T.Vector3(.1, 2.6, 21), vise: new T.Vector3(0, -1.22, 0) };
 
   monde.add(new T.HemisphereLight('#d8e8ff', '#35512a', .9));
