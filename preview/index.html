@@ -272,6 +272,77 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .annonce.long { font-size: 52px; }
 .bandeau { background: var(--panneau); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .code { font: 600 13px/1.35 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; background: rgba(0,0,0,.3); border-radius: 10px; padding: 10px; user-select: all; -webkit-user-select: all; }
+/* Fiches de match (16 décembre, sur le modèle de la présentation de HandSlam) */
+.fiche { position: fixed; inset: 0; z-index: 15; overflow-y: auto; background: radial-gradient(120% 70% at 50% 0%, var(--nuit2), var(--nuit) 70%); }
+.fiche > div { max-width: 520px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); }
+.fi-ban { text-align: center; border-top: 2px solid rgba(255,255,255,.35); border-bottom: 2px solid rgba(255,255,255,.35); padding: 6px 0 5px; margin: 4px 0 16px; }
+.fi-ban b { display: block; font: 800 22px/1.1 var(--titre); letter-spacing: .12em; text-transform: uppercase; }
+.fi-ban small { color: var(--doux); font-size: 13px; }
+.fi-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 4px; }
+.fi-eq { text-align: center; min-width: 0; }
+.fi-rond { width: min(124px, 31vw); aspect-ratio: 1; border-radius: 50%; margin: 0 auto 10px; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #24415e, #0d1b2a); box-shadow: 0 0 0 4px var(--c), 0 0 30px color-mix(in srgb, var(--c) 45%, transparent); }
+.fi-rond svg { width: 72%; height: 72%; }
+.fi-nom { font: 800 27px/1 var(--titre); text-transform: uppercase; color: var(--c); word-break: break-word; }
+.fi-sous { font-size: 13px; color: #d8e2ec; margin-top: 4px; }
+.fi-bilan { font-size: 12px; color: var(--doux); margin-top: 2px; }
+.fi-vs { align-self: center; margin-top: -36px; font: 800 42px var(--titre); text-shadow: 0 0 18px rgba(255,255,255,.6); }
+.fi-lignes { margin-top: 18px; }
+.fi-ligne { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: center; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.fi-ligne:first-child { border-top: 1px solid rgba(255,255,255,.12); }
+.fi-ligne span { text-align: center; font: 700 26px var(--titre); font-variant-numeric: tabular-nums; position: relative; }
+.fi-ligne span:first-child { color: var(--cg); } .fi-ligne span:last-child { color: var(--cd); }
+.fi-ligne span:nth-child(2) { font: 500 12px var(--texte); color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
+.fi-ligne .mieux::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: -3px; height: 3px; border-radius: 2px; background: currentColor; }
+.fi-cle { text-align: center; color: #d8e2ec; font-size: 14px; margin: 14px 0; }
+.fi-bas { margin-top: auto; display: flex; gap: 10px; padding-top: 12px; }
+.fi-bas button { flex: 1; }
+.fi-compos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fi-compos h3 { margin: 0 0 8px; text-align: center; font: 800 20px/1.05 var(--titre); text-transform: uppercase; color: var(--c); word-break: break-word; }
+.fi-compos .fi-mini { width: 58px; height: 58px; display: block; margin: 0 auto 4px; }
+.fi-tir { display: flex; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
+.fi-tir .no { font: 800 21px var(--titre); width: 26px; text-align: center; flex: none; }
+.fi-tir .q { flex: 1; min-width: 0; } .fi-tir .q b { display: block; font: 700 17px/1.1 var(--titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fi-tir .q i { font-style: normal; color: var(--or); font-size: 12px; letter-spacing: -1px; }
+.fi-tir .pc2 { text-align: right; line-height: 1; flex: none; } .fi-tir .pc2 b { display: block; font: 800 19px var(--titre); color: var(--but); }
+.fi-tir .pc2 small { font-size: 11px; color: var(--doux); }
+.fi-tir.gk { background: rgba(47,143,70,.25); outline: 1px solid #2f8f46; }
+.fiche.anime .fi-ban { animation: fi-tombe .45s cubic-bezier(.2,.9,.3,1) both; }
+.fiche.anime .fi-eq:first-child { animation: fi-g .6s .3s cubic-bezier(.2,1.1,.3,1) both; }
+.fiche.anime .fi-eq:last-child { animation: fi-d .6s .55s cubic-bezier(.2,1.1,.3,1) both; }
+.fiche.anime .fi-vs { animation: fi-vs .45s 1s cubic-bezier(.2,1.7,.45,1) both; }
+.fiche.anime .fi-ligne, .fiche.anime .fi-tir { animation: fi-monte .35s calc(1.4s + var(--i) * .22s) both; }
+.fiche.anime.compos .fi-tir { animation-delay: calc(.1s + var(--i) * .07s); }
+.fiche.anime .fi-cle, .fiche.anime .fi-bas { animation: fi-monte .4s var(--fin, 2.6s) both; }
+.fiche.anime.compos .fi-bas { animation-delay: .5s; }
+@keyframes fi-tombe { from { transform: translateY(-30px); opacity: 0; } }
+@keyframes fi-g { from { transform: translateX(-60vw); opacity: 0; } }
+@keyframes fi-d { from { transform: translateX(60vw); opacity: 0; } }
+@keyframes fi-vs { from { transform: scale(3); opacity: 0; } }
+@keyframes fi-monte { from { transform: translateY(12px); opacity: 0; } }
+/* fiche d'après-match */
+.fin.fiche-fin { position: fixed; inset: 0; z-index: 15; overflow-y: auto; display: block; text-align: left; background: rgba(8,16,26,.97); animation: fi-monte .45s both; }
+.fin.fiche-fin > div { max-width: 520px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(18px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.fin h2 { text-align: center; font-size: 40px; }
+.ff-sous { text-align: center; color: var(--doux); font-size: 14px; margin-top: -6px; }
+.fin .score { text-align: center; font-size: 66px; }
+.fin .score small { display: block; font: 600 14px var(--texte); color: var(--doux); margin-top: 2px; }
+.ff-carte { background: var(--panneau); border-radius: 14px; padding: 10px 12px; }
+.ff-carte h3 { margin: 0 0 8px; font: 700 14px var(--titre); letter-spacing: 1px; color: var(--or); text-transform: uppercase; }
+.ff-tirs { display: grid; grid-template-columns: auto 1fr; gap: 7px 8px; align-items: center; }
+.ff-tirs b { font: 700 14px var(--titre); text-transform: uppercase; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ff-tirs div { display: flex; flex-wrap: wrap; gap: 5px; }
+.ff-p { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--titre); }
+.ff-p.b { background: var(--but); color: #06301a; } .ff-p.a { background: var(--rate); color: #fff; } .ff-p.p { background: #ff9f43; color: #111; } .ff-p.h { background: #7a8899; color: #fff; }
+.ff-leg { font-size: 11.5px; color: var(--doux); margin-top: 7px; display: flex; gap: 10px; flex-wrap: wrap; }
+.ff-chiffres { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px 8px; font-size: 15px; }
+.ff-chiffres span { font-weight: 600; } .ff-chiffres span:nth-child(3n+2) { text-align: center; color: var(--doux); font-weight: 400; font-size: 13px; }
+.ff-chiffres span:nth-child(3n) { text-align: right; } .ff-chiffres .mieux { color: var(--but); }
+.ff-hdm { display: flex; gap: 12px; align-items: center; }
+.ff-hdm svg { width: 56px; height: 56px; flex: none; }
+.ff-hdm b { display: block; font: 800 21px/1.1 var(--titre); text-transform: uppercase; }
+.ff-hdm small { color: var(--doux); font-size: 13.5px; }
 .fin { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .fin .score { font-size: 56px; }
 
@@ -395,6 +466,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <div class="presente" id="presente" aria-live="polite"></div>
   </div>
   <div class="fin" id="fin" hidden></div>
+  <div class="fiche" id="fiche" hidden role="dialog" aria-modal="true" aria-label="Avant le match"></div>
   <div class="bandeau" id="envoi" hidden></div>
 </section>
 
@@ -797,7 +869,7 @@ function brouiller(octets) { return octets.map((o, i) => o ^ CLE.charCodeAt(i % 
 function versCode(duel) {
   // v 1 : anciens duels à 3 zones ; v 2 : 5 zones (résultat recalculé à l'arrivée) ; v 3 : 5 zones, résultat gardé dans
   // chaque tir (fixé au plongeon, avec les niveaux du moment) et option « à armes égales »
-  const brut = JSON.stringify({ v: duel.zones === 5 ? 3 : 1, ...(duel.egal ? { eg: 1 } : {}), id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [-1, -1]), ...(t.r ? [t.r] : [])]) });
+  const brut = JSON.stringify({ v: duel.zones === 5 ? 3 : 1, ...(duel.egal ? { eg: 1 } : {}), id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}), ...(x.s ? { s: x.s } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [-1, -1]), ...(t.r ? [t.r] : [])]) });
   const octets = brouiller([...new TextEncoder().encode(brut)]);
   let bin = ''; octets.forEach((o) => { bin += String.fromCharCode(o); });
   return PREFIXE + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -815,7 +887,7 @@ function depuisCode(texte) {
     const centieme = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
     const tirs = o.t.map(([s, d, px, py, r]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null, ...(o.v === 3 && ['b', 'a', 'p', 'h'].includes(r) ? { r } : {}) }));
     if (!tirs.every((t, i) => zoneOk(t.s) && (zoneOk(t.d) || (t.d === null && i === tirs.length - 1)))) return null;
-    const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m), e: equipeSure(x.e) });
+    const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) });
     while (joueurs.length < 2) joueurs.push(null);
     const q = { id: o.id.slice(0, 16), zones, joueurs, tirs, egal: o.eg === 1 };
     if (zones === 5) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issue(t.s, t.d, ...jetsFixes(q.id, k), ...niveaux(q, k)); });
@@ -866,13 +938,13 @@ async function serveur(nom, args) {
   try { return await appel('/rest/v1/rpc/' + nom, args, await connecte()); }
   catch (e) { if (e.statut !== 401) throw e; session = { ...session, expires_at: 0 }; return appel('/rest/v1/rpc/' + nom, args, await connecte()); }
 }
-const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: moi.e } : {}) });
+const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: moi.e } : {}), s: resumeStats() });
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
   mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
-  joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e) }),
+  joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
 });
 let duelsEnLigne = lire('duels-en-ligne', []);
@@ -934,10 +1006,18 @@ function montrer(id) {
 
 /* ---------- Statistiques (16 décembre) : gardées sur le téléphone ; chaque match fini compte une fois ---------- */
 const statsVides = () => ({ ids: [], m: 0, v: 0, serie: 0, record: 0, ordi: [0, 0], amis: [0, 0], marques: 0, tirs: 0, encaisses: 0, subis: 0,
-  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rates: 0, arrets: 0 });
+  j: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], zones: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rates: 0, arrets: 0, serieD: 0, adv: {} });
 let stats = { ...statsVides(), ...lire('stats', {}) };
 while (stats.zones.length < 5) stats.zones.push([0, 0]); // stats d'avant les 5 zones
 stats.arrets ??= stats.subis - stats.encaisses; // (avant les 5 zones, un tir non marqué était toujours arrêté)
+stats.serieD ??= 0; stats.adv ??= {};
+// face-à-face : bilan contre chaque adversaire (un ami par son identifiant, un rival de l'ordi par son nom)
+const cleAdversaire = (p) => { const a = p.joueurs[1 - p.moi]; return !a ? null : p.mode === 'ordi' ? 'ordi:' + a.nom : a.u || null; };
+// mes stats en bref, envoyées avec mon profil (fiche d'avant-match de l'adversaire) : matchs, victoires, séries de victoires et
+// de défaites, tirs, buts, tirs subis, arrêts, puis tirs et buts de chacun des 5 tireurs
+const resumeStats = () => [stats.m, stats.v, stats.serie, stats.serieD, stats.tirs, stats.marques, stats.subis, stats.arrets, ...stats.j.flat()];
+const statsSures = (s) => (Array.isArray(s) && s.length === 18 && s.every((x) => Number.isInteger(x) && x >= 0 && x < 1e6) ? s : undefined);
+const lireResume = (s) => s && { m: s[0], v: s[1], serie: s[2], serieD: s[3], tirs: s[4], marques: s[5], subis: s[6], arrets: s[7], j: [0, 1, 2, 3, 4].map((i) => [s[8 + 2 * i], s[9 + 2 * i]]) };
 function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
   const id = (p.mode === 'ordi' ? 'o' : 'a') + p.id;
   if (!p.id || gagnant === null || gagnant === undefined || p.moi === null || stats.ids.includes(id)) return;
@@ -952,7 +1032,8 @@ function compterMatch(p, gagnant = bilan(p.tirs).gagnant) {
   }
   const gagne = gagnant === p.moi ? 1 : 0, mode = p.mode === 'ordi' ? stats.ordi : stats.amis;
   stats.m++; stats.v += gagne; mode[0]++; mode[1] += gagne;
-  stats.serie = gagne ? stats.serie + 1 : 0; stats.record = Math.max(stats.record, stats.serie);
+  stats.serie = gagne ? stats.serie + 1 : 0; stats.record = Math.max(stats.record, stats.serie); stats.serieD = gagne ? 0 : stats.serieD + 1;
+  const cle = cleAdversaire(p); if (cle) { const f = stats.adv[cle] ||= [0, 0]; f[gagne ? 0 : 1]++; }
   stats.ids.push(id); if (stats.ids.length > 500) stats.ids.shift();
   ecrire('stats', stats);
 }
@@ -1302,6 +1383,7 @@ async function partieOrdi() {
   const riv = RIVAUX[hasard(RIVAUX.length)];
   partie = { mode: 'ordi', zones: 5, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
   ouvrirMatch(`Contre l'ordi · ${riv.nom}`);
+  const p = partie; await presenterMatch(p); if (partie !== p) return;
   sifflet();
   while (!bilan(partie.tirs).fini && partie) {
     const k = partie.tirs.length, jeTire = k % 2 === 0;
@@ -1324,30 +1406,157 @@ async function partieOrdi() {
   if (partie) finDeMatch();
 }
 
+/* ---------- Fiches de match (16 décembre, demande du porteur du projet, sur le modèle de HandSlam) ----------
+   Avant le match : 1) le face-à-face (les deux maillots, VS, cinq lignes de stats) ; 2) la feuille de match (les compos dans
+   l'ordre de passage, étoiles et réussite de chaque joueur). Après le match : la fiche du match (tir par tir, chiffres, homme
+   du match). Contre l'ordi, chaque rival a des stats inventées, toujours les mêmes. */
+function statsOrdi(nom) {
+  const h = (i) => graine(nom + i), m = 18 + h(1) % 30, v = Math.round(m * (.42 + (h(2) % 25) / 100)), tirs = m * 5 + h(3) % 20;
+  const subis = m * 5 + h(4) % 20, j = [0, 1, 2, 3, 4].map((i) => { const t = m + h(10 + i) % 6; return [t, Math.round(t * (.66 + (h(20 + i) % 22) / 100))]; });
+  return { m, v, serie: h(5) % 3 ? h(6) % 4 : 0, serieD: 0, tirs, marques: Math.round(tirs * (.7 + (h(7) % 12) / 100)), subis, arrets: Math.round(subis * (.17 + (h(8) % 10) / 100)), j };
+}
+const statsDe = (p, i) => (i === p.moi ? stats : p.mode === 'ordi' ? statsOrdi(p.joueurs[i].nom) : lireResume(p.joueurs[i]?.s));
+// couleur d'une équipe : la plus vive de son maillot (une couleur trop sombre ne se lit pas sur le fond)
+function couleurEquipe(m) {
+  const lum = (c) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return [(r * 299 + g * 587 + b * 114) / 1000, Math.max(r, g, b) - Math.min(r, g, b)]; };
+  const ok = [m.c1, m.c2, m.c3].filter((c) => /^#[0-9a-f]{6}$/i.test(c || '')).map((c) => [c, ...lum(c)]).filter(([, l]) => l > 95);
+  ok.sort((a, b) => b[2] - a[2] || b[1] - a[1]);
+  return ok[0]?.[0] || '#f5f7fa';
+}
+const nomEquipe = (j) => j?.e?.n || j?.nom || 'Équipe';
+const pcNum = (a, b) => (b ? Math.round((100 * a) / b) : null);
+function lignesFace(p) {
+  const [g, d] = [p.moi, 1 - p.moi].map((i) => statsDe(p, i)), f = stats.adv[cleAdversaire(p)] || [0, 0];
+  const nombre = (label, a, b, suffixe = '') => ({ label, a: a === null || a === undefined ? '–' : a + suffixe, b: b === null || b === undefined ? '–' : b + suffixe, mieux: a === null || b === null || a === undefined || b === undefined || a === b ? null : a > b ? 'g' : 'd' });
+  const serie = (s) => (!s ? null : s.serie ? s.serie : s.serieD ? -s.serieD : 0);
+  const ser = [serie(g), serie(d)], texteSerie = (x) => (x === null ? '–' : x > 0 ? `${x} V` : x < 0 ? `${-x} D` : '–');
+  return [
+    nombre('Face-à-face', f[0], f[1]),
+    nombre('Victoires', g && pcNum(g.v, g.m), d && pcNum(d.v, d.m), ' %'),
+    nombre('Tirs réussis', g && pcNum(g.marques, g.tirs), d && pcNum(d.marques, d.tirs), ' %'),
+    nombre('Arrêts du gardien', g && pcNum(g.arrets, g.subis), d && pcNum(d.arrets, d.subis), ' %'),
+    { label: 'Série en cours', a: texteSerie(ser[0]), b: texteSerie(ser[1]), mieux: ser[0] === null || ser[1] === null || ser[0] === ser[1] ? null : ser[0] > ser[1] ? 'g' : 'd' },
+  ];
+}
+function presenterMatch(p) {
+  return new Promise((fini) => {
+    const el = $('fiche'), cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]), sts = cotes.map((i) => statsDe(p, i));
+    const coul = js.map((j) => couleurEquipe(maillotSur(j.m))), f = stats.adv[cleAdversaire(p)] || [0, 0];
+    const bandeau = p.mode === 'ordi' ? ['Contre l\'ordi', '5 tirs chacun, puis mort subite']
+      : ['Duel entre amis', `${p.enLigne ? 'En ligne' : 'Par codes'} · 5 tirs chacun${p.egal ? ' · à armes égales' : ''}`];
+    const bilanTxt = (s) => (s && s.m ? `${s.v} V – ${s.m - s.v} D · ${pcNum(s.v, s.m)} % de victoires` : 'Premier match');
+    const equipe = (j, s, c) => `<div class="fi-eq" style="--c:${c}"><div class="fi-rond">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' })}</div>
+      <div class="fi-nom">${echap(nomEquipe(j))}</div><div class="fi-sous">${j.u === 'ordi' ? 'L\'ordi' : echap(j.nom || '')}</div><div class="fi-bilan">${bilanTxt(s)}</div></div>`;
+    const face = () => {
+      const l = lignesFace(p);
+      el.classList.remove('compos');
+      el.innerHTML = `<div style="--cg:${coul[0]};--cd:${coul[1]};--fin:${1.5 + l.length * .22}s">
+        <div class="fi-ban"><b>${bandeau[0]}</b><small>${bandeau[1]}</small></div>
+        <div class="fi-top">${equipe(js[0], sts[0], coul[0])}<div class="fi-vs">VS</div>${equipe(js[1], sts[1], coul[1])}</div>
+        <div class="fi-lignes">${l.map((x, i) => `<div class="fi-ligne" style="--i:${i}"><span class="${x.mieux === 'g' ? 'mieux' : ''}">${x.a}</span><span>${x.label}</span><span class="${x.mieux === 'd' ? 'mieux' : ''}">${x.b}</span></div>`).join('')}</div>
+        <p class="fi-cle">${f[0] + f[1] ? `${f[0] + f[1] + 1}ᵉ face-à-face.` : 'Premier face-à-face.'} ${p.moi === 0 ? 'Tu tires en premier.' : `${echap(js[1].nom || 'Ton adversaire')} tire en premier.`}</p>
+        <div class="fi-bas"><button class="second" data-f="passer">Passer ⏭</button><button data-f="compos">Les compos ▸</button></div></div>`;
+    };
+    const compo = (j, s, c, i0) => {
+      const e = j.e || equipeParDefaut(j), etoiles = (n) => '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3);
+      const ligne = (n, i) => {
+        const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || 'Gardien' : (j.u !== 'ordi' && nomDe(q)) || `Tireur ${n + 1}`;
+        const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b><i>${etoiles(n)}</i></span>
+          <span class="pc2"><b>${t ? pcNum(b, t) + ' %' : '–'}</b><small>${n === 5 ? 'arrêts' : t ? `${b}/${t}` : ''}</small></span></div>`;
+      };
+      return `<div style="--c:${c}">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' }).replace('<svg', '<svg class="fi-mini"')}<h3>${echap(nomEquipe(j))}</h3>${[0, 1, 2, 3, 4, 5].map((n, k) => ligne(n, i0 + k)).join('')}</div>`;
+    };
+    const compos = () => {
+      el.classList.add('compos');
+      el.innerHTML = `<div><div class="fi-ban"><b>Feuille de match</b><small>Les tireurs, dans l'ordre de passage</small></div>
+        <div class="fi-compos">${compo(js[0], sts[0], coul[0], 0)}${compo(js[1], sts[1], coul[1], 1)}</div>
+        <div class="fi-bas"><button class="second" data-f="retour">◂ Retour</button><button data-f="go">C'est parti !</button></div></div>`;
+    };
+    const fermer = () => { el.hidden = true; el.innerHTML = ''; el.onclick = null; fini(); };
+    el.onclick = (e) => {
+      const b = e.target.closest('button[data-f]'); if (!b) return; audio();
+      ({ passer: fermer, go: fermer, compos, retour: face })[b.dataset.f]();
+    };
+    el.classList.toggle('anime', !calme);
+    face(); el.hidden = false; el.scrollTop = 0;
+    if (!calme) clameur();
+    el.querySelector('[data-f="compos"]').focus();
+  });
+}
+// un duel entre amis n'est présenté qu'une fois, quand on connaît l'adversaire
+const dejaPresente = (p) => (lire('presentes', []).includes(p.id));
+function marquerPresente(p) { const l = lire('presentes', []); l.push(p.id); while (l.length > 200) l.shift(); ecrire('presentes', l); }
+
+/* Fiche d'après-match : chiffres de l'équipe i (0 ou 1, place dans le duel) */
+function chiffresMatch(p, i) {
+  const mes = p.tirs.map((t, k) => ({ t, k })).filter(({ t, k }) => k % 2 === i && t.d !== null && t.d !== undefined);
+  const subis = p.tirs.filter((t, k) => k % 2 !== i && t.d !== null && t.d !== undefined);
+  const zones = [0, 0, 0, 0, 0]; mes.forEach(({ t }) => zones[t.s]++);
+  const pref = Math.max(...zones), z = zones.indexOf(pref);
+  return {
+    tirs: mes.length, buts: mes.filter(({ t }) => estBut(t)).length, lucarnes: mes.filter(({ t }) => LUCARNE[t.s]).length,
+    lucBut: mes.filter(({ t }) => LUCARNE[t.s] && estBut(t)).length, arrets: subis.filter((t) => resultat(t) === 'a').length,
+    rates: mes.filter(({ t }) => ['p', 'h'].includes(resultat(t))).length, zone: mes.length && pref > 1 && zones.filter((x) => x === pref).length === 1 ? ZONES_COURT[z] : 'Variée', mes,
+  };
+}
+function hommeDuMatch(p, g) {
+  const c = chiffresMatch(p, g), dernierBut = [...c.mes].reverse().find(({ t }) => estBut(t));
+  const decisif = dernierBut && dernierBut.k === Math.max(...c.mes.map(({ k }) => k)) ? dernierBut.k : null;
+  const cands = [{ n: 'g', score: c.arrets * 1.6, texte: `${c.arrets} arrêt${c.arrets > 1 ? 's' : ''}` }];
+  for (let n = 0; n < 5; n++) {
+    const siens = c.mes.filter(({ k }) => Math.floor(k / 2) % 5 === n), buts = siens.filter(({ t }) => estBut(t));
+    if (!buts.length) continue;
+    const luc = buts.filter(({ t }) => LUCARNE[t.s]).length, dec = buts.some(({ k }) => k === decisif);
+    cands.push({ n, score: buts.length + luc * .3 + (dec ? 1.2 : 0), texte: `${buts.length} but${buts.length > 1 ? 's' : ''}${dec ? (buts.length > 1 ? ', dont le tir décisif' : ', le tir décisif') : luc ? `, dont ${luc} en lucarne` : ''}` });
+  }
+  cands.sort((a, b) => b.score - a.score);
+  const h = cands[0], j = equipier(p.joueurs[g], h.n);
+  const nom = p.joueurs[g].u === 'ordi' ? '' : nomDe(j);
+  return { j, nom: h.n === 'g' ? nom || 'Le gardien' : nom || `Le n° ${maillotSur(j.m).num}`, texte: h.texte };
+}
+function ficheFin(p) {
+  const b = bilan(p.tirs), g = b.gagnant, gagne = g === p.moi, cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]);
+  const ch = cotes.map((i) => chiffresMatch(p, i)), noms = js.map((j) => echap(nomEquipe(j)));
+  const pastille = (t) => { const r = resultat(t); return `<span class="ff-p ${r === 'b' ? 'b' : r}">${{ b: '✓', a: '✕', p: 'P', h: '↑' }[r]}</span>`; };
+  const ligne = (label, a, b, plusGrand = true) => { const m = a === b || typeof a !== 'number' ? null : (a > b) === plusGrand ? 0 : 1; return `<span class="${m === 0 ? 'mieux' : ''}">${a}${label.endsWith('%') ? ' %' : ''}</span><span>${label.replace(/ ?%$/, '')}</span><span class="${m === 1 ? 'mieux' : ''}">${b}${label.endsWith('%') ? ' %' : ''}</span>`; };
+  const h = g === null ? null : hommeDuMatch(p, g);
+  const pris = b.pris[0];
+  return `<div>
+    <h2>${gagne ? 'Victoire !' : 'Défaite…'}</h2>
+    <p class="ff-sous">${noms[0]} – ${noms[1]}${pris > 5 ? ' · mort subite' : ''}</p>
+    <div class="score">${b.buts[p.moi]} – ${b.buts[1 - p.moi]}${pris > 5 ? `<small>après ${pris} tirs chacun</small>` : ''}</div>
+    <div class="ff-carte"><h3>Tir par tir</h3><div class="ff-tirs">${cotes.map((i, c) => `<b>${noms[c]}</b><div>${ch[c].mes.map(({ t }) => pastille(t)).join('')}</div>`).join('')}</div>
+      <div class="ff-leg"><span>✓ but</span><span>✕ arrêté</span><span>P poteau</span><span>↑ au-dessus</span></div></div>
+    <div class="ff-carte"><h3>Les chiffres du match</h3><div class="ff-chiffres">
+      ${ligne('Tirs marqués %', pcNum(ch[0].buts, ch[0].tirs) ?? 0, pcNum(ch[1].buts, ch[1].tirs) ?? 0)}
+      <span>${ch[0].lucBut} / ${ch[0].lucarnes}</span><span>Lucarnes réussies</span><span>${ch[1].lucBut} / ${ch[1].lucarnes}</span>
+      ${ligne('Arrêts', ch[0].arrets, ch[1].arrets)}${ligne('Tirs à côté', ch[0].rates, ch[1].rates, false)}
+      <span>${ch[0].zone}</span><span>Zone préférée</span><span>${ch[1].zone}</span></div></div>
+    ${h ? `<div class="ff-carte"><h3>Homme du match</h3><div class="ff-hdm">${svgMaillot(maillotSur(h.j.m), { dos: true, nom: '' })}<div><b>${echap(h.nom)}</b><small>${echap(nomEquipe(p.joueurs[g]))} · ${h.texte}</small></div></div></div>` : ''}
+    <div class="ligne" style="width:100%"><button class="second" id="f-accueil">Accueil</button><button id="f-revanche">Revanche</button></div>
+  </div>`;
+}
+
 function ouvrirMatch(titre) {
   montrer('match'); $('j-mode').textContent = titre;
-  $('envoi').hidden = true; $('fin').hidden = true; $('scene').hidden = false;
+  $('envoi').hidden = true; $('fin').hidden = true; $('fiche').hidden = true; $('scene').hidden = false; $('match').append($('envoi'));
   placer(...acteurs(partie, partie.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
   tableau();
 }
 
 function finDeMatch() {
-  const p = partie, b = bilan(p.tirs), gagne = b.gagnant === p.moi, adv = nomDe(p.joueurs[1 - p.moi]);
-  const mien = b.buts[p.moi], sien = b.buts[1 - p.moi];
+  const p = partie, gagne = bilan(p.tirs).gagnant === p.moi;
   consigne(''); sifflet(); setTimeout(sifflet, 380);
   if (gagne) { clameur(); vibrer([60, 60, 120]); }
-  $('fin').hidden = false;
-  $('fin').innerHTML = `<h2>${gagne ? 'Victoire !' : 'Défaite…'}</h2>
-    <div class="score">${mien} – ${sien}</div>
-    <p class="doux">${gagne ? `Tu bats ${echap(adv)}` : `${echap(adv)} gagne cette fois`}${b.pris[0] > 5 ? ', en mort subite' : ''}.</p>
-    <div class="ligne" style="width:100%"><button class="second" id="f-accueil">Accueil</button><button id="f-revanche">Revanche</button></div>`;
+  $('fin').hidden = false; $('fin').classList.add('fiche-fin'); $('fin').innerHTML = ficheFin(p); $('fin').scrollTop = 0;
   compterMatch(p);
   $('f-accueil').addEventListener('click', () => accueil());
   $('f-revanche').addEventListener('click', () => (p.mode === 'ordi' ? partieOrdi() : nouveauDuel()));
   if (p.mode === 'ami') {
     rangerDuel(p);
     // Seul celui qui a plongé le dernier doit prévenir l'autre ; l'autre a déjà le résultat.
-    if (1 - ((p.tirs.length - 1) % 2) === p.moi) montrerEnvoi(true);
+    if (1 - ((p.tirs.length - 1) % 2) === p.moi) { montrerEnvoi(true); $('fin').firstElementChild.insertBefore($('envoi'), $('fin').querySelector('.ligne')); }
   }
 }
 
@@ -1380,6 +1589,7 @@ function ouvrirCode(texte) {
 async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
   ouvrirMatch(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.egal ? ' · à armes égales' : ''}`);
+  if (p.joueurs[1 - p.moi] && p.id && !bilan(p.tirs).fini && !p.fini && !dejaPresente(p)) { marquerPresente(p); await presenterMatch(p); if (partie !== p) return; }
   const k = p.tirs.length, dernier = p.tirs[k - 1];
   if (p.enLigne && p.fini && !bilan(p.tirs).fini) { // délai de 24 h dépassé
     const gagne = p.gagnant === p.moi; compterMatch(p, p.gagnant);
