@@ -230,6 +230,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   plus de muscle et de corpulence (réglages `muscle` 0,85 et `poids` -0,45 vers « maxweight » dans la construction ;
   avant : 0,35 et 0,2 vers « minweight »), mêmes proportions, même taille (1,84 m) : buste et cuisses environ 12 % plus
   épais. **Gardien agrandi de 12 %** (environ 2,06 m ; la cage est à l'échelle réelle, 7,32 m × 2,44 m).
+- **Caméra du match reculée (16 décembre, demande du porteur du projet)** : champ de 30° au lieu de 26°, la cage entière
+  avec de la marge de chaque côté ; les cases de visée suivent la cage.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
