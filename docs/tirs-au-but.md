@@ -216,6 +216,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     « 🟢 Bob est là : vous jouez en direct », et « il est là » dans « Matchs en cours » (liste rafraîchie toutes les 10 s).
     Un tir déjà montré n'est pas rejoué (`vus` sur le téléphone). Les étapes SQL se collent **dans l'ordre** (recoller
     l'étape 1 après la 2 enlèverait la présence : recoller alors la 2).
+- **Affiche de l'accueil (16 décembre, choix du porteur du projet : « le face-à-face du penalty » + « de nuit sous les
+  projecteurs »)** : vue de loin à longue focale, derrière son joueur (dos, nom et numéro), ballon au point de penalty,
+  gardien adverse accroupi sur sa ligne ; ciel de nuit, projecteurs (contre-jour sur le tireur), public dans l'ombre, flashs
+  d'appareils photo, coins assombris. Une image fixe, dessinée avec le moteur du match, qui reprend ensuite son éclairage
+  de jour.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
