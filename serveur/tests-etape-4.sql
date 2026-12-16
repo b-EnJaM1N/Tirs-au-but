@@ -9,10 +9,10 @@ begin if not coalesce(c, false) then raise exception 'ÉCHEC : %', m; end if; ra
 reset role;
 -- les règles, une par une (mêmes cas que dans le jeu)
 select pg_temp.ok(tab_issue(1, 1, .9, .9) = 'a' and tab_issue(1, 0, .5, .01) = 'b' and tab_issue(1, 3, .5, .01) = 'b', 'milieu');
-select pg_temp.ok(tab_issue(0, 0, .5, .9) = 'a' and tab_issue(0, 3, .5, .2) = 'a' and tab_issue(0, 3, .5, .5) = 'b'
-  and tab_issue(0, 4, .5, .2) = 'b' and tab_issue(2, 4, .5, .2) = 'a', 'bas');
+select pg_temp.ok(tab_issue(0, 0, .5, .9) = 'a' and tab_issue(0, 3, .5, .2) = 'b' and tab_issue(0, 3, .5, .5) = 'b'
+  and tab_issue(0, 4, .5, .2) = 'b' and tab_issue(2, 4, .5, .2) = 'b', 'bas');
 select pg_temp.ok(tab_issue(3, 0, .1, .3) = 'p' and tab_issue(3, 0, .1, .6) = 'h' and tab_issue(3, 3, .5, .5) = 'a'
-  and tab_issue(3, 3, .5, .6) = 'b' and tab_issue(3, 0, .5, .05) = 'a' and tab_issue(3, 2, .5, .05) = 'b' and tab_issue(4, 1, .5, .01) = 'b', 'lucarne');
+  and tab_issue(3, 3, .5, .6) = 'b' and tab_issue(3, 0, .5, .05) = 'b' and tab_issue(3, 2, .5, .05) = 'b' and tab_issue(4, 1, .5, .01) = 'b', 'lucarne');
 select pg_temp.ok(tab_but('{"s": 0, "d": 1}') and not tab_but('{"s": 0, "d": 0}') and not tab_but('{"s": 3, "d": 1, "r": "h"}'), 'but : ancien et nouveau tir');
 select pg_temp.ok(tab_bilan('[{"s":3,"d":1,"r":"p"},{"s":0,"d":1,"r":"b"}]') is null, 'bilan avec résultats');
 -- un nouveau duel a 5 zones, le résultat est fixé au plongeon

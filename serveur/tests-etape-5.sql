@@ -9,7 +9,7 @@ begin if not coalesce(c, false) then raise exception 'ÉCHEC : %', m; end if; ra
 reset role;
 select pg_temp.ok(tab_issue(3, 0, .2, .9, 1, 3) = 'h' and tab_issue(3, 0, .2, .9, 3, 3) = 'b' and tab_issue(3, 0, .1, .9, 5, 3) = 'b', 'tireur : lucarne ratée selon son niveau');
 select pg_temp.ok(tab_issue(3, 3, .9, .6, 3, 5) = 'a' and tab_issue(3, 3, .9, .6, 3, 3) = 'b' and tab_issue(3, 3, .9, .45, 3, 1) = 'b', 'gardien : lucarne arrêtée selon son niveau');
-select pg_temp.ok(tab_issue(0, 3, .5, .4, 3, 5) = 'a' and tab_issue(0, 3, .5, .4, 3, 3) = 'b', 'gardien : tir en bas, plongé en haut du même côté');
+select pg_temp.ok(tab_issue(0, 3, .5, .01, 3, 5) = 'b', 'gardien : tir en bas, plongé en haut du même côté (but depuis l''étape 6)');
 select pg_temp.ok(tab_issue(3, 3, .9, .5) = tab_issue(3, 3, .9, .5, 3, 3), 'sans niveaux : niveau 3');
 select pg_temp.ok(tab_profil('{"e":{"n":"X","j":[["",1,1,0,0,0,0,5],["",1,1,0,0,0,0,5],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2]]}}')
   #>> '{e,j,0,7}' = '5', '18 points : niveaux gardés');

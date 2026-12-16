@@ -287,17 +287,29 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   « tirs arrêtés » ne compte que les vrais arrêts.
 - **Niveaux des joueurs (16 décembre, demande du porteur du projet)** : chaque joueur (5 tireurs et le gardien) a de 1 à 5
   étoiles, réglées dans « Mon équipe » (onglet Joueurs) avec **18 points à répartir** (tous à 3 au départ : pour en monter
-  un, il faut en baisser un autre ; une équipe qui dépasse 18 repasse à 3 partout). Tireur : lucarne ratée 1 fois sur 4
-  (1★), 5, 6 (3★), 8, 12 (5★). Gardien : lucarne devinée arrêtée 40 / 47 / 55 / 62 / 70 % ; plongé en bas du même côté
-  sur une lucarne 4 / 7 / 10 / 13 / 16 % ; plongé dans la lucarne du même côté sur un tir en bas 18 / 24 / 30 / 36 / 42 %.
-  À 3★ partout, les règles des 5 zones ci-dessus. Calcul dans `issue(s, d, r1, r2, nt, ng)` du jeu et `tab_issue` du serveur
-  (vérifiés identiques sur 48 125 cas). Niveau gardé en 8e valeur de chaque joueur de l'équipe.
+  un, il faut en baisser un autre ; une équipe qui dépasse 18 repasse à 3 partout). Niveau gardé en 8e valeur de chaque
+  joueur de l'équipe.
+- **Trois règles simples (16 décembre, choix du porteur du projet, remplacent celles des 5 zones ci-dessus)** :
+  1) lucarne ratée (poteau ou au-dessus) 1 fois sur 4 / 5 / 6 / 8 / 10 selon le niveau du tireur (1★ à 5★) ;
+  2) lucarne devinée : arrêtée 35 / 45 / 55 / 65 / 75 % du temps selon le niveau du gardien ;
+  3) bas ou milieu deviné : toujours arrêté. Tout le reste est but (plus de demi-arrêts « même côté, mauvaise hauteur »).
+  Calcul dans `issue(s, d, r1, r2, nt, ng)` du jeu et `tab_issue` du serveur
+  ([`serveur/etape-6-regles-simples.sql`](../serveur/etape-6-regles-simples.sql), tests `tests-etape-6.sql`), vérifiés
+  identiques sur 48 125 cas. Pourquoi le gardien peut arrêter une lucarne devinée : sinon tirer toujours en lucarne serait
+  une méthode gagnante (90 % de buts à 5★). Pourquoi pas 1 sur 3 à 1★ : la lucarne n'aurait plus aucun intérêt.
+  **Pas de méthode gagnante** : le jeu est une devinette ; contre un ami, une manie se punit (que des lucarnes à 5★ : 65 %
+  de buts contre un gardien qui s'adapte, contre 78 % en variant). L'ordi joue le « mélange optimal » (`melangeOptimal` :
+  équilibre calculé pour les niveaux en présence ; avec lui, toutes les zones rapportent autant, on ne peut pas l'exploiter ;
+  il ne retient plus les habitudes du joueur). Buts marqués quand chacun joue au mieux : tireur 1★ 72 % (gardien 1★) à 71 %
+  (gardien 5★), 3★ 78 à 75 %, 5★ 83 à 78 % ; 3★ contre 3★ : 76,5 %. Toutes les répartitions des 18 points ont été testées
+  contre une équipe tout à 3★ : la meilleure ne rapporte que +0,03 but par séance de 5 tirs.
   **« À armes égales »** : case dans l'écran Amis (retenue sur le téléphone) ; le duel se joue alors avec tout le monde à 3★
   (titre « · à armes égales »). Serveur : [`serveur/etape-5-niveaux.sql`](../serveur/etape-5-niveaux.sql) (colonne `egal`,
   niveaux lus dans l'équipe au plongeon), tests `tests-etape-5.sql` ; duels par code : version 3 des codes (`eg:1`).
 - **Plongeon « juste à côté » (16 décembre, demande du porteur du projet)** : quand le gardien part du bon côté mais à la
   mauvaise hauteur, il ne plonge plus vers son coin mais vers le ballon, un peu au-dessus (tir en bas) ou un peu en dessous
-  (lucarne) : le ballon passe juste à côté des gants au lieu de passer loin sous lui.
+  (lucarne) : le ballon passe juste à côté des gants au lieu de passer loin sous lui. Depuis l'étape 6, c'est seulement une
+  animation : c'est toujours but.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.

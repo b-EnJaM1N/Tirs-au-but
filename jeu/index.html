@@ -426,20 +426,25 @@ const MOTIFS = [
 const ZONES = ['en bas à gauche', 'au milieu', 'en bas à droite', 'dans la lucarne gauche', 'dans la lucarne droite'];
 const ZONES_COURT = ['Bas gauche', 'Milieu', 'Bas droite', 'Lucarne gauche', 'Lucarne droite'];
 const COTE = [-1, 0, 1, -1, 1], LUCARNE = [false, false, false, true, true];
-/* Niveaux (choix du 16 décembre) : de 1 à 5 étoiles, nt pour le tireur, ng pour le gardien (3 : les règles ci-dessus).
-   Tireur : lucarne ratée 1 fois sur 4 (1★) … 1 fois sur 12 (5★). Gardien qui a deviné la lucarne : 40 % (1★) … 70 % (5★) ;
-   plongé en bas du même côté : 4 … 16 % ; plongé dans la lucarne du même côté sur un tir en bas : 18 … 42 %. */
-const RATE_LUCARNE = [.25, .2, 1 / 6, .125, 1 / 12], ARRET_LUCARNE = [.4, .47, .55, .62, .7];
-const ARRET_LUCARNE_BAS = [.04, .07, .1, .13, .16], ARRET_BAS_HAUT = [.18, .24, .3, .36, .42];
+/* Règles (choix du 16 décembre, trois règles simples) ; niveaux de 1 à 5 étoiles, nt pour le tireur, ng pour le gardien.
+   1) Lucarne ratée (poteau ou au-dessus) 1 fois sur 4 (1★), 5, 6, 8, 10 (5★).
+   2) Lucarne devinée : arrêtée 35 % (1★), 45, 55, 65, 75 % (5★) du temps.
+   3) Bas ou milieu deviné : toujours arrêté. Tout le reste est but. */
+const RATE_LUCARNE = [1 / 4, 1 / 5, 1 / 6, 1 / 8, 1 / 10], ARRET_LUCARNE = [.35, .45, .55, .65, .75];
 function issue(s, d, r1, r2, nt = 3, ng = 3) {
-  const t = nt - 1, g = ng - 1;
   if (LUCARNE[s]) {
-    if (r1 < RATE_LUCARNE[t]) return r2 < .4 ? 'p' : 'h';
-    if (d === s) return r2 < ARRET_LUCARNE[g] ? 'a' : 'b';
-    return COTE[d] === COTE[s] && r2 < ARRET_LUCARNE_BAS[g] ? 'a' : 'b';
+    if (r1 < RATE_LUCARNE[nt - 1]) return r2 < .4 ? 'p' : 'h';
+    return d === s && r2 < ARRET_LUCARNE[ng - 1] ? 'a' : 'b';
   }
-  if (d === s) return 'a';
-  return s !== 1 && LUCARNE[d] && COTE[d] === COTE[s] && r2 < ARRET_BAS_HAUT[g] ? 'a' : 'b';
+  return d === s ? 'a' : 'b';
+}
+/* Le « mélange optimal » (équilibre de ce jeu de devinette) pour un tireur de niveau nt et un gardien de niveau ng : avec
+   lui, aucune façon de tirer ou de plonger ne rapporte plus qu'une autre, donc pas de méthode gagnante contre l'ordi.
+   q = chance qu'une lucarne devinée et cadrée soit arrêtée ; v = buts marqués (tous les tirs du tireur reviennent à v). */
+function melangeOptimal(nt = 3, ng = 3) {
+  const c = 1 - RATE_LUCARNE[nt - 1], a = ARRET_LUCARNE[ng - 1], q = c * a;
+  const k = 1 / (3 + 2 / q), v = (2 + 2 / a) / (3 + 2 / (a * c));
+  return { tir: [k, k, k, k / q, k / q], plongeon: [1 - v, 1 - v, 1 - v, (1 - v / c) / a, (1 - v / c) / a], v };
 }
 // niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales »)
 const BUDGET = 18;
@@ -1073,7 +1078,7 @@ function dessinerJoueurs() {
   $('j-niv').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-niv="${n}" class="${n <= x[7] ? 'pleine' : ''}" aria-label="Niveau ${n}" aria-pressed="${n === x[7]}"${n - x[7] > libres ? ' disabled' : ''}>★</button>`).join('');
   $('j-niv-effet').textContent = gardien
     ? `Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`
-    : `Lucarne ratée ${['1 fois sur 4', '1 fois sur 5', '1 fois sur 6', '1 fois sur 8', '1 fois sur 12'][x[7] - 1]}.`;
+    : `Lucarne ratée ${['1 fois sur 4', '1 fois sur 5', '1 fois sur 6', '1 fois sur 8', '1 fois sur 10'][x[7] - 1]}.`;
   boutons('j-t', TAILLES.map((t, i) => `${t} · ${gardien ? ['1,98', '2,06', '2,14'][i] : ['1,62', '1,69', '1,76'][i]}`), x[1], 'tail');
   boutons('j-c', CORPULENCES, x[2], 'corp');
   boutons('j-co', COIFFURES_NOMS, x[3], 'coif');
@@ -1286,16 +1291,8 @@ async function jouerTir(k) {
   tableau();
   return but;
 }
-/* L'ordi : il retient un peu les habitudes du joueur. */
+/* L'ordi joue le mélange optimal pour les niveaux en présence (voir melangeOptimal). */
 function auPoids(poids) { let x = Math.random() * poids.reduce((a, b) => a + b, 0), i = 0; while ((x -= poids[i]) > 0 && i < poids.length - 1) i++; return i; }
-// le gardien de l'ordi plonge le plus souvent en bas, parfois dans la lucarne ; une fois sur deux, vers la zone préférée du joueur
-function choixOrdi(historique) {
-  if (historique.length < 2 || Math.random() < .5) return auPoids([.24, .24, .24, .14, .14]);
-  const compte = [0, 0, 0, 0, 0]; historique.slice(-6).forEach((z) => { compte[z]++; });
-  const max = Math.max(...compte); const favoris = [0, 1, 2, 3, 4].filter((z) => compte[z] === max);
-  return favoris[hasard(favoris.length)];
-}
-const tirOrdi = () => auPoids([.24, .18, .24, .17, .17]);
 async function messageMortSubite() {
   const p = partie;
   if (p.tirs.length === 10 && !bilan(p.tirs).fini) { consigne('Mort subite !', 'Un tir chacun : le premier qui fait la différence gagne.'); await annonce('MORT SUBITE', 'o', 1400); }
@@ -1309,17 +1306,17 @@ async function partieOrdi() {
   while (!bilan(partie.tirs).fini && partie) {
     const k = partie.tirs.length, jeTire = k % 2 === 0;
     placer(...acteurs(partie, k));
-    const mesTirs = partie.tirs.filter((_, i) => i % 2 === 0).map((t) => t.s);
+    const [nt, ng] = niveaux(partie, k), m = melangeOptimal(nt, ng);
     if (jeTire) {
       consigne('À toi de tirer', 'Touche la cage là où tu veux tirer, vite !');
       const s = await choisirZone(); if (!partie) return;
-      const d = choixOrdi(mesTirs);
-      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random(), ...niveaux(partie, k)) });
+      const d = auPoids(m.plongeon);
+      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random(), nt, ng) });
     } else {
       consigne(`${partie.joueurs[1].nom} va tirer`, 'Touche la cage là où tu plonges.');
       const d = await choisirZone(); if (!partie) return;
-      const s = tirOrdi();
-      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random(), ...niveaux(partie, k)) });
+      const s = auPoids(m.tir);
+      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random(), nt, ng) });
     }
     consigne(''); await jouerTir(k); if (!partie) return;
     await messageMortSubite();
