@@ -332,7 +332,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   avec un abonnement d'un mois. Il demande d'abord un temps de réflexion.
 - **Fiche de match et « Une » (demande du 16 décembre)** : avant le match, une fiche avec le nom des équipes, leurs stats,
   la compo (5 tireurs, niveaux) ; après le match, une fiche de stats du match et peut-être une « Une » de journal.
-  Proposition faite, en attente de ses choix.
+  Maquettes faites. Avant-match en deux panneaux, sur le modèle de la présentation de HandSlam (sa demande) : 1) face-à-face
+  (bandeau, deux maillots en grand, VS, 5 lignes : face-à-face, % victoires, % tirs réussis, % arrêts, série) ; 2) feuille
+  de match (compos dans l'ordre de passage, étoiles et % de réussite de chaque joueur, gardien : % d'arrêts). Fiche
+  d'après-match et Une validées telles que maquettées. Nom du journal et titres de la Une : à valider.
+- **Célébration collective après une victoire (demande du 16 décembre)** : propositions faites, en attente de son choix.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
