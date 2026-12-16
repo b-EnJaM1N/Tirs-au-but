@@ -343,7 +343,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   `resumeStats`), gardées par le serveur ([`serveur/etape-8-fiches.sql`](../serveur/etape-8-fiches.sql), tests
   `tests-etape-8.sql`) et par les codes. Contre l'ordi, stats inventées et fixes pour chaque rival (`statsOrdi`).
   Face-à-face : bilan contre chaque adversaire, gardé sur le téléphone (`stats.adv`), à partir du 16 décembre.
-- **Célébration collective après une victoire (demande du 16 décembre)** : propositions faites, en attente de son choix.
+- **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
+  même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
+  dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
+  épaules et sautent ensemble en tournant. La caméra recule et monte. Le gardien héros se relève d'abord. Pas de
+  célébration collective si l'appareil demande moins d'animations.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.

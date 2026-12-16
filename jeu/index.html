@@ -1318,7 +1318,10 @@ async function jouerTir(k) {
     const r = resultat(t), but = r === 'b';
     await window.S3.tir({ s: t.s, d: t.d, r, frappe, p: t.p, zones: p.zones });
     // gestes des joueurs (célébration ou dépit), en même temps que l'annonce ; plus marqués sur le tir de la victoire
-    const geste = window.S3.reaction ? window.S3.reaction(but, bilan(p.tirs.slice(0, k + 1)).fini, r !== 'a') : null;
+    const fin = bilan(p.tirs.slice(0, k + 1));
+    // tir de la victoire : les coéquipiers du héros (le buteur, ou le gardien du dernier tir manqué) viennent fêter avec lui
+    const heros = but ? Math.floor(k / 2) % 5 : 'g', equipe = fin.fini ? [0, 1, 2, 3, 4, 'g'].filter((x) => x !== heros).map((x) => equipier(p.joueurs[fin.gagnant], x)) : null;
+    const geste = window.S3.reaction ? window.S3.reaction(but, fin.fini, r !== 'a', equipe) : null;
     if (but) { if (!calme) anime($('flash'), [{ opacity: .45 }, { opacity: 0 }], { duration: 350 }); clameur(); vibrer(60); await annonce('BUT !', 'b'); }
     else { oh(); vibrer([30, 40, 30]); await annonce(ANNONCES[r], r === 'a' ? 'r' : 'r long'); }
     if (geste) await geste;
@@ -2320,12 +2323,66 @@ async function demarrer() {
   }
   function auHasard(liste) { const v = Object.values(liste); return v[Math.floor(Math.random() * v.length)]; }
   /* Après le tir : le tireur se retourne (à demi s'il a raté) et fait son geste ; le gardien qui a arrêté lève le poing. */
-  function reaction(but, fin, rate) { // rate : le tir n'a pas été arrêté (but, poteau ou au-dessus)
+  /* Célébration collective après la victoire (choix du 16 décembre : « la ruée qui finit en cercle ») : les cinq coéquipiers
+     accourent vers le héros (le buteur du tir de la victoire, ou le gardien qui a arrêté le dernier tir), puis tous se
+     tiennent par les épaules et sautent ensemble en tournant. La caméra recule et monte pour voir toute l'équipe. */
+  let equipiers = [];
+  const BRAS_LEVES = [['upperarm_l', V(.5, .85, .15)], ['lowerarm_l', V(.35, .93, .1)], ['upperarm_r', V(-.5, .85, .15)], ['lowerarm_r', V(-.35, .93, .1)]];
+  const EPAULES = [['spine_01', V(0, 1, .12)], ['upperarm_l', V(.82, .22, .53)], ['lowerarm_l', V(.8, .12, .58)], ['upperarm_r', V(-.82, .22, .53)], ['lowerarm_r', V(-.8, .12, .58)]];
+  async function celebrationCollective(h, equipe, perso) {
+    const R = 1.05, ecart = 2 * Math.PI / 6;
+    h.racine.updateMatrixWorld(true);
+    const P = h.os.pelvis.getWorldPosition(new T.Vector3()), C = new T.Vector3(P.x, 0, P.z + R); // le héros au fond du cercle, face à la caméra
+    const place = (i, a = 0) => { const th = Math.PI + i * ecart + a; return [C.x + R * Math.sin(th), C.z + R * Math.cos(th), th + Math.PI]; };
+    // les coéquipiers arrivent de derrière la caméra, des deux côtés
+    equipiers = equipe.map((j, i) => {
+      const o = joueurModele(j, /·g$/.test(j.u || '')), [x, z] = place(i + 1), cote = x >= C.x ? 1 : -1;
+      o.depart = new T.Vector3(C.x + cote * (3 + (i % 3) * 1.6), 0, C.z + 10 + (i * 1.3) % 3.5); o.but = new T.Vector3(x, 0, z);
+      o.racine.position.copy(o.depart); o.racine.rotation.y = Math.atan2(x - o.depart.x, z - o.depart.z); o.retard = .15 + (i * .17) % .5;
+      o.jouer('Sprint_Loop', 0); o.geste = { pose: BRAS_LEVES, poings: 'lr', e: 0 }; monde.add(o.racine); return o;
+    });
+    const camDepart = camera.position.clone(), camPos = new T.Vector3(C.x * .6, 4.3, C.z + 9.5), vise = new T.Vector3(C.x, .9, C.z - .2);
+    const viseDepart = CAM.vise.clone();
+    const tous = () => [h, ...equipiers];
+    // 1) la ruée (le héros fait sa propre fête pendant ce temps)
+    const debout = h === gardien ? tache(.6, (x) => { // le gardien se relève
+      if (x < .02) { h.jouer('Idle_Loop', .3); h.geste = null; }
+      if (h.plonge) h.plonge.e = 1 - lisse(x);
+      h.racine.rotation.z *= 1 - lisse(x); h.racine.position.x += (P.x - h.racine.position.x) * lisse(x); h.racine.position.y *= 1 - lisse(x);
+      if (x >= 1) h.plonge = null;
+    }) : null;
+    await tache(2.6, (x) => {
+      const s = x * 2.6, k = lisse(Math.min(1, s / 1.4));
+      camera.position.lerpVectors(camDepart, camPos, k); camera.lookAt(viseDepart.clone().lerp(vise, k));
+      for (const o of equipiers) {
+        const u = Math.min(1, Math.max(0, (s - o.retard) / (2.6 - o.retard - .25))); // vitesse de course constante
+        o.racine.position.lerpVectors(o.depart, o.but, u);
+        if (u >= 1 && !o.arrive) { o.arrive = true; o.jouer('Idle_Loop', .25); }
+        o.geste.e = .85 * Math.min(1, s * 2);
+      }
+    });
+    if (debout) await debout;
+    await perso;
+    // 2) le cercle : chacun se tourne vers le centre, bras sur les épaules des voisins, et tout le monde saute en tournant
+    const r0 = tous().map((o) => o.racine.rotation.y), p0 = tous().map((o) => o.racine.position.clone());
+    tous().forEach((o) => { o.geste = { pose: EPAULES, e: 0 }; o.jouer('Idle_Loop', .3); });
+    await tache(3.2, (x) => {
+      const s = x * 3.2, entree = lisse(Math.min(1, s / .5)), a = .45 * Math.max(0, s - .5);
+      const saut = s > .6 && s < 3 ? Math.abs(Math.sin((s - .6) * Math.PI * 2.1)) * .24 : 0;
+      tous().forEach((o, i) => {
+        const [px, pz, rot] = place(i, a), dr = Math.atan2(Math.sin(rot - r0[i]), Math.cos(rot - r0[i]));
+        o.racine.position.set(p0[i].x + (px - p0[i].x) * entree, saut * entree, p0[i].z + (pz - p0[i].z) * entree);
+        o.racine.rotation.y = r0[i] + dr * entree; o.racine.rotation.z = 0; o.geste.e = entree;
+      });
+      camera.position.set(camPos.x + Math.sin(s * .25) * 1.2, camPos.y, camPos.z); camera.lookAt(vise);
+    });
+  }
+  function reaction(but, fin, rate, equipe) { // rate : le tir n'a pas été arrêté (but, poteau ou au-dessus)
     const t = tireur, g = gardien; if (!t?.modele) return null;
     const nom = but && !fin ? (CELEBRATIONS[t.celebration] ? t.celebration : auHasard(Object.keys(CELEBRATIONS))) : null;
     const anim = nom && CELEBRATIONS[nom], geste = but ? VICTOIRE : auHasard(DEPITS);
     const duree = anim ? anim.duree : fin ? 2.4 : 1.5;
-    return (async () => {
+    const perso = (async () => {
       await tache(.45, () => {});
       if (t !== tireur) return;
       t.racine.updateMatrixWorld(true);
@@ -2358,6 +2415,8 @@ async function demarrer() {
         if (fin && but && !TAB.calme) t.racine.position.y = s > .4 && s < 1.9 ? Math.abs(Math.sin((s - .4) * Math.PI * 1.35)) * .2 : 0; // sauts de joie
       });
     })();
+    if (fin && equipe?.length && !TAB.calme) return celebrationCollective(but ? t : g, equipe, perso);
+    return perso;
   }
   /* Plongeon d'un côté (c = 1 : vers sa gauche, -1 : vers sa droite). Côté ballon : jambe « proche » ; l'autre : « loin ». */
   function posesPlongeon(c) {
@@ -2385,7 +2444,7 @@ async function demarrer() {
   const etat = { course: 0 };
   function vider(o) { if (!o) return; monde.remove(o.racine); if (o.modele) { o.liberer(); return; } o.racine.traverse((x) => { if (x.isMesh) { x.geometry.dispose(); } }); }
   function placer(jt, jg) {
-    vider(tireur); vider(gardien); taches.forEach((t) => t.ok()); taches = [];
+    vider(tireur); vider(gardien); equipiers.forEach(vider); equipiers = []; taches.forEach((t) => t.ok()); taches = [];
     if (modele) {
       tireur = joueurModele(jt, false); gardien = joueurModele(jg, true);
       if (tireur.capture) { tireur.racine.position.copy(CAPTURE.depart(tireur.sol)); tireur.racine.rotation.y = CAPTURE.angle; }
@@ -2597,7 +2656,7 @@ async function demarrer() {
     temps += dt;
     taches = taches.filter((t) => { const x = Math.min(1, (temps - t.debut) / t.duree); t.maj(x); if (x >= 1) { t.ok(); return false; } return true; });
     if (tireur?.modele) {
-      tireur.mixer.update(dt); gardien.mixer.update(dt);
+      tireur.mixer.update(dt); gardien.mixer.update(dt); for (const o of equipiers) { o.mixer.update(dt); appliquerGeste(o); }
       if (tireur.frappe !== undefined) poseFrappe(tireur, tireur.frappe);
       if (gardien.plonge) { redresser(gardien, 1 - Math.min(1, gardien.plonge.e)); poser(gardien, gardien.plonge.pose, gardien.plonge.e); }
       else if (!gardien.geste) redresser(gardien);
