@@ -325,6 +325,15 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   à prévoir plus tard (décision du 16 décembre : « pour l'instant on se concentre sur le reste ») ; écrits ou voix à
   décider, textes à valider avant tout enregistrement.
 
+- **Animations : priorité du porteur du projet (16 décembre)** : célébrations testées, « c'est mieux », améliorations à
+  voir plus tard. Il attache beaucoup d'importance aux animations (jeu où la concurrence est forte), plus qu'aux graphismes
+  qui peuvent rester simples. Piste à réfléchir (pas décidée, rien d'engagé) : travailler avec un service en ligne
+  d'animation (bibliothèque de mouvements captés, outil d'animation, capture depuis une vidéo, ou un animateur), au besoin
+  avec un abonnement d'un mois. Il demande d'abord un temps de réflexion.
+- **Fiche de match et « Une » (demande du 16 décembre)** : avant le match, une fiche avec le nom des équipes, leurs stats,
+  la compo (5 tireurs, niveaux) ; après le match, une fiche de stats du match et peut-être une « Une » de journal.
+  Proposition faite, en attente de ses choix.
+
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
 - Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).
