@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Jeu de séance de tirs au but en duel : on choisit où tirer (gauche, milieu, droite), puis où plonger comme gardien, cinq tirs chacun puis mort subite. On joue contre l'ordinateur ou contre un ami, chacun son tour, en s'envoyant un code. Terrain de football dessiné, maillots à personnaliser (couleurs, motif, numéro, nom).">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&family=Playfair+Display:wght@900&display=swap">
 <style>
 /* Prototype « Tirs au but » : jeu à part, inspiré de HandSlam (voir docs/tirs-au-but.md). Thème nuit de stade, assumé dans les deux modes. */
 :root {
@@ -343,6 +343,20 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .ff-hdm svg { width: 56px; height: 56px; flex: none; }
 .ff-hdm b { display: block; font: 800 21px/1.1 var(--titre); text-transform: uppercase; }
 .ff-hdm small { color: var(--doux); font-size: 13.5px; }
+/* la Une de « Plein Filet » */
+.une { background: #f3ecdc; color: #1b1b1b; border-radius: 6px; padding: 14px 14px 18px; box-shadow: 0 4px 20px rgba(0,0,0,.4); font-family: Georgia, serif; }
+.une-titre { font: 900 clamp(36px, 12vw, 48px)/1 "Playfair Display", Georgia, serif; text-align: center; letter-spacing: 1px; border-bottom: 3px double #1b1b1b; padding-bottom: 6px; }
+.une-bandeau { display: flex; justify-content: space-between; gap: 6px; font: 600 10.5px var(--texte); text-transform: uppercase; border-bottom: 1px solid #1b1b1b; padding: 4px 0; margin-bottom: 10px; }
+.une-gros { font: 800 clamp(32px, 10.5vw, 44px)/.95 var(--titre); text-transform: uppercase; margin: 6px 0 10px; color: #1b1b1b; word-break: break-word; }
+.une-photo { width: 100%; height: 230px; object-fit: cover; border: 1px solid #1b1b1b; display: block; }
+.une-maillot { display: grid; place-items: center; background: #2f8f46; } .une-maillot svg { height: 80%; }
+.une-leg { font: italic 12.5px Georgia, serif; color: #444; margin: 4px 0 8px; }
+.une-chapo { font: 700 15px/1.35 Georgia, serif; margin: 0 0 10px; }
+.une-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; line-height: 1.35; border-top: 1px solid #1b1b1b; padding-top: 8px; }
+.une-cols b { font: 700 15px var(--titre); text-transform: uppercase; } .une-cols p { margin: 6px 0 0; }
+.une-encart { background: #1b1b1b; color: #f3ecdc; text-align: center; padding: 6px; font: 800 28px var(--titre); }
+.une-encart small { display: block; font: 600 11px var(--texte); letter-spacing: 1px; }
+.une-bouton { width: 100%; }
 .fin { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .fin .score { font-size: 56px; }
 
@@ -1481,7 +1495,7 @@ function presenterMatch(p) {
       const b = e.target.closest('button[data-f]'); if (!b) return; audio();
       ({ passer: fermer, go: fermer, compos, retour: face })[b.dataset.f]();
     };
-    el.classList.toggle('anime', !calme);
+    el.classList.toggle('anime', !calme); el.setAttribute('aria-label', 'Avant le match');
     face(); el.hidden = false; el.scrollTop = 0;
     if (!calme) clameur();
     el.querySelector('[data-f="compos"]').focus();
@@ -1516,7 +1530,7 @@ function hommeDuMatch(p, g) {
   cands.sort((a, b) => b.score - a.score);
   const h = cands[0], j = equipier(p.joueurs[g], h.n);
   const nom = p.joueurs[g].u === 'ordi' ? '' : nomDe(j);
-  return { j, nom: h.n === 'g' ? nom || 'Le gardien' : nom || `Le n° ${maillotSur(j.m).num}`, texte: h.texte };
+  return { j, gardien: h.n === 'g', nom: h.n === 'g' ? nom || 'Le gardien' : nom || `Le n° ${maillotSur(j.m).num}`, texte: h.texte };
 }
 function ficheFin(p) {
   const b = bilan(p.tirs), g = b.gagnant, gagne = g === p.moi, cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]);
@@ -1537,10 +1551,74 @@ function ficheFin(p) {
       ${ligne('Arrêts', ch[0].arrets, ch[1].arrets)}${ligne('Tirs à côté', ch[0].rates, ch[1].rates, false)}
       <span>${ch[0].zone}</span><span>Zone préférée</span><span>${ch[1].zone}</span></div></div>
     ${h ? `<div class="ff-carte"><h3>Homme du match</h3><div class="ff-hdm">${svgMaillot(maillotSur(h.j.m), { dos: true, nom: '' })}<div><b>${echap(h.nom)}</b><small>${echap(nomEquipe(p.joueurs[g]))} · ${h.texte}</small></div></div></div>` : ''}
+    ${g !== null ? '<button class="une-bouton" id="f-une">📰 Voir la Une</button>' : ''}
     <div class="ligne" style="width:100%"><button class="second" id="f-accueil">Accueil</button><button id="f-revanche">Revanche</button></div>
   </div>`;
 }
 
+/* ---------- La Une de « Plein Filet » (16 décembre : nom et textes validés par le porteur du projet) ----------
+   Le titre dépend du match : remontée (gagnant mené de 2 buts ou plus : « remontada » ; d'un but : « renverse la
+   situation »), mort subite, gardien homme du match, sans faute, large victoire (3 buts d'écart ou plus), victoire serrée.
+   [G] équipe gagnante, [P] perdante, [H] le héros. Photo : la célébration prise dans le jeu. */
+const UNE = {
+  remontada: ['LA REMONTADA DE [G] !'],
+  renverse: ['[G] RENVERSE LA SITUATION'],
+  mort: ['[G] CRUCIFIE [P] EN MORT SUBITE !', 'LE SUSPENSE JUSQU\'AU BOUT', 'NUIT BLANCHE POUR [P]'],
+  gardien: ['[H], LE MUR !', '[H] DÉGOÛTE [P]', 'INFRANCHISSABLE !'],
+  parfait: ['[G], 100 % RÉUSSITE !', 'CLINIQUE !'],
+  large: ['[G] ÉCRASE [P] !', 'DÉMONSTRATION DE [G]', '[P] N\'A RIEN VU VENIR'],
+  serre: ['[G] S\'EN SORT DE JUSTESSE', '[G] A EU CHAUD !', '[G] FAIT CRAQUER [P]'],
+};
+const UNE_LEGENDES = ['[H] savoure sa victoire.', 'Toute l\'équipe de [G] fête [H].', 'La joie de [G] après le dernier tir.'];
+const UNE_CITATIONS = ['Je l\'ai sentie dès l\'élan.', 'On a travaillé ces tirs toute la semaine.', 'Je savais qu\'il partirait de ce côté.',
+  'C\'est pour les supporters !', 'La pression, j\'aime ça.', 'Le gardien était fort, mais on y a cru.'];
+function laUne(p) {
+  const b = bilan(p.tirs), g = b.gagnant; if (g === null) return null;
+  const choix = (liste, sel) => liste[graine(p.id + sel) % liste.length]; // toujours le même texte pour un même match
+  const G = nomEquipe(p.joueurs[g]), P = nomEquipe(p.joueurs[1 - g]), h = hommeDuMatch(p, g), H = h.nom;
+  const ch = [chiffresMatch(p, g), chiffresMatch(p, 1 - g)];
+  let ecart = 0; const sc = [0, 0];
+  p.tirs.forEach((t, k) => { if (t.d === null || t.d === undefined) return; if (estBut(t)) sc[k % 2]++; ecart = Math.max(ecart, sc[1 - g] - sc[g]); });
+  const cat = ecart >= 2 ? 'remontada' : ecart === 1 ? 'renverse' : b.pris[0] > 5 ? 'mort' : h.gardien ? 'gardien'
+    : ch[0].buts === ch[0].tirs ? 'parfait' : b.buts[g] - b.buts[1 - g] >= 3 ? 'large' : 'serre';
+  const remplir = (x, n = '') => x.replace(/\[G\]/g, G).replace(/\[P\]/g, P).replace(/(^|.)\[H\]/g, (m, a) => a + (a && /^Le /.test(H) ? 'l' + H.slice(1) : H)).replace(/\[N\]/g, n);
+  const S = `${b.buts[g]} – ${b.buts[1 - g]}`, serie = g === p.moi && stats.serie >= 2 ? stats.serie : 0;
+  const phrases = [remplir('[G] s\'impose ' + S + ' face à [P].')];
+  if (b.pris[0] > 5) phrases.push('Il a fallu la mort subite pour les départager.');
+  else if (h.gardien && ch[1].tirs - ch[1].buts >= 2) phrases.push(remplir('[H] a arrêté [N] tirs.', ch[0].arrets));
+  else if (ch[1].tirs - ch[1].buts >= 2) phrases.push(remplir('[P] a manqué [N] tirs.', ch[1].tirs - ch[1].buts));
+  if (serie) phrases.push(remplir('[G] signe sa [N]ᵉ victoire de suite.', serie));
+  return { titre: remplir(choix(UNE[cat], 't')), legende: remplir(choix(UNE_LEGENDES, 'l')), chapo: phrases.join(' '), S, H, hdm: h, G,
+    citation: choix(UNE_CITATIONS, 'c'), serie, j: p.joueurs[g] };
+}
+function voirUne(p) {
+  const u = laUne(p); if (!u) return;
+  const el = $('fiche'), photo = window.S3?.photo?.(), date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  el.classList.remove('anime', 'compos'); el.setAttribute('aria-label', 'La Une');
+  el.innerHTML = `<div><div class="une">
+    <div class="une-titre">Plein Filet</div>
+    <div class="une-bandeau"><span>${date}</span><span>Le quotidien des tirs au but</span><span>N° ${Math.max(1, stats.m)}</span></div>
+    <h2 class="une-gros">${echap(u.titre)}</h2>
+    ${photo ? `<img class="une-photo" src="${photo}" alt="La célébration">` : `<div class="une-photo une-maillot">${svgMaillot(maillotSur(u.j.m), { dos: true, nom: '' })}</div>`}
+    <p class="une-leg">${echap(u.legende)}</p>
+    <p class="une-chapo">${echap(u.chapo)}</p>
+    <div class="une-cols"><div><b>Homme du match</b><br>${echap(u.H)} : ${echap(u.hdm.texte)}. « ${echap(u.citation)} »</div>
+      <div><div class="une-encart"><small>SCORE FINAL</small>${u.S}</div>${u.serie ? `<p>${u.serie}ᵉ victoire de suite pour ${echap(u.G)}.</p>` : ''}</div></div>
+  </div>
+  <div class="fi-bas"><button data-u="partager">📤 Partager</button><button class="second" data-u="fermer">Fermer</button></div></div>`;
+  el.hidden = false; el.scrollTop = 0;
+  el.onclick = async (e) => {
+    const bt = e.target.closest('button[data-u]'); if (!bt) return; audio();
+    if (bt.dataset.u === 'fermer') { el.hidden = true; el.innerHTML = ''; el.onclick = null; return; }
+    const texte = `📰 Plein Filet : ${u.titre} (${u.S})\nViens jouer aux tirs au but : ${location.origin}${location.pathname}`;
+    try {
+      const fichier = photo ? new File([await (await fetch(photo)).blob()], 'plein-filet.jpg', { type: 'image/jpeg' }) : null;
+      if (fichier && navigator.canShare?.({ files: [fichier] })) await navigator.share({ files: [fichier], text: texte });
+      else if (navigator.share) await navigator.share({ text: texte });
+      else { await navigator.clipboard.writeText(texte); bt.textContent = 'Copié ✓'; }
+    } catch { /* partage annulé */ }
+  };
+}
 function ouvrirMatch(titre) {
   montrer('match'); $('j-mode').textContent = titre;
   $('envoi').hidden = true; $('fin').hidden = true; $('fiche').hidden = true; $('scene').hidden = false; $('match').append($('envoi'));
@@ -1555,6 +1633,7 @@ function finDeMatch() {
   $('fin').hidden = false; $('fin').classList.add('fiche-fin'); $('fin').innerHTML = ficheFin(p); $('fin').scrollTop = 0;
   compterMatch(p);
   $('f-accueil').addEventListener('click', () => accueil());
+  $('f-une')?.addEventListener('click', () => voirUne(p));
   $('f-revanche').addEventListener('click', () => (p.mode === 'ordi' ? partieOrdi() : nouveauDuel()));
   if (p.mode === 'ami') {
     rangerDuel(p);
@@ -2329,7 +2408,9 @@ async function demarrer() {
   let equipiers = [];
   const BRAS_LEVES = [['upperarm_l', V(.5, .85, .15)], ['lowerarm_l', V(.35, .93, .1)], ['upperarm_r', V(-.5, .85, .15)], ['lowerarm_r', V(-.35, .93, .1)]];
   const EPAULES = [['spine_01', V(0, 1, .12)], ['upperarm_l', V(.82, .22, .53)], ['lowerarm_l', V(.8, .12, .58)], ['upperarm_r', V(-.82, .22, .53)], ['lowerarm_r', V(-.8, .12, .58)]];
+  let photoVictoire = null;
   async function celebrationCollective(h, equipe, perso) {
+    photoVictoire = null;
     const R = 1.05, ecart = 2 * Math.PI / 6;
     h.racine.updateMatrixWorld(true);
     const P = h.os.pelvis.getWorldPosition(new T.Vector3()), C = new T.Vector3(P.x, 0, P.z + R); // le héros au fond du cercle, face à la caméra
@@ -2375,6 +2456,7 @@ async function demarrer() {
         o.racine.rotation.y = r0[i] + dr * entree; o.racine.rotation.z = 0; o.geste.e = entree;
       });
       camera.position.set(camPos.x + Math.sin(s * .25) * 1.2, camPos.y, camPos.z); camera.lookAt(vise);
+      if (!photoVictoire && s > 1.15 && saut > .18) { rendu.render(monde, camera); photoVictoire = rendu.domElement.toDataURL('image/jpeg', .82); } // pour la Une
     });
   }
   function reaction(but, fin, rate, equipe) { // rate : le tir n'a pas été arrêté (but, poteau ou au-dessus)
@@ -2751,7 +2833,7 @@ async function demarrer() {
     scene3.prepend(rendu.domElement); scene3.classList.add('en3d'); attente3D.remove();
     // les cases sont dans la « caméra » de la scène dessinée : on retire le zoom qu'elle a pu garder (sinon elles sont décalées)
     document.getElementById('camera')?.getAnimations().forEach((a) => a.cancel());
-    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, affiche: modele ? affiche : null, portrait: modele ? portrait : null };
+    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, photo: () => photoVictoire, affiche: modele ? affiche : null, portrait: modele ? portrait : null };
     TAB.portrait3D?.(); // l'écran « Mon équipe » est peut-être ouvert
     if (!modele) { window.AFFICHE2D = true; TAB.affiche2D(); } // joueurs 3D pas chargés : affiche dessinée
     taille();
