@@ -270,8 +270,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **Jetons et objets à gagner (idée du porteur du projet, 16 décembre, comme HandSlam)** : proposition faite (barème, boutique
   d'apparence), en attente : le porteur du projet a d'abord choisi l'orientation du jeu (ci-dessous).
 - **Orientation du jeu (16 décembre, choix du porteur du projet)** : un mélange « risque contre sûreté » plutôt que la stratégie
-  pure ou un jeu de gestion complet. Étapes : 1) 5 zones avec risque (fait) ; plus tard, si ça plaît : tireurs plus ou moins
-  précis, option « à armes égales » entre amis, entraînement avec les jetons, mode carrière contre l'ordi (divisions), budget.
+  pure ou un jeu de gestion complet. Étapes : 1) 5 zones avec risque (fait) ; 2) niveaux des joueurs et option « à armes égales »
+  entre amis (fait) ; plus tard, si ça plaît : entraînement avec les jetons, mode carrière contre l'ordi (divisions), budget.
 - **5 zones de tir (16 décembre, choix du porteur du projet)** : 2 lucarnes, le milieu, 2 tirs en bas (ras de terre ou
   mi-hauteur). Grille de visée : lucarne et bas de chaque côté, milieu sur toute la hauteur. Le gardien choisit aussi une des
   5 zones. Règles (fonction `issue` du jeu, `tab_issue` du serveur, vérifiées identiques) : lucarne ratée 1 fois sur 6
@@ -285,6 +285,19 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   au milieu et à droite en bas, 14 % dans chaque lucarne (ou vers la zone préférée du joueur une fois sur deux) ; il tire
   24/18/24 % en bas et au milieu, 17 % dans chaque lucarne. Stats : réussite par zone, tirs ratés (poteau, au-dessus) ;
   « tirs arrêtés » ne compte que les vrais arrêts.
+- **Niveaux des joueurs (16 décembre, demande du porteur du projet)** : chaque joueur (5 tireurs et le gardien) a de 1 à 5
+  étoiles, réglées dans « Mon équipe » (onglet Joueurs) avec **18 points à répartir** (tous à 3 au départ : pour en monter
+  un, il faut en baisser un autre ; une équipe qui dépasse 18 repasse à 3 partout). Tireur : lucarne ratée 1 fois sur 4
+  (1★), 5, 6 (3★), 8, 12 (5★). Gardien : lucarne devinée arrêtée 40 / 47 / 55 / 62 / 70 % ; plongé en bas du même côté
+  sur une lucarne 4 / 7 / 10 / 13 / 16 % ; plongé dans la lucarne du même côté sur un tir en bas 18 / 24 / 30 / 36 / 42 %.
+  À 3★ partout, les règles des 5 zones ci-dessus. Calcul dans `issue(s, d, r1, r2, nt, ng)` du jeu et `tab_issue` du serveur
+  (vérifiés identiques sur 48 125 cas). Niveau gardé en 8e valeur de chaque joueur de l'équipe.
+  **« À armes égales »** : case dans l'écran Amis (retenue sur le téléphone) ; le duel se joue alors avec tout le monde à 3★
+  (titre « · à armes égales »). Serveur : [`serveur/etape-5-niveaux.sql`](../serveur/etape-5-niveaux.sql) (colonne `egal`,
+  niveaux lus dans l'équipe au plongeon), tests `tests-etape-5.sql` ; duels par code : version 3 des codes (`eg:1`).
+- **Plongeon « juste à côté » (16 décembre, demande du porteur du projet)** : quand le gardien part du bon côté mais à la
+  mauvaise hauteur, il ne plonge plus vers son coin mais vers le ballon, un peu au-dessus (tir en bas) ou un peu en dessous
+  (lucarne) : le ballon passe juste à côté des gants au lieu de passer loin sous lui.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.

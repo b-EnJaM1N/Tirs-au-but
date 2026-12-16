@@ -125,6 +125,8 @@ button.joueur-stats { display: grid; grid-template-columns: 44px 1fr auto; gap: 
 .vitrine figure { margin: 0; width: 42%; max-width: 170px; text-align: center; }
 .vitrine figcaption { font-size: 13px; color: var(--doux); }
 label.champ { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+label.case { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--doux); }
+label.case input { width: 24px; height: 24px; accent-color: var(--or); flex: none; }
 input[type=text], input[type=number], textarea {
   font: 16px var(--texte); color: var(--blanc); background: rgba(0,0,0,.25); border: 1.5px solid rgba(255,255,255,.2);
   border-radius: 12px; padding: 12px; min-height: 48px; width: 100%;
@@ -141,6 +143,11 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
 legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .choix.mots button { width: auto; height: auto; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--panneau); color: var(--blanc); font-size: 15px; }
 .choix.mots button[aria-pressed=true] { background: var(--or); color: var(--nuit); box-shadow: none; }
+.choix.etoiles { gap: 4px; }
+.choix.etoiles button { width: 48px; height: 48px; border-radius: 12px; background: var(--panneau); color: rgba(255,255,255,.25); font-size: 28px; box-shadow: none; }
+.choix.etoiles button.pleine { color: var(--or); }
+.choix.etoiles button:disabled { opacity: .35; }
+.niv { color: var(--or); letter-spacing: -1px; font-size: 13px; }
 .onglets { display: flex; gap: 8px; }
 .onglets button { flex: 1; background: var(--panneau); color: var(--blanc); }
 .onglets button[aria-pressed=true] { background: var(--or); color: var(--nuit); }
@@ -305,6 +312,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 <section class="ecran" id="encours" hidden>
   <div class="haut"><h2>Amis</h2></div>
   <button id="b-defier2">🤝 Défier un ami</button>
+  <label class="case"><input type="checkbox" id="egal"> À armes égales : tous les joueurs au niveau 3 dans mes prochains défis</label>
   <button class="second" id="b-recu">📩 J'ai reçu un code</button>
   <h3>Matchs en cours</h3>
   <div class="liste" id="mes-duels"></div>
@@ -343,6 +351,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <div class="effectif" id="j-liste"></div>
     <div class="portrait" id="j-portrait"></div>
     <label class="champ"><span id="j-nom-titre">Nom (au dos)</span><input type="text" id="j-nom" maxlength="12" placeholder="Sans nom : juste son numéro"></label>
+    <fieldset><legend>Niveau <small class="doux" id="j-budget"></small></legend><div class="choix etoiles" id="j-niv"></div><p class="doux" id="j-niv-effet"></p></fieldset>
     <fieldset><legend>Taille</legend><div class="choix mots" id="j-t"></div></fieldset>
     <fieldset><legend>Corpulence</legend><div class="choix mots" id="j-c"></div></fieldset>
     <fieldset><legend>Coiffure</legend><div class="choix mots" id="j-co"></div></fieldset>
@@ -417,15 +426,27 @@ const MOTIFS = [
 const ZONES = ['en bas à gauche', 'au milieu', 'en bas à droite', 'dans la lucarne gauche', 'dans la lucarne droite'];
 const ZONES_COURT = ['Bas gauche', 'Milieu', 'Bas droite', 'Lucarne gauche', 'Lucarne droite'];
 const COTE = [-1, 0, 1, -1, 1], LUCARNE = [false, false, false, true, true];
-const RATE_LUCARNE = 1 / 6;
-function issue(s, d, r1, r2) {
+/* Niveaux (choix du 16 décembre) : de 1 à 5 étoiles, nt pour le tireur, ng pour le gardien (3 : les règles ci-dessus).
+   Tireur : lucarne ratée 1 fois sur 4 (1★) … 1 fois sur 12 (5★). Gardien qui a deviné la lucarne : 40 % (1★) … 70 % (5★) ;
+   plongé en bas du même côté : 4 … 16 % ; plongé dans la lucarne du même côté sur un tir en bas : 18 … 42 %. */
+const RATE_LUCARNE = [.25, .2, 1 / 6, .125, 1 / 12], ARRET_LUCARNE = [.4, .47, .55, .62, .7];
+const ARRET_LUCARNE_BAS = [.04, .07, .1, .13, .16], ARRET_BAS_HAUT = [.18, .24, .3, .36, .42];
+function issue(s, d, r1, r2, nt = 3, ng = 3) {
+  const t = nt - 1, g = ng - 1;
   if (LUCARNE[s]) {
-    if (r1 < RATE_LUCARNE) return r2 < .4 ? 'p' : 'h';
-    if (d === s) return r2 < .55 ? 'a' : 'b';
-    return COTE[d] === COTE[s] && r2 < .1 ? 'a' : 'b';
+    if (r1 < RATE_LUCARNE[t]) return r2 < .4 ? 'p' : 'h';
+    if (d === s) return r2 < ARRET_LUCARNE[g] ? 'a' : 'b';
+    return COTE[d] === COTE[s] && r2 < ARRET_LUCARNE_BAS[g] ? 'a' : 'b';
   }
   if (d === s) return 'a';
-  return s !== 1 && LUCARNE[d] && COTE[d] === COTE[s] && r2 < .3 ? 'a' : 'b';
+  return s !== 1 && LUCARNE[d] && COTE[d] === COTE[s] && r2 < ARRET_BAS_HAUT[g] ? 'a' : 'b';
+}
+// niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales »)
+const BUDGET = 18;
+function niveaux(p, k) {
+  if (p.egal) return [3, 3];
+  const [t, g] = acteurs(p, k), n = (j) => persoDe(j)?.[7] ?? 3;
+  return [n(t), n(g)];
 }
 // tirage fixé par le duel et le numéro du tir (duels par code : les deux téléphones trouvent le même résultat)
 function jetsFixes(id, k) { const a = graine(id + '·' + k), b = graine(k + '·' + id); return [a / 4294967296, b / 4294967296]; }
@@ -514,7 +535,7 @@ const CHEVEUX = ['#1d1612', '#3b2a1d', '#6b4423', '#b07a3c', '#e0c27a', '#2a2a2a
 const COIFFURES = ['cheveux', 'cheveux_short03', 'cheveux_short04', 'cheveux_long01', 'cheveux_ponytail01', 'cheveux_braid01'];
 function graine(t) { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* Équipe personnalisée (choix du 16 décembre) : un nom d'équipe et 6 joueurs, les 5 tireurs dans l'ordre puis le gardien.
-   Chaque joueur : [nom, taille 0-2, corpulence 0-2, coiffure 0-6, couleur des cheveux 0-6, peau 0-4, célébration 0-3]
+   Chaque joueur : [nom, taille 0-2, corpulence 0-2, coiffure 0-6, couleur des cheveux 0-6, peau 0-4, célébration 0-3, niveau 1-5]
    (même format sur le téléphone, dans les codes de duel et sur le serveur). */
 const TAILLES = ['Petit', 'Moyen', 'Grand']; // tireurs 1,62 / 1,69 / 1,76 m ; gardien 1,98 / 2,06 / 2,14 m
 const CORPULENCES = ['Mince', 'Normal', 'Costaud'];
@@ -528,8 +549,11 @@ function equipeSure(e) {
   if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
   const j = e.j.slice(0, 6).map((x) => {
     const a = Array.isArray(x) ? x : [];
-    return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 3, 0)];
+    const niv = entier(a[7], 5, 3);
+    return [texteSur(a[0], 12), entier(a[1], 2, 1), entier(a[2], 2, 1), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 3, 0), niv < 1 ? 3 : niv];
   });
+  // niveaux : 18 points pour les 6 joueurs ; au-delà, tout le monde revient à 3
+  if (j.reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 3; });
   return { n: texteSur(e.n, 16), j };
 }
 // le joueur choisi pour ce rôle (tireur 1 à 5 ou gardien), s'il a une équipe personnalisée
@@ -561,7 +585,7 @@ function equipeParDefaut(j) {
   const sans = { ...j, e: null };
   return { n: '', j: [0, 1, 2, 3, 4, 'g'].map((n) => {
     const a = apparence(equipier(sans, n));
-    return [n === 0 ? texteSur(j.nom, 12) : '', 1, 1, COIFFURES.indexOf(a.coiffure), Math.max(0, CHEVEUX.indexOf(a.cheveux)), PEAUX.indexOf(a.peau), 0];
+    return [n === 0 ? texteSur(j.nom, 12) : '', 1, 1, COIFFURES.indexOf(a.coiffure), Math.max(0, CHEVEUX.indexOf(a.cheveux)), PEAUX.indexOf(a.peau), 0, 3];
   }) };
 }
 /* Cinq tireurs par équipe (décision du 15 décembre) : le joueur lui-même tire en premier, puis quatre coéquipiers au même
@@ -766,8 +790,9 @@ function bilan(tirs) {
 const CLE = 'tirsaubut-duel';
 function brouiller(octets) { return octets.map((o, i) => o ^ CLE.charCodeAt(i % CLE.length) ^ (i * 7 & 255)); }
 function versCode(duel) {
-  // v 1 : anciens duels à 3 zones ; v 2 : 5 zones (le résultat se recalcule à l'arrivée, avec le tirage fixé du duel)
-  const brut = JSON.stringify({ v: duel.zones === 5 ? 2 : 1, id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [])]) });
+  // v 1 : anciens duels à 3 zones ; v 2 : 5 zones (résultat recalculé à l'arrivée) ; v 3 : 5 zones, résultat gardé dans
+  // chaque tir (fixé au plongeon, avec les niveaux du moment) et option « à armes égales »
+  const brut = JSON.stringify({ v: duel.zones === 5 ? 3 : 1, ...(duel.egal ? { eg: 1 } : {}), id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [-1, -1]), ...(t.r ? [t.r] : [])]) });
   const octets = brouiller([...new TextEncoder().encode(brut)]);
   let bin = ''; octets.forEach((o) => { bin += String.fromCharCode(o); });
   return PREFIXE + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -780,16 +805,16 @@ function depuisCode(texte) {
     const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
     const octets = brouiller([...bin].map((c) => c.charCodeAt(0)));
     const o = JSON.parse(new TextDecoder().decode(new Uint8Array(octets)));
-    if ((o.v !== 1 && o.v !== 2) || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
-    const zones = o.v === 2 ? 5 : 3, zoneOk = (z) => Number.isInteger(z) && z >= 0 && z < zones;
+    if (![1, 2, 3].includes(o.v) || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
+    const zones = o.v >= 2 ? 5 : 3, zoneOk = (z) => Number.isInteger(z) && z >= 0 && z < zones;
     const centieme = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
-    const tirs = o.t.map(([s, d, px, py]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null }));
+    const tirs = o.t.map(([s, d, px, py, r]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null, ...(o.v === 3 && ['b', 'a', 'p', 'h'].includes(r) ? { r } : {}) }));
     if (!tirs.every((t, i) => zoneOk(t.s) && (zoneOk(t.d) || (t.d === null && i === tirs.length - 1)))) return null;
     const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m), e: equipeSure(x.e) });
     while (joueurs.length < 2) joueurs.push(null);
-    const id = o.id.slice(0, 16);
-    if (zones === 5) tirs.forEach((t, k) => { if (t.d !== null) t.r = issue(t.s, t.d, ...jetsFixes(id, k)); });
-    return { id, zones, joueurs, tirs };
+    const q = { id: o.id.slice(0, 16), zones, joueurs, tirs, egal: o.eg === 1 };
+    if (zones === 5) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issue(t.s, t.d, ...jetsFixes(q.id, k), ...niveaux(q, k)); });
+    return q;
   } catch { return null; }
 }
 function rangerDuel(duel) {
@@ -840,7 +865,7 @@ const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: mo
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
-  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
@@ -945,7 +970,7 @@ function dessinerVestiaire() {
     const j = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? (nomDe(j) || 'Gardien') : nomDe(j) || 'Tireur ' + (n + 1);
     const [t, b] = n === 5 ? [st.subis, arrets] : st.j[n];
     const detail = n === 5 ? `Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs` : `${n + 1}${n ? 'e' : 'er'} tireur · ${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`;
-    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)}</b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? 'arrêts' : 'réussite'}</small></span></button>`;
+    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} <span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span></b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? 'arrêts' : 'réussite'}</small></span></button>`;
   }).join('');
 }
 function vestiaire() { montrer('vestiaire'); dessinerVestiaire(); rafraichirDuels(); }
@@ -1037,11 +1062,18 @@ function dessinerJoueurs() {
   const x = brouillon.e.j[choisi], gardien = choisi === 5;
   $('j-liste').innerHTML = brouillon.e.j.map((_, n) => {
     const j = joueurDuBrouillon(n), nom = n === 5 ? 'Gardien' : nomDe(j) || 'Tireur ' + (n + 1);
-    return `<button data-joueur="${n}" aria-pressed="${n === choisi}">${svgMaillot(j.m, { dos: true, nom: '' })}<span>${echap(nom)}</span></button>`;
+    return `<button data-joueur="${n}" aria-pressed="${n === choisi}">${svgMaillot(j.m, { dos: true, nom: '' })}<span>${echap(nom)}<br><b class="niv">${'★'.repeat(brouillon.e.j[n][7])}</b></span></button>`;
   }).join('');
   $('j-nom-titre').textContent = choisi === 0 ? 'Ton nom (au dos)' : gardien ? 'Nom du gardien (au dos)' : `Nom du tireur ${choisi + 1} (au dos)`;
   $('j-nom').value = choisi === 0 ? brouillon.nom : x[0];
   $('j-nom').placeholder = choisi === 0 ? 'Ton nom' : 'Sans nom : juste son numéro';
+  // niveau : 18 points pour les 6 joueurs (une étoile de plus coûte un point)
+  const pris = brouillon.e.j.reduce((t, y) => t + y[7], 0), libres = BUDGET - pris;
+  $('j-budget').textContent = `· ${libres} point${libres > 1 ? 's' : ''} à répartir sur ${BUDGET}`;
+  $('j-niv').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-niv="${n}" class="${n <= x[7] ? 'pleine' : ''}" aria-label="Niveau ${n}" aria-pressed="${n === x[7]}"${n - x[7] > libres ? ' disabled' : ''}>★</button>`).join('');
+  $('j-niv-effet').textContent = gardien
+    ? `Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`
+    : `Lucarne ratée ${['1 fois sur 4', '1 fois sur 5', '1 fois sur 6', '1 fois sur 8', '1 fois sur 12'][x[7] - 1]}.`;
   boutons('j-t', TAILLES.map((t, i) => `${t} · ${gardien ? ['1,98', '2,06', '2,14'][i] : ['1,62', '1,69', '1,76'][i]}`), x[1], 'tail');
   boutons('j-c', CORPULENCES, x[2], 'corp');
   boutons('j-co', COIFFURES_NOMS, x[3], 'coif');
@@ -1072,6 +1104,7 @@ $('atelier').addEventListener('click', (e) => {
   if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); }
   if (b.dataset.onglet) ongletAtelier(b.dataset.onglet);
   if (b.dataset.joueur) { choisi = Number(b.dataset.joueur); dessinerJoueurs(); }
+  if (b.dataset.niv) { brouillon.e.j[choisi][7] = Number(b.dataset.niv); dessinerJoueurs(); }
   const x = brouillon.e.j[choisi];
   ['tail', 'corp', 'coif', 'chev', 'peau', 'cel'].forEach((cle, i) => { if (b.dataset[cle] !== undefined) { x[i + 1] = Number(b.dataset[cle]); dessinerJoueurs(); } });
 });
@@ -1281,12 +1314,12 @@ async function partieOrdi() {
       consigne('À toi de tirer', 'Touche la cage là où tu veux tirer, vite !');
       const s = await choisirZone(); if (!partie) return;
       const d = choixOrdi(mesTirs);
-      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random()) });
+      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random(), ...niveaux(partie, k)) });
     } else {
       consigne(`${partie.joueurs[1].nom} va tirer`, 'Touche la cage là où tu plonges.');
       const d = await choisirZone(); if (!partie) return;
       const s = tirOrdi();
-      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random()) });
+      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random(), ...niveaux(partie, k)) });
     }
     consigne(''); await jouerTir(k); if (!partie) return;
     await messageMortSubite();
@@ -1326,7 +1359,7 @@ function nouveauDuel() {
   avecMaillot(async () => {
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
-    partie = { mode: 'ami', enLigne, zones: 5, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
+    partie = { mode: 'ami', enLigne, zones: 5, egal: lire('egal', false), id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
     tourAmi();
   });
 }
@@ -1349,7 +1382,7 @@ function ouvrirCode(texte) {
 }
 async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
-  ouvrirMatch(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}`);
+  ouvrirMatch(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.egal ? ' · à armes égales' : ''}`);
   const k = p.tirs.length, dernier = p.tirs[k - 1];
   if (p.enLigne && p.fini && !bilan(p.tirs).fini) { // délai de 24 h dépassé
     const gagne = p.gagnant === p.moi; compterMatch(p, p.gagnant);
@@ -1376,7 +1409,7 @@ async function tourAmi() {
     consigne(`${adv()} a tiré !`, 'Touche la cage là où tu plonges.');
     const d = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
     if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d }))) return; } // le serveur révèle son tir
-    else { enAttente.d = d; if (p.zones === 5) enAttente.r = issue(enAttente.s, d, ...jetsFixes(p.id, p.tirs.length - 1)); }
+    else { const k = p.tirs.length - 1; enAttente.d = d; if (p.zones === 5) enAttente.r = issue(enAttente.s, d, ...jetsFixes(p.id, k), ...niveaux(p, k)); }
     consigne(''); await jouerTir(p.tirs.length - 1); if (partie !== p) return;
     marquerVu(p, p.tirs.length - 1); rangerDuel(p);
     if (bilan(p.tirs).fini) { finDeMatch(); return; }
@@ -1388,7 +1421,7 @@ async function tourAmi() {
   const s = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
   if (p.enLigne) {
     const [px, py] = enCentiemes(pointChoisi);
-    if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: monProfil(), s, px, py })))) return;
+    if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: { ...monProfil(), ...(p.egal ? { egal: true } : {}) }, s, px, py })))) return;
     if (partie !== p) return;
   } else p.tirs.push({ s, d: null, p: pointChoisi });
   anime($('tireur'), [{ transform: 'none' }, { transform: 'translate(12%, -2%)' }], { duration: 400, easing: 'ease-out' });
@@ -1448,6 +1481,8 @@ $('b-defier').addEventListener('click', () => { audio(); nouveauDuel(); });
 $('b-maillot').addEventListener('click', () => atelier());
 $('b-encours').addEventListener('click', () => { audio(); montrer('encours'); });
 $('b-defier2').addEventListener('click', () => { audio(); nouveauDuel(); });
+$('egal').checked = lire('egal', false);
+$('egal').addEventListener('change', () => ecrire('egal', $('egal').checked));
 $('son').addEventListener('click', () => { sonActif = !sonActif; ecrire('son', sonActif); accueil(); });
 $('j-quitter').addEventListener('click', () => { const r = choixEnAttente; choixEnAttente = null; arreterChrono(); partie = null; zonesActives(false); accueil(); if (r) r(0); });
 $('b-recu').addEventListener('click', () => { $('r-texte').value = ''; $('r-erreur').hidden = true; $('boite-recu').hidden = false; $('r-texte').focus(); });
@@ -2091,10 +2126,15 @@ async function demarrer() {
     if (r === 'p') { if (Math.random() < .5) cible.x = Math.sign(cible.x || 1) * (L / 2); else cible.y = H; }
     if (r === 'h') { cible.y = H + .35 + Math.random() * .5; cible.x *= 1.05; }
     // où le gardien va : sur le ballon s'il l'arrête ; tout près s'il a deviné mais ne l'a pas eu ; sinon dans sa zone
+    // bon côté mais pas la bonne hauteur (ou lucarne devinée mais trop bien placée) : les gants passent juste à côté du ballon,
+    // au-dessus s'il a plongé haut sur un tir en bas, en dessous s'il a plongé bas sur une lucarne (demande du 16 décembre)
     const c = TAB.COTE[d];
-    const vise = r === 'a' ? cible.clone()
-      : d === s && !rate ? new T.Vector3(cible.x * .72, Math.max(.3, cible.y - .35), 0)
-        : new T.Vector3(c * (TAB.LUCARNE[d] ? 2.9 : 2.5), TAB.LUCARNE[d] ? 2.05 : .45, 0);
+    let vise;
+    if (r === 'a') vise = cible.clone();
+    else if (!rate && c !== 0 && c === TAB.COTE[s]) {
+      const ecart = TAB.LUCARNE[d] === TAB.LUCARNE[s] ? -.3 : TAB.LUCARNE[d] ? .24 : -.36;
+      vise = new T.Vector3(cible.x * (d === s ? .8 : .92), Math.max(.3, cible.y + ecart), 0);
+    } else vise = new T.Vector3(c * (TAB.LUCARNE[d] ? 2.9 : 2.5), TAB.LUCARNE[d] ? 2.05 : .45, 0);
     const depart = tireur.racine.position.clone(), arrivee = new T.Vector3(-.14, 0, 11.36);
     const camDepart = camera.position.clone(), camFin = new T.Vector3(.05, 2.55, 20.2);
     // élan et frappe enregistrés sur un vrai joueur (capture de mouvement)

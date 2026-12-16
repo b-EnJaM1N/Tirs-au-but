@@ -9,9 +9,9 @@ begin if not coalesce(c, false) then raise exception 'ÉCHEC : %', m; end if; ra
 reset role;
 select pg_temp.ok(not (tab_profil('{"nom":"A"}') ? 'e'), 'sans équipe : pas d''équipe');
 select pg_temp.ok(tab_profil('{"nom":"A","e":{"n":"Les Fauves","j":[["Benji",0,2,6,6,4,3],["",1,1,0,0,0,0],["Zé",2,0,3,1,2,1],["",1,1,1,1,1,1],["",1,1,2,2,2,2],["Mur",2,2,5,0,4,0]]}}')
-  ->'e' = '{"n":"Les Fauves","j":[["Benji",0,2,6,6,4,3],["",1,1,0,0,0,0],["Zé",2,0,3,1,2,1],["",1,1,1,1,1,1],["",1,1,2,2,2,2],["Mur",2,2,5,0,4,0]]}'::jsonb, 'équipe correcte gardée telle quelle');
+  ->'e' = '{"n":"Les Fauves","j":[["Benji",0,2,6,6,4,3,3],["",1,1,0,0,0,0,3],["Zé",2,0,3,1,2,1,3],["",1,1,1,1,1,1,3],["",1,1,2,2,2,2,3],["Mur",2,2,5,0,4,0,3]]}'::jsonb, 'équipe correcte gardée telle quelle');
 select pg_temp.ok(tab_profil('{"e":{"n":"<b>Très très long nom d''équipe</b>","j":[["<i>Toto&\"</i>",9,-1,7,"x",5,4,99],[],null,1,{},["",1.5,1,1,1,1,1]]}}')
-  ->'e' = '{"n":"bTrès très long ","j":[["iToto/i",1,1,0,0,0,0],["",1,1,0,0,0,0],["",1,1,0,0,0,0],["",1,1,0,0,0,0],["",1,1,0,0,0,0],["",1,1,1,1,1,1]]}'::jsonb, 'valeurs hors limites remises par défaut, signes retirés');
+  ->'e' = '{"n":"bTrès très long ","j":[["iToto/i",1,1,0,0,0,0,3],["",1,1,0,0,0,0,3],["",1,1,0,0,0,0,3],["",1,1,0,0,0,0,3],["",1,1,0,0,0,0,3],["",1,1,1,1,1,1,3]]}'::jsonb, 'valeurs hors limites remises par défaut, signes retirés');
 select pg_temp.ok(not (tab_profil('{"e":{"n":"X","j":[[],[]]}}') ? 'e'), 'moins de 6 joueurs : refusé');
 select pg_temp.ok(not (tab_profil('{"e":"n''importe quoi"}') ? 'e'), 'pas un objet : refusé');
 -- dans un vrai duel, l'ami voit l'équipe
