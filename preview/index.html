@@ -70,6 +70,7 @@ button.hub:active { transform: scale(.99); }
   border-radius: 18px; overflow: hidden; padding-bottom: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
 }
 .affiche .fond { position: absolute; inset: 0; z-index: -1; }
+.affiche::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .45)); }
 .affiche .affiche3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
 .affiche .fond svg { width: 100%; height: 100%; display: block; }
 .affiche .pers { width: 118px; }
@@ -1902,25 +1903,60 @@ async function demarrer() {
     rendu.render(monde, camera);
   }
 
-  /* Affiche de l'accueil : ton joueur et le gardien adverse en 3D, devant la cage. On dessine une seule image
-     (avec le moteur du match, qu'on remet ensuite à la taille de la scène). */
+  /* Affiche de l'accueil (choix du 16 décembre) : le face-à-face du penalty, de nuit sous les projecteurs. Vue basse
+     derrière ton joueur, ballon sur le point de penalty, gardien adverse accroupi sur sa ligne. On dessine une seule image
+     avec le moteur du match (éclairage de nuit le temps de l'image, puis on remet celui du match). */
+  const nuit = (() => {
+    const [c, g] = toile(16, 256), gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#02040b'); gr.addColorStop(.55, '#0a1630'); gr.addColorStop(1, '#1b2b4d');
+    g.fillStyle = gr; g.fillRect(0, 0, 16, 256);
+    const ciel = texture(c);
+    const [h, gh] = toile(128, 128), halo = gh.createRadialGradient(64, 64, 0, 64, 64, 64);
+    halo.addColorStop(0, 'rgba(255,255,255,1)'); halo.addColorStop(.12, 'rgba(255,250,235,.9)'); halo.addColorStop(.35, 'rgba(200,220,255,.25)'); halo.addColorStop(1, 'rgba(200,220,255,0)');
+    gh.fillStyle = halo; gh.fillRect(0, 0, 128, 128);
+    const groupe = new T.Group(), lueur = new T.SpriteMaterial({ map: texture(h), blending: T.AdditiveBlending, depthWrite: false, fog: false });
+    // quatre rampes de projecteurs au-dessus des tribunes, chacune avec ses lampes
+    for (const [x, z] of [[-17, -22], [17, -22], [-30, 6], [30, 6]]) for (let i = 0; i < 4; i++) {
+      const sp = new T.Sprite(lueur); sp.position.set(x + (i % 2) * 1.1 - .55, 17 + Math.floor(i / 2) * .9, z); sp.scale.setScalar(3.2); groupe.add(sp);
+    }
+    // deux projecteurs derrière la cage (contre-jour sur le tireur), deux derrière la caméra (la cage et le gardien)
+    const spots = [[-12, 18, -14, 0, 1, 11.5, .22], [12, 18, -14, 0, 1, 11.5, .22], [-12, 16, 30, 0, 0, 2, .3], [12, 16, 30, 0, 0, 2, .3]].map(([x, y, z, vx, vy, vz, angle]) => {
+      const l = new T.SpotLight('#f2f6ff', 0, 80, angle, .7, 1.6); l.position.set(x, y, z); l.target.position.set(vx, vy, vz); groupe.add(l, l.target); return l;
+    });
+    // flashs d'appareils photo dans le public
+    const flashs = [...Array(16)].map(() => { const f = new T.Sprite(lueur); f.scale.setScalar(.45); groupe.add(f); return f; });
+    groupe.visible = false; monde.add(groupe);
+    return { ciel, groupe, spots, flashs };
+  })();
   function affiche(jm, jr) {
     const el = document.getElementById('affiche'), r = el.getBoundingClientRect(); if (!r.width) return;
     const a = joueurModele(jm, false), b = joueurModele(jr, true);
-    a.racine.position.set(-.5, 0, 3.4); a.racine.rotation.y = .28; a.jouer('Idle_Loop', 0); a.mixer.update(.9);
-    b.racine.position.set(.52, 0, 3.2); b.racine.rotation.y = -.32; b.jouer('Idle_Loop', 0); b.mixer.update(1.7);
+    a.racine.position.set(-.5, 0, 11.75); a.racine.rotation.y = Math.PI - .1; a.jouer('Idle_Loop', 0); a.mixer.update(.9);
+    b.racine.position.set(0, 0, .3); b.jouer('Crouch_Idle_Loop', 0); b.mixer.update(1.1);
     const caches = [tireur, gardien].filter(Boolean).map((o) => [o.racine, o.racine.visible]);
     caches.forEach(([o]) => { o.visible = false; });
-    const ballonVu = ballon.visible; ballon.visible = false;
+    const ballonAvant = ballon.position.clone(), ballonVu = ballon.visible; ballon.position.copy(SPOT); ballon.visible = true;
+    // éclairage de nuit
+    const avant = { fond: monde.background, brouillard: monde.fog.color.getHex(), expo: rendu.toneMappingExposure, soleil: soleil.intensity, soleilC: soleil.color.getHex(), contre: contre.intensity, ciel: [] };
+    monde.traverse((o) => { if (o.isHemisphereLight) avant.ciel.push([o, o.intensity]); });
+    monde.background = nuit.ciel; monde.fog.color.set('#0a1630'); rendu.toneMappingExposure = 1;
+    avant.ciel.forEach(([o]) => { o.intensity = .05; });
+    soleil.intensity = .25; soleil.color.set('#dfe8ff'); contre.intensity = .3;
+    nuit.groupe.visible = true; nuit.spots.forEach((l, i) => { l.intensity = i < 2 ? 400 : 150; });
+    nuit.flashs.forEach((f) => { const [x, y, z] = places[Math.floor(Math.random() * places.length)]; f.position.set(x, y + .25, z + .3); });
     monde.add(a.racine, b.racine);
-    const cam = new T.PerspectiveCamera(30, r.width / r.height, .1, 200);
-    cam.position.set(0, 1.15, 7.75); cam.lookAt(0, .98, 3);
+    // longue focale, de loin : le tireur au premier plan et le gardien restent tous deux bien visibles
+    const cam = new T.PerspectiveCamera(14, r.width / r.height, .1, 200);
+    cam.position.set(.7, 1, 24); cam.lookAt(-.15, 1.45, 0);
     rendu.setSize(r.width, r.height, false); rendu.render(monde, cam);
     const c = document.createElement('canvas'), pr = rendu.getPixelRatio();
     c.width = Math.round(r.width * pr); c.height = Math.round(r.height * pr); c.className = 'affiche3d';
     c.getContext('2d').drawImage(rendu.domElement, 0, 0, c.width, c.height);
+    // on remet tout comme pour le match
+    nuit.groupe.visible = false; monde.background = avant.fond; monde.fog.color.setHex(avant.brouillard); rendu.toneMappingExposure = avant.expo;
+    avant.ciel.forEach(([o, v]) => { o.intensity = v; }); soleil.intensity = avant.soleil; soleil.color.setHex(avant.soleilC); contre.intensity = avant.contre;
     monde.remove(a.racine, b.racine); a.liberer(); b.liberer();
-    caches.forEach(([o, v]) => { o.visible = v; }); ballon.visible = ballonVu;
+    caches.forEach(([o, v]) => { o.visible = v; }); ballon.position.copy(ballonAvant); ballon.visible = ballonVu;
     taille();
     el.replaceChildren(c);
   }
