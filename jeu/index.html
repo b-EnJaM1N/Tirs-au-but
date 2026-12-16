@@ -2131,7 +2131,7 @@ async function demarrer() {
     else if (!rate && c !== 0 && c === TAB.COTE[s]) {
       const ecart = TAB.LUCARNE[d] === TAB.LUCARNE[s] ? -.3 : TAB.LUCARNE[d] ? .24 : -.36;
       vise = new T.Vector3(cible.x * (d === s ? .8 : .92), Math.max(.3, cible.y + ecart), 0);
-    } else vise = new T.Vector3(c * (TAB.LUCARNE[d] ? 2.9 : 2.5), TAB.LUCARNE[d] ? 2.05 : .45, 0);
+    } else vise = new T.Vector3(c * (TAB.LUCARNE[d] ? 3.25 : 3.2), TAB.LUCARNE[d] ? 2.1 : .4, 0); // côté choisi : il va au bout
     const depart = tireur.racine.position.clone(), arrivee = new T.Vector3(-.14, 0, 11.36);
     const camDepart = camera.position.clone(), camFin = new T.Vector3(.05, 2.55, 20.2);
     // élan et frappe enregistrés sur un vrai joueur (capture de mouvement)
@@ -2210,7 +2210,7 @@ async function demarrer() {
          (le corps tourne autour de lui, pas autour des pieds), puis le gardien retombe sur le côté. */
       const L = 1.25, H0 = .93, hx = Math.abs(vise.x), hy = Math.max(.15, vise.y);
       const angle = Math.min(1.42, Math.max(.45, Math.atan2(hx, Math.max(.05, hy - .5))));
-      const fin = new T.Vector3(Math.min(1.75, Math.max(.6, hx - Math.sin(angle) * L)), Math.max(.4, hy - Math.cos(angle) * L), 0);
+      const fin = new T.Vector3(Math.min(2.15, Math.max(.6, hx - Math.sin(angle) * L)), Math.max(.4, hy - Math.cos(angle) * L), 0);
       const z0 = g.racine.position.z, poses = posesPlongeon(cote);
       const bassin = g.os.pelvis ? g.os.pelvis.getWorldPosition(new T.Vector3()).y : .75, y0 = Math.min(.85, Math.max(.6, bassin));
       const etat = { px: 0, py: y0, a: 0 };

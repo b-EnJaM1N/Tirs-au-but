@@ -313,6 +313,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 
 - **Règles validées (16 décembre)** : le porteur du projet a testé les trois règles simples et les niveaux : « Ça me paraît
   bon ». **À reprendre ensuite : les animations, qu'il trouve faibles** (lesquelles et quoi améliorer : à préciser avec lui).
+  Précisé : 1) quand le gardien choisit un côté et que le tir est ailleurs (milieu…), il va au bout (mains près du poteau) :
+  fait le 16 décembre ; 2) célébrations « simplistes et raides » : propositions à lui faire ; 3) il demande si des
+  commentaires seraient pertinents (proposition à lui faire, à valider avant tout enregistrement de voix).
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
