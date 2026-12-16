@@ -1,0 +1,60 @@
+# Mise en ligne du jeu sur GitHub Pages (branche gh-pages) :
+#   main              → page officielle (racine du site)
+#   autres branches   → /preview/ (version à tester)
+name: Tests et mise en ligne
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['docs/**', '*.md']
+permissions:
+  contents: write
+concurrency:
+  group: mise-en-ligne
+  cancel-in-progress: false
+
+jobs:
+  serveur:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: test }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests du serveur des duels
+        run: |
+          for f in serveur/simulateur-supabase.sql serveur/etape-1-duels.sql serveur/etape-2-direct.sql serveur/etape-3-equipes.sql serveur/etape-4-cinq-zones.sql serveur/etape-5-niveaux.sql serveur/etape-6-regles-simples.sql serveur/etape-7-celebrations.sql serveur/etape-8-fiches.sql serveur/etape-1-duels.sql serveur/etape-2-direct.sql serveur/etape-3-equipes.sql serveur/etape-4-cinq-zones.sql serveur/etape-5-niveaux.sql serveur/etape-6-regles-simples.sql serveur/etape-7-celebrations.sql serveur/etape-8-fiches.sql serveur/tests-etape-1.sql serveur/tests-etape-2.sql serveur/tests-etape-3.sql serveur/tests-etape-4.sql serveur/tests-etape-5.sql serveur/tests-etape-6.sql serveur/tests-etape-7.sql serveur/tests-etape-8.sql; do
+            psql -d postgres -q -v ON_ERROR_STOP=1 -f "$f"
+          done
+
+  publier:
+    needs: serveur
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publier sur la branche gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin gh-pages; then
+            git worktree add site origin/gh-pages
+          else
+            git worktree add --detach site
+            (cd site && git checkout --orphan gh-pages-new && git rm -rfq . || true)
+          fi
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            find site -mindepth 1 -maxdepth 1 ! -name preview ! -name .git ! -name CNAME -exec rm -rf {} +
+            cp -r jeu/. site/
+          else
+            rm -rf site/preview && mkdir -p site/preview
+            cp -r jeu/. site/preview/
+          fi
+          touch site/.nojekyll
+          cd site
+          git add -A
+          if git diff --cached --quiet; then echo "Rien de nouveau à publier"; exit 0; fi
+          git commit -qm "Mise en ligne de $GITHUB_REF_NAME ($(git -C .. rev-parse --short HEAD))"
+          git push origin HEAD:gh-pages
