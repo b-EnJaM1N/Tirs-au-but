@@ -10,6 +10,70 @@ de HandSlam n'y renvoie que par un lien.
   par le porteur du projet ; il peut la partager depuis son menu « Partager »). À republier à chaque changement du prototype.
   On l'essaie là, pas sur https://handslam.fr/preview/.
 
+## Cercles d'amis et tournois (17 décembre, plan validé, rien de codé)
+- Demande : des cercles (clubs d'amis) sur le principe de HandSlam, avec la possibilité de créer des tournois.
+- Ce qui manque aujourd'hui : un compte qu'on garde en changeant de téléphone (identifiant anonyme seulement), une liste de
+  membres à défier sans lien, et les notifications (une appli Play Store en WebView n'en aura pas : pastilles dans le jeu).
+- Plan proposé : A) le cercle (nom, blason, responsable, invitation par lien, membres avec leur maillot, défier un membre
+  en un geste, classement interne) + sauvegarde du compte par e-mail ; B) le fil du cercle (résultats, Une publiée,
+  réactions) ; C) les tournois de cercle (coupe à élimination directe et championnat, date limite par tour, plan
+  « en un bloc » préparé à l'inscription qui joue si le match n'est pas fini à temps ; trophée et marque du tenant du
+  titre). Le championnat de cercle servirait de base à la ligue de la semaine.
+- **Choix du porteur du projet (17 décembre)** : nom **« Cercle / Circle »** ; **sauvegarde du compte par e-mail obligatoire**
+  pour créer ou rejoindre un cercle ; ordre **A, puis B, puis C** (son test entre chaque) ; **brassard de capitaine** pour le
+  tenant du titre (validé).
+- **Étape A codée le 17 décembre (version de test)** : serveur [`serveur/etape-14-cercles.sql`](../serveur/etape-14-cercles.sql)
+  (tables `joueurs` (profil public), `sauvegardes`, `cercles`, `membres` ; colonne `invite` des duels ; fonctions
+  `tab_moi`, `tab_sauver`, `tab_restaurer`, `tab_cercle_creer`, `tab_cercle_apercu`, `tab_cercle_rejoindre`,
+  `tab_mes_cercles`, `tab_cercle`, `tab_cercle_modifier`, `tab_cercle_retirer`, `tab_cercle_quitter`,
+  `tab_cercle_supprimer`, `tab_inviter`, `tab_refuser`), tests `tests-etape-14.sql`. Dans le jeu :
+  - **Compte** (Vestiaire › Options › Mon compte, ou en créant/rejoignant un cercle) : e-mail puis code à 6 chiffres, sans
+    mot de passe. Le compte invité du téléphone devient un compte sauvegardé (il garde ses duels). « J'ai déjà un compte »
+    le retrouve sur un autre téléphone et propose de reprendre la sauvegarde (équipe, stats, carrière : envoyée au serveur
+    au plus toutes les 2 minutes, et quand on quitte le jeu).
+  - **Onglet Amis › Mes cercles** : créer un cercle (nom, emblème parmi 16, couleur du fond et du bord), page du cercle
+    (blason, « Inviter des amis » = lien `?cercle=…`, classement par victoires entre membres, puis % ; responsable 👑 :
+    modifier, changer le lien, retirer un membre, supprimer ; tout le monde : quitter). Le responsable qui part est
+    remplacé par le plus ancien membre ; le dernier qui part supprime le cercle. 100 membres, 20 cercles par joueur.
+  - **Défier un membre** : toucher un membre › Défier (tir par tir ou en un bloc) ; le défi lui est réservé et apparaît
+    dans ses matchs (« Défi pour toi »), avec ✕ pour le refuser. Plus besoin d'envoyer un lien.
+  - Vérifié le 17 décembre dans un navigateur, en français et en anglais, avec un faux Supabase branché sur la vraie base
+    locale : compte (mauvais code, adresse déjà prise → connexion), création, invitation, défi réservé joué en un bloc,
+    classement 1 V – 0 D, 3e téléphone qui retrouve le compte et la sauvegarde. Anciens tests (duel en ligne, direct,
+    en un bloc, stats) sans erreur.
+  - **Étape 14 collée dans Supabase le 17 décembre.** Envoi des e-mails (choix du porteur du projet, 17 décembre) : son
+    compte Brevo de HandSlam, expéditeur `noreply@handslam.fr`, nom « Tirs au but » (provisoire, à changer quand le jeu aura
+    son nom et son domaine ; limite de 300 e-mails par jour partagée avec HandSlam). Texte validé, modèles « Change Email
+    Address » et « Magic Link » : sujet `Ton code / Your code : {{ .Token }}` ; corps « Tirs au but · Penalty Shootout /
+    Ton code : {{ .Token }} — tape-le dans le jeu. Si tu n'as rien demandé, ignore ce message. / Your code: … ».
+    **Réglé le 17 décembre** : clé SMTP Brevo « Supabase Tirs au but » (gardée seulement dans Supabase), Authentication →
+    Emails → SMTP Settings (noreply@handslam.fr, « Tirs au but », smtp-relay.brevo.com, 587), modèles « Change Email
+    Address » et « Magic Link » enregistrés. Premier essai : « Error sending email change email » (clé SMTP mal recopiée) ;
+    réglé avec une nouvelle clé (« Supabase Tirs au but 2 », copiée avec le bouton Copier). **Le code arrive bien par
+    e-mail (17 décembre).** À retenir : Brevo ne montre une clé qu'une fois ; ne jamais supprimer les anciennes clés (l'une
+    sert à HandSlam). L'expéditeur noreply@handslam.fr est vérifié dans le compte Brevo utilisé.
+- **Accueil (17 décembre, demande du porteur du projet)** : « Défier un ami » passe au-dessus de « Carrière ».
+- **Idée ajoutée le 17 décembre : matchs par équipes de vrais joueurs.** On compose son équipe et chacun dirige 1 joueur ;
+  équipes de **3** (3 tirs chacun puis mort subite) ou de **5**. Formule validée le 17 décembre (conseils de Claude) : chacun tire une fois et plonge une fois (au tir n° k, le joueur k
+  d'une équipe tire, le joueur k de l'autre plonge, puis l'inverse) ; « en un bloc » (chacun prépare ses tirs, plongeons et
+  réserves ; match joué quand tout le monde a fini ; date limite 24 h, l'ordi remplace un retardataire ; le direct plus tard) ;
+  un capitaine compose l'équipe parmi les membres de son cercle et fixe l'ordre ; « à armes égales » (tous à 3★). Matchs
+  entre deux équipes d'un cercle ou entre deux cercles. **Ordre : A (cercle), puis les équipes, puis B (fil), puis C (tournois).**
+
+
+## Objectif Play Store (17 décembre, souhait du porteur du projet)
+- Après le tour d'horizon des applis de tirs au but existantes (beaucoup d'applis d'adresse en temps réel, pleines de pub ;
+  aucune avec duels à son rythme + championnat entre vrais joueurs + journal), il veut **construire l'appli pour le Play Store**.
+- Chemin proposé, repris de HandSlam : appli Android **WebView** (pas TWA : en TWA Google ne comptait pas le temps de jeu des
+  testeurs) dans un dossier `android/` de ce dépôt, fabriquée par GitHub Actions ; même compte développeur que HandSlam
+  (déjà ouvert, pas de nouveau paiement) ; nouvelle clé de signature gardée par lui, hors de GitHub ; test fermé obligatoire
+  (12 testeurs pendant 14 jours) ; page de confidentialité et de suppression des données ; fiche en français et en anglais.
+- **À décider d'abord** (difficile à changer) : le **nom définitif**, puis l'**identifiant** de l'appli (définitif), et le
+  **moment** (avant ou après la sortie de HandSlam, qui est en examen chez Google). Rien n'est commencé.
+- **Décision du 17 décembre** : on prend le temps. **HandSlam d'abord** (réussir son lancement), pas de date pour celle-ci.
+  Mais **le but reste de sortir l'appli** : garder en tête le Play Store dans chaque choix. Le nom sera **plutôt
+  international** (qui marche en français et en anglais), à choisir plus tard. Rien de commencé côté Android.
+
 ## Idée : ligue entre vrais joueurs (réflexion du 17 décembre, rien de décidé)
 - Demande : une carrière entre joueurs réels, une saison en 1 semaine, 1 match par jour, montée et descente.
 - Piste proposée : divisions de 8 joueurs (7 journées = 7 jours), places vides comblées par les clubs de l'ordi de la
@@ -33,6 +97,45 @@ de HandSlam n'y renvoie que par un lien.
   se répéter à l'infini). Serveur : [`serveur/etape-13-en-un-bloc.sql`](../serveur/etape-13-en-un-bloc.sql)
   (`tab_bloc_creer`, `tab_bloc_jouer`, `tab_finir_bloc` qui sait aussi finir un match commencé), tests `tests-etape-13.sql`.
   Étape 13 collée dans Supabase le 17 décembre.
+
+## Plan de la ligue de la semaine (proposé le 17 décembre, à valider ; code plus tard, il veut d'abord tout tester)
+1. **Inscription** : carte « 🏅 Ligue » à l'accueil ; on entre le lundi suivant, dans la division la plus basse (en
+   attendant : matchs amicaux, carrière). Son équipe, son maillot et sa compo (18 étoiles) comme d'habitude.
+2. **Divisions de 8**, numérotées depuis la Division 1 ; on en ouvre une nouvelle en bas quand il y a assez de joueurs.
+   Places vides : les clubs de l'ordi de la carrière (ils jouent tout seuls, avec leurs habitudes).
+3. **La semaine** : 7 journées, du lundi au dimanche, un match par jour contre chaque autre équipe. Journée : de minuit à
+   minuit, heure de Paris.
+4. **Le match du jour** : en ouvrant son match, on prépare d'abord son plan « en un bloc » (le plan de secours), puis on
+   peut jouer tir par tir ou en direct jusqu'à 20 h. À 20 h : plus de tir par tir ; tout match dont les deux plans sont
+   prêts se termine avec les plans. Après 20 h, un plan manquant peut encore être donné (le match se joue aussitôt) ou le
+   match joué en direct, jusqu'à minuit. Contre un club de l'ordi : on joue quand on veut, tout de suite.
+5. **À minuit, sans plan** : défaite par forfait (score proposé 0–3) ; si aucun des deux n'a de plan, défaite pour les deux.
+6. **Classement** : 3 points la victoire, puis la différence de buts, puis les buts marqués.
+7. **Dimanche à minuit** : les 2 premiers montent, les 2 derniers descendent ; le 1er de chaque division gagne un trophée
+   (« Champion de la semaine », et « Champion de la Ligue » en Division 1). Une spéciale.
+8. **Inactif** : une semaine entière sans jouer (7 forfaits) → sorti de la ligue ; on peut se réinscrire.
+9. **Prévenir les joueurs** : d'abord une pastille « Match du jour à jouer » dans le jeu ; des notifications sur le
+   téléphone plus tard (plus de travail).
+10. **Serveur** : nouvelles tables (semaines, divisions, matchs de ligue reliés aux duels), une tâche automatique chaque
+   heure (Supabase gratuit : pg_cron) qui fait 20 h, minuit et le changement de semaine (heure de Paris, été comme
+   hiver). Pas de coût prévu.
+11. **En plusieurs fois** : 2a ligue en un bloc + clubs de l'ordi ; 2b tir par tir jusqu'à 20 h ; 3 le direct. Tests avec
+   une fausse horloge pour simuler une semaine entière.
+**Réponses du porteur du projet (17 décembre)** : forfait **0–3** ; on peut **entrer en cours de semaine en remplaçant un
+club de l'ordi, mais en partant de 0 point** ; trophées « Champion de la semaine » et « Champion de la Ligue » validés.
+**Beaucoup de joueurs (question du 17 décembre, 1 000 joueurs = 125 divisions)** : proposé une pyramide à niveaux,
+comme les vrais championnats : niveau 1 = 1 division, niveau 2 = 2, niveau 3 = 4… chaque niveau a deux fois plus de
+divisions (7 niveaux = 127 divisions = 1 016 places). Le 1er de chaque division monte, les 2 derniers descendent (cela
+s'équilibre). Du bas vers le haut : 6 semaines au mieux. **Pyramide validée le 17 décembre.** Plan de la ligue complet ;
+le code attend son signal (il teste d'abord la carrière et le bloc).
+**Championnat Élite d'un mois (idée et validation du 17 décembre)**, plus prestigieux : 14 équipes, matchs aller-retour, puis
+playoffs. **Validé** : saison Élite de 4 semaines = 28 jours : 26 journées (aller-retour), jour 27
+demi-finales (1er–4e, 2e–3e), jour 28 finale → « Champion de la Ligue ». Les 3 derniers descendent au niveau 2. En dessous,
+la pyramide de la semaine continue (divisions de 8) ; le niveau 2 (2 divisions) ne monte pas chaque semaine : ses
+équipes cumulent les points gagnés au niveau 2 pendant le mois (« course à l'Élite »), et les 3 meilleures montent en
+Élite à la fin du mois. Chaque semaine, les 2 derniers de chaque division du niveau 2 descendent et le 1er de chaque
+division du niveau 3 monte (4 contre 4 : ça s'équilibre). Autre piste écartée pour l'instant : toutes les divisions au
+mois (montée trop lente : 6 mois du bas vers le haut).
 
 ## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
 - **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
@@ -462,6 +565,54 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
   épaules et sautent ensemble en tournant. La caméra recule et monte. Le gardien héros se relève d'abord. Pas de
   célébration collective si l'appareil demande moins d'animations.
+
+## Marché des joueurs (17 décembre, décidé et codé, version de test)
+- Demande du porteur du projet : un nouveau joueur joue **tout de suite** avec une équipe par défaut, puis compose son
+  équipe en **recrutant** des joueurs types aux noms prédéfinis, dans un budget. Chaque recrue reste **personnalisable**.
+- **18 crédits pour les 6 alignés** (5 tireurs + gardien ; 1★ = 1 crédit) ; les 2 remplaçants ne comptent que s'ils sont
+  alignés. Rien ne change au serveur ni à la compo.
+- **Le joueur est l'entraîneur, pas un joueur** (validé le 17 décembre) : son pseudo (« Ton nom d'entraîneur », en haut de
+  « Mon équipe ») est le nom que voient ses amis ; ses **8 joueurs viennent tous du marché**. Le 1er de l'effectif est un
+  joueur comme les autres (son nom, ses étoiles) ; l'affiche de l'accueil montre le 1er tireur.
+- **27 joueurs types validés** (liste `MARCHE` dans `jeu/index.html`, avec une phrase de présentation FR/EN) :
+  5★ Teo Varga, Ilyes Barka, Nuno Ferraz ; 4★ Malik Ndour, Sven Holm, Luca Ferrand, Yuki Tanabe ; 3★ Bram Visser,
+  Omar Haddad, Dani Ortega, Jonas Lind, Kenji Mori, Samy Belkir, Noah Kessler ; 2★ Ruben Costa, Milo Krantz, Ivo Petric,
+  Elio Marchi ; 1★ Gus Bidault, Hugo Lapin, Paddy Moon ; gardiens Anton Brask 5★, Oscar Lund 4★, Félix Morel 3★,
+  Tomas Reyes 3★, Jules Potier 2★, Barney Tuck 1★. Les noms pourront changer plus tard (simple réglage du jeu).
+- **Équipe de départ** : les 7 joueurs de champ à 3★ + Félix Morel (18 crédits pile).
+- Dans « Mon équipe », chaque joueur montre ses étoiles (fixes), sa présentation et **« 🔄 Recruter un autre joueur »** :
+  la liste des joueurs types (gardiens pour le gardien), triés par étoiles ; grisés : celui déjà en place, ceux déjà
+  recrutés (un joueur type une seule fois par équipe) et, pour un aligné, ceux qui font dépasser les 18 crédits. Le joueur
+  recruté garde son numéro ; nom, apparence, numéro et célébration se changent ensuite.
+- Contre l'ordi et en carrière : on joue directement. Le nom d'entraîneur et le maillot sont demandés au premier défi entre
+  amis (ou en ouvrant un lien de duel). Aucun utilisateur encore : pas de transition.
+- Pas de vente de crédits contre de l'argent (jamais payer pour gagner). Plus tard peut-être : une particularité de jeu
+  par joueur type, et le marché dans la carrière (phase 2).
+
+## Accueil, Vestiaire et Options (17 décembre, demande du porteur du projet, version de test)
+- Le bouton « Mon équipe » de l'accueil est enlevé (doublon avec le Vestiaire) : l'accueil garde les 4 façons de jouer.
+- Vestiaire rangé : en haut, la **carte de l'équipe** (maillot, nom d'équipe, nom d'entraîneur ; la toucher ouvre
+  « Mon équipe ») ; puis 🧍 Mes joueurs (ouvert, avec « Ma compo »), 📊 Mes statistiques, 🏆 Trophées.
+- **Options** : un écran à part, ouvert par une **roue ⚙️ à droite du menu du haut**, comme dans HandSlam (langue, mon
+  compte) ; « Retour » ramène là où on était.
+
+## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
+- Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
+  monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
+- **Premium = personnalisation seulement, jamais d'avantage pour gagner** (le bluff reste à armes égales) : cérémonie
+  d'entrée des joueurs (tunnel, chanson d'entrée), chants de supporters, banderoles et tifos au nom de l'équipe, avec son
+  logo. Points d'attention : chants et musiques 100 % inventés (droits) ; logo **à composer** (emblèmes, formes, couleurs,
+  comme le blason des cercles), pas d'image envoyée par le joueur (modération, logos de vrais clubs) ; sur le Play Store,
+  achats obligatoirement par le paiement de Google (à ajouter à l'appli Android) ; démarches et statut : de son côté.
+- **Pub dans le décor, sans rien couper** : panneaux derrière les buts, nom du stade (naming), encart sur la fiche
+  d'avant-match ou d'après-match, encart dans la Une (elle se partage). Les régies automatiques rapportent très peu à
+  petite échelle et ne remplissent pas des panneaux dans une scène 3D ; le plus réaliste : des **sponsors en direct**.
+  Le jour où il y a de vraies pubs : cocher « contient des annonces » sur la fiche du Play Store.
+- **Validé le 17 décembre : des fausses marques inventées (drôles) sur les panneaux**, pour l'ambiance et pour préparer
+  les emplacements à de vraies pubs. Et **de la pub pour HandSlam** (son autre appli) sur les panneaux et dans un encart.
+  Noms des fausses marques à proposer en français et en anglais, à valider avant de coder.
+- Ordre conseillé : d'abord un jeu gratuit qui plaît et des joueurs, puis le premium (personnalisation), puis les sponsors.
+  La cérémonie, les tifos et les panneaux peuvent être construits en version gratuite de base ; le premium ajoute des choix.
 
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
