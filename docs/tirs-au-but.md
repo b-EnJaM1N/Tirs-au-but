@@ -639,6 +639,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - Le gardien a son propre maillot, **automatique** (son choix) : une couleur vive bien différente du maillot de l'équipe
   (vert, orange, rose, jaune, gris, violet ou noir, la 1re assez éloignée), unie, chaussettes assorties (`maillotGardien`).
 
+## Transferts (17 décembre, demande du porteur du projet, version de test)
+- Le maillot du gardien est fusionné (version officielle).
+- Vestiaire › Mes joueurs › **« 🔄 Transferts : changer un joueur »** : la fiche « Compose ton équipe », remplie avec
+  l'équipe actuelle (ordre de passage gardé) ; on touche un joueur pour ouvrir le marché et le remplacer, les autres gardent
+  leur nom et leur apparence ; « Valider ✓ ». « Recomposer toute l'équipe » reste à côté.
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
