@@ -28,6 +28,6 @@ select pg_temp.ok((select (tab_bloc_jouer((j->>'id')::uuid, '{"nom":"C"}', '{"t"
 reset role;
 select pg_temp.ok((select tab_bilan(j->'tirs') = (j->>'gagnant')::int and tab_bilan(j->'tirs') is not null from w13 where k = 'r'), 'vainqueur cohérent');
 -- finir un match commencé tir par tir : le plongeon en attente vient du plan
-select pg_temp.ok(jsonb_array_length(tab_finir_bloc(row(gen_random_uuid(), null, null, '{}', '{}',
-  '[{"s":1,"d":null,"p":null}]', now(), false, null, false, now(), now(), null, null, 5, true,
-  true, '{"t":[3,3,3,3,3,3,3,3,3,3],"g":[0,0,0,0,0,0,0,0,0,0]}', '{"t":[4,4,4,4,4,4,4,4,4,4],"g":[1,1,1,1,1,1,1,1,1,1]}')::public.duels)) >= 6, 'match commencé fini avec les plans');
+select pg_temp.ok(jsonb_array_length(tab_finir_bloc(jsonb_populate_record(null::public.duels, '{"tirs": [{"s":1,"d":null,"p":null}],
+  "zones": 5, "egal": true, "bloc": true, "plan_a": {"t":[3,3,3,3,3,3,3,3,3,3],"g":[0,0,0,0,0,0,0,0,0,0]},
+  "plan_b": {"t":[4,4,4,4,4,4,4,4,4,4],"g":[1,1,1,1,1,1,1,1,1,1]}}'))) >= 6, 'match commencé fini avec les plans');

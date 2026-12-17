@@ -22,8 +22,33 @@ de HandSlam n'y renvoie que par un lien.
 - **Choix du porteur du projet (17 décembre)** : nom **« Cercle / Circle »** ; **sauvegarde du compte par e-mail obligatoire**
   pour créer ou rejoindre un cercle ; ordre **A, puis B, puis C** (son test entre chaque) ; **brassard de capitaine** pour le
   tenant du titre (validé).
+- **Étape A codée le 17 décembre (version de test)** : serveur [`serveur/etape-14-cercles.sql`](../serveur/etape-14-cercles.sql)
+  (tables `joueurs` (profil public), `sauvegardes`, `cercles`, `membres` ; colonne `invite` des duels ; fonctions
+  `tab_moi`, `tab_sauver`, `tab_restaurer`, `tab_cercle_creer`, `tab_cercle_apercu`, `tab_cercle_rejoindre`,
+  `tab_mes_cercles`, `tab_cercle`, `tab_cercle_modifier`, `tab_cercle_retirer`, `tab_cercle_quitter`,
+  `tab_cercle_supprimer`, `tab_inviter`, `tab_refuser`), tests `tests-etape-14.sql`. Dans le jeu :
+  - **Compte** (Vestiaire › Options › Mon compte, ou en créant/rejoignant un cercle) : e-mail puis code à 6 chiffres, sans
+    mot de passe. Le compte invité du téléphone devient un compte sauvegardé (il garde ses duels). « J'ai déjà un compte »
+    le retrouve sur un autre téléphone et propose de reprendre la sauvegarde (équipe, stats, carrière : envoyée au serveur
+    au plus toutes les 2 minutes, et quand on quitte le jeu).
+  - **Onglet Amis › Mes cercles** : créer un cercle (nom, emblème parmi 16, couleur du fond et du bord), page du cercle
+    (blason, « Inviter des amis » = lien `?cercle=…`, classement par victoires entre membres, puis % ; responsable 👑 :
+    modifier, changer le lien, retirer un membre, supprimer ; tout le monde : quitter). Le responsable qui part est
+    remplacé par le plus ancien membre ; le dernier qui part supprime le cercle. 100 membres, 20 cercles par joueur.
+  - **Défier un membre** : toucher un membre › Défier (tir par tir ou en un bloc) ; le défi lui est réservé et apparaît
+    dans ses matchs (« Défi pour toi »), avec ✕ pour le refuser. Plus besoin d'envoyer un lien.
+  - Vérifié le 17 décembre dans un navigateur, en français et en anglais, avec un faux Supabase branché sur la vraie base
+    locale : compte (mauvais code, adresse déjà prise → connexion), création, invitation, défi réservé joué en un bloc,
+    classement 1 V – 0 D, 3e téléphone qui retrouve le compte et la sauvegarde. Anciens tests (duel en ligne, direct,
+    en un bloc, stats) sans erreur.
+  - **Reste à faire dans Supabase** avant que ça marche en vrai : coller l'étape 14, et régler l'envoi des e-mails
+    (service d'envoi personnel, modèles « Change Email Address » et « Magic Link » avec le code `{{ .Token }}`).
 - **Idée ajoutée le 17 décembre : matchs par équipes de vrais joueurs.** On compose son équipe et chacun dirige 1 joueur ;
-  équipes de **3** (3 tirs chacun puis mort subite) ou de **5**. Formule à discuter (gardien, rythme, composition, niveau).
+  équipes de **3** (3 tirs chacun puis mort subite) ou de **5**. Formule validée le 17 décembre (conseils de Claude) : chacun tire une fois et plonge une fois (au tir n° k, le joueur k
+  d'une équipe tire, le joueur k de l'autre plonge, puis l'inverse) ; « en un bloc » (chacun prépare ses tirs, plongeons et
+  réserves ; match joué quand tout le monde a fini ; date limite 24 h, l'ordi remplace un retardataire ; le direct plus tard) ;
+  un capitaine compose l'équipe parmi les membres de son cercle et fixe l'ordre ; « à armes égales » (tous à 3★). Matchs
+  entre deux équipes d'un cercle ou entre deux cercles. **Ordre : A (cercle), puis les équipes, puis B (fil), puis C (tournois).**
 
 
 ## Objectif Play Store (17 décembre, souhait du porteur du projet)

@@ -155,6 +155,21 @@ button.joueur-stats { display: grid; grid-template-columns: 44px 1fr auto; gap: 
 .joueur-stats small { color: var(--doux); }
 .joueur-stats .pc { font: 800 26px/1 var(--titre); color: var(--or); text-align: right; }
 .joueur-stats .pc small { display: block; font: 400 12px var(--texte); }
+/* Cercles et compte (17 décembre) */
+.blason { display: block; width: 100%; height: auto; }
+.cercle-ligne .blason { width: 40px; }
+.ce-tete { display: flex; gap: 14px; align-items: center; background: var(--panneau); border-radius: 16px; padding: 12px 14px; }
+.ce-tete .blason { width: 64px; flex: none; }
+.ce-tete b { display: block; font: 800 24px/1.1 var(--titre); }
+.ce-tete small { color: var(--doux); }
+.ce-apercu { width: 110px; margin: 0 auto 14px; }
+.choix.emblemes button { font-size: 24px; width: 46px; height: 46px; padding: 0; background: rgba(255,255,255,.1); }
+.joueur-stats.moi { box-shadow: inset 0 0 0 2px var(--or); }
+.k-err { color: var(--rate); }
+.compte { display: flex; flex-direction: column; gap: 12px; }
+.compte-v button { width: 100%; margin-top: 8px; }
+#encours h3, #cercle h3 { margin-top: 14px; }
+#cercle > div:last-child, #cercles-bloc { display: flex; flex-direction: column; gap: 10px; }
 .duel {
   display: flex; gap: 12px; align-items: center; background: var(--panneau); border-radius: 14px; padding: 10px 12px;
 }
@@ -468,11 +483,18 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 <!-- MATCHS EN COURS (duels entre amis) -->
 <section class="ecran" id="encours" hidden>
   <div class="haut"><h2>Amis</h2></div>
+  <div id="cercles-bloc"></div>
   <button id="b-defier2">🤝 Défier un ami</button>
   <label class="case"><input type="checkbox" id="egal"> À armes égales : tous les joueurs au niveau 3 dans mes prochains défis</label>
   <button class="second" id="b-recu">📩 J'ai reçu un code</button>
   <h3>Matchs en cours</h3>
   <div class="liste" id="mes-duels"></div>
+</section>
+
+<!-- CERCLE -->
+<section class="ecran" id="cercle" hidden>
+  <div class="haut"><h2 id="ce-titre"></h2><button class="second petit" id="ce-retour">‹ Retour</button></div>
+  <div id="ce-corps"></div>
 </section>
 
 <!-- VESTIAIRE : les stats générales, puis celles de chaque joueur, et l'équipe -->
@@ -489,7 +511,8 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <details class="tiroir" data-tiroir="trophees"><summary>🏆 Trophées</summary><div id="v-trophees"></div></details>
   <details class="tiroir" data-tiroir="options"><summary>⚙️ Options</summary>
     <fieldset class="options"><legend>Langue</legend><div class="choix mots" id="v-langue">
-      <button data-langue="fr">🇫🇷 Français</button><button data-langue="en">🇬🇧 English</button></div></fieldset></details>
+      <button data-langue="fr">🇫🇷 Français</button><button data-langue="en">🇬🇧 English</button></div></fieldset>
+    <fieldset class="options compte-v" id="v-compte"></fieldset></details>
 </section>
 
 <!-- MAILLOT -->
@@ -595,7 +618,7 @@ const L = (fr, en) => (EN ? en : fr);
 const TEXTES_EN = {
   '🎮 Jouer': '🎮 Play', '👥 Amis': '👥 Friends', '👕 Vestiaire': '👕 Locker room', Menu: 'Menu', Son: 'Sound',
   'Tirs au but': 'Penalty Shootout', 'Essai en 3D, nom provisoire': '3D preview, working title',
-  "Contre l'ordi": 'Against the computer', Carrière: 'Career', Trophées: 'Trophies', 'Une séance tout de suite : 5 tirs chacun, puis mort subite': 'A shootout right now: 5 kicks each, then sudden death',
+  "Contre l'ordi": 'Against the computer', Carrière: 'Career', Trophées: 'Trophies', '🏆 Trophées': '🏆 Trophies', 'Une séance tout de suite : 5 tirs chacun, puis mort subite': 'A shootout right now: 5 kicks each, then sudden death',
   'Défier un ami': 'Challenge a friend', 'Chacun son tour, 24 h pour jouer : envoie-lui un lien': 'Take turns, 24 h to play: send them a link',
   'Matchs en cours': 'Ongoing matches', 'Tes duels entre amis, et les codes reçus': 'Your duels with friends, and codes received',
   'Mon équipe': 'My team', "Maillot, nom d'équipe et tes joueurs": 'Kit, team name and your players',
@@ -1129,14 +1152,15 @@ function aQuiLeTour(duel) {
    serveur (pas de réseau, page d'essai), le jeu revient aux codes à recopier. */
 const SERVEUR = 'https://oihfdivzcayhabwyfzvf.supabase.co', CLE_PUBLIQUE = 'sb_publishable_a7CHGy0_jFtDaRopZfYR9A_T0v8L1MX';
 let session = lire('session', null);
-async function appel(chemin, corps, jeton) {
-  const r = await fetch(SERVEUR + chemin, { method: 'POST', body: JSON.stringify(corps),
+async function requete(methode, chemin, corps, jeton) {
+  const r = await fetch(SERVEUR + chemin, { method: methode, ...(corps !== undefined ? { body: JSON.stringify(corps) } : {}),
     headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json', ...(jeton ? { Authorization: 'Bearer ' + jeton } : {}) } });
   const texte = await r.text(); let o = null;
   try { o = texte ? JSON.parse(texte) : null; } catch { /* rien */ }
   if (!r.ok) { const e = new Error(o?.message || o?.msg || o?.error_description || 'erreur ' + r.status); e.statut = r.status; throw e; }
   return o;
 }
+const appel = (chemin, corps, jeton) => requete('POST', chemin, corps, jeton);
 function garderSession(o) {
   session = { access_token: o.access_token, refresh_token: o.refresh_token, expires_at: o.expires_at || Date.now() / 1000 + (o.expires_in || 3600) };
   ecrire('session', session); return session.access_token;
@@ -1147,6 +1171,7 @@ async function connecte() {
     try { return garderSession(await appel('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token })); }
     catch (e) { if (!e.statut || e.statut >= 500) throw e; } // jeton refusé : nouvel identifiant
   }
+  if (compte) { compte = null; ecrire('compte', null); } // compte perdu sur ce téléphone : « J'ai déjà un compte » le retrouve
   return garderSession(await appel('/auth/v1/signup', { data: {} }));
 }
 async function serveur(nom, args) {
@@ -1158,7 +1183,7 @@ const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, nu
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
   mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, bloc: !!v.bloc, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
-  amiLa: !!v.ami_la, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
+  amiLa: !!v.ami_la, pour: v.pour ? { nom: v.pour.nom, m: maillotSur(v.pour.m) } : null, pourMoi: !!v.pour_moi, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
 });
@@ -1192,7 +1217,8 @@ async function attendreEnDirect(p) {
 }
 function majAttente(p) {
   const e = $('e-direct'), ami = p.joueurs[1 - p.moi]; if (!e) return;
-  e.textContent = !ami ? L('Reste sur cet écran : si ton ami ouvre le lien maintenant, vous jouez en direct.', 'Stay on this screen: if your friend opens the link now, you play live.')
+  e.textContent = !ami ? (p.bloc ? '' : p.pour ? L(`Reste sur cet écran : si ${p.pour.nom} ouvre ton défi maintenant, vous jouez en direct.`, `Stay on this screen: if ${p.pour.nom} opens your challenge now, you play live.`)
+    : L('Reste sur cet écran : si ton ami ouvre le lien maintenant, vous jouez en direct.', 'Stay on this screen: if your friend opens the link now, you play live.'))
     : p.amiLa ? L(`🟢 ${nomDe(ami)} est là : vous jouez en direct.`, `🟢 ${nomDe(ami)} is here: you are playing live.`)
       : L(`${nomDe(ami)} n'est pas dans le jeu pour l'instant. Il a 24 h pour jouer, sinon il perd par forfait. Reste ici pour jouer en direct s'il arrive, ou reviens plus tard.`,
         `${nomDe(ami)} is not in the game right now. They have 24 h to play, or they lose by forfeit. Stay here to play live if they come, or come back later.`);
@@ -1215,9 +1241,280 @@ function ouvrirDuelEnLigne(id) {
   });
 }
 
+/* ---------- Compte sauvegardé par e-mail, et les cercles (17 décembre, étape 14 du serveur) ----------
+   Sans mot de passe : un code à 6 chiffres reçu par e-mail. Un compte invité devient un compte sauvegardé (il garde ses
+   duels) ; sur un autre téléphone, « J'ai déjà un compte » le retrouve, avec la sauvegarde du jeu (équipe, stats, carrière).
+   Il faut un compte sauvegardé pour créer ou rejoindre un cercle. */
+let compte = lire('compte', null); // { email } une fois le compte sauvegardé
+const CLES_SAUVEES = ['moi', 'stats', 'carriere', 'vus', 'egal'];
+let derniereSauvegarde = 0;
+function sauverCompte(force) {
+  if (!compte || !session || (!force && Date.now() - derniereSauvegarde < 120000)) return;
+  derniereSauvegarde = Date.now();
+  const d = { v: 1 }; for (const c of CLES_SAUVEES) { const x = lire(c, null); if (x !== null) d[c] = x; }
+  serveur('tab_sauver', { d }).catch(() => { derniereSauvegarde = 0; });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) sauverCompte(); });
+const publierProfil = () => serveur('tab_moi', { profil: monProfil() }).catch(() => { /* hors ligne */ });
+const emailValable = (t) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(t);
+function messageAuth(e) {
+  const m = String(e?.message || '').toLowerCase();
+  if (e?.statut === 429 || m.includes('rate') || m.includes('seconds')) return L('Trop de demandes : réessaie dans quelques minutes.', 'Too many requests: try again in a few minutes.');
+  if (m.includes('expired') || m.includes('invalid')) return L('Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code.', 'Wrong or expired code. Check it, or ask for a new code.');
+  if (!e?.statut || e.statut >= 500) return L('Pas de connexion au serveur : réessaie dans un moment.', 'No connection to the server: try again in a moment.');
+  return L('Ça n\'a pas marché : vérifie l\'adresse et réessaie.', 'That did not work: check the address and try again.');
+}
+// mode 'lier' : ce téléphone garde son compte et y ajoute l'e-mail ; 'connexion' : retrouver un compte existant
+function ouvrirCompte(raison, mode0 = 'lier') {
+  return new Promise((fini) => {
+    let mode = compte ? 'connexion' : mode0, etape = 'email', email = '', erreur = '', info = '', occupe = false;
+    const dessiner = (el) => {
+      const titre = mode === 'lier' ? L('Sauvegarder mon compte', 'Save my account') : L('J\'ai déjà un compte', 'I already have an account');
+      el.innerHTML = `<div><div class="fi-ban"><b>${titre}</b><small>${echap(raison || '')}</small></div>
+        <div class="compte">
+        ${etape === 'email' ? `<label class="champ">${L('Ton adresse e-mail', 'Your email address')}<input type="text" id="k-email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${echap(email)}"></label>
+          <p class="doux">${mode === 'lier' ? L('Pas de mot de passe : on t\'envoie un code à 6 chiffres. Ton adresse sert seulement à retrouver ton compte (sur un autre téléphone, par exemple) ; elle n\'est montrée à personne.', 'No password: we send you a 6-digit code. Your address is only used to get your account back (on another phone, for example); nobody else sees it.')
+            : L('L\'adresse de ton compte : on t\'envoie un code à 6 chiffres. Les matchs en cours de ce téléphone qui n\'étaient pas sauvegardés y resteront.', 'Your account\'s address: we send you a 6-digit code. Unsaved ongoing matches on this phone will stay behind.')}</p>`
+          : `<p>${L(`Code envoyé à <b>${echap(email)}</b>. Regarde aussi dans les courriers indésirables.`, `Code sent to <b>${echap(email)}</b>. Check your spam folder too.`)}</p>
+          <label class="champ">${L('Le code reçu', 'The code you received')}<input type="text" id="k-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>`}
+        ${info ? `<p class="doux">${info}</p>` : ''}${erreur ? `<p class="k-err">${erreur}</p>` : ''}
+        ${etape === 'email' && !compte ? `<button class="second large" data-k="mode">${mode === 'lier' ? L('J\'ai déjà un compte (autre téléphone)', 'I already have an account (other phone)') : L('◂ Non, sauvegarder ce téléphone', '◂ No, save this phone')}</button>` : ''}
+        ${etape === 'code' ? `<button class="second large" data-k="retour">${L('◂ Changer d\'adresse ou renvoyer un code', '◂ Change address or send a new code')}</button>` : ''}
+        </div>
+        <div class="fi-bas"><button class="second" data-k="annuler">◂ ${L('Annuler', 'Cancel')}</button><button data-k="${etape === 'email' ? 'envoyer' : 'valider'}"${occupe ? ' disabled' : ''}>${occupe ? '…' : etape === 'email' ? L('Recevoir le code', 'Get the code') : L('Valider', 'Confirm')}</button></div></div>`;
+      el.querySelector('input')?.focus();
+    };
+    ouvrirFicheSeule('', null, L('Mon compte', 'My account'), async (b, fermer, el) => {
+      const k = b.dataset.k; if (!k || occupe) return;
+      if (k === 'annuler') { fermer(); fini(false); return; }
+      if (k === 'mode') { email = $('k-email').value.trim(); mode = mode === 'lier' ? 'connexion' : 'lier'; erreur = info = ''; dessiner(el); return; }
+      if (k === 'retour') { etape = 'email'; erreur = info = ''; dessiner(el); return; }
+      if (k === 'envoyer') {
+        email = $('k-email').value.trim().toLowerCase();
+        if (!emailValable(email)) { erreur = L('Cette adresse e-mail ne semble pas valable.', 'This email address does not look valid.'); dessiner(el); return; }
+        occupe = true; erreur = info = ''; dessiner(el);
+        try {
+          if (mode === 'lier') await requete('PUT', '/auth/v1/user', { email }, await connecte());
+          else await requete('POST', '/auth/v1/otp', { email, create_user: false });
+          etape = 'code';
+        } catch (e) {
+          const m = String(e.message || '').toLowerCase();
+          if (mode === 'lier' && (m.includes('already') || m.includes('exist'))) { mode = 'connexion'; info = L('Cette adresse a déjà un compte. Touche « Recevoir le code » pour le retrouver sur ce téléphone.', 'This address already has an account. Tap “Get the code” to get it back on this phone.'); }
+          else if (mode === 'connexion' && (m.includes('signup') || m.includes('not found') || m.includes('not allowed'))) erreur = L('Aucun compte avec cette adresse. Pour sauvegarder ce téléphone, touche « Non, sauvegarder ce téléphone ».', 'No account with this address. To save this phone, tap “No, save this phone”.');
+          else erreur = messageAuth(e);
+        }
+        occupe = false; dessiner(el); return;
+      }
+      if (k === 'valider') {
+        const code = $('k-code').value.replace(/\D/g, '');
+        if (code.length < 6) { erreur = L('Le code a 6 chiffres.', 'The code has 6 digits.'); dessiner(el); return; }
+        occupe = true; erreur = ''; dessiner(el);
+        try {
+          const o = await requete('POST', '/auth/v1/verify', { type: mode === 'lier' ? 'email_change' : 'email', email, token: code });
+          if (!o?.access_token) throw new Error('invalid');
+          garderSession(o); compte = { email: o.user?.email || email }; ecrire('compte', compte);
+        } catch (e) { occupe = false; erreur = messageAuth(e); dessiner(el); $('k-code').value = code; return; }
+        fermer();
+        if (mode === 'lier') { sauverCompte(true); publierProfil(); fini(true); return; }
+        duelsEnLigne = []; ecrire('duels-en-ligne', duelsEnLigne); ecrire('cercles', []);
+        await proposerRestauration(); fini(true);
+      }
+    });
+    dessiner($('fiche'));
+  });
+}
+// après avoir retrouvé son compte : reprendre la sauvegarde (elle remplace l'équipe, les stats et la carrière du téléphone)
+async function proposerRestauration() {
+  let r = null; try { r = await serveur('tab_restaurer', {}); } catch { /* pas de sauvegarde lisible */ }
+  if (!r?.d || typeof r.d !== 'object') { sauverCompte(true); publierProfil(); return; }
+  const quand = new Date(r.maj).toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const ok = await new Promise((fini) => ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Ta sauvegarde', 'Your save')}</b><small>${L(`du ${quand}`, `from ${quand}`)}</small></div>
+    <p>${L('Ton compte a une sauvegarde : ton équipe, tes stats et ta carrière. La reprendre sur ce téléphone ? Elle remplace ce qui s\'y trouve.', 'Your account has a save: your team, your stats and your career. Load it on this phone? It replaces what is on it.')}</p>
+    <div class="fi-bas"><button class="second" data-r="non">${L('Garder ce téléphone', 'Keep this phone')}</button><button data-r="oui">${L('Reprendre ma sauvegarde', 'Load my save')}</button></div></div>`,
+  null, L('Ta sauvegarde', 'Your save'), (b, fermer) => { if (!b.dataset.r) return; fermer(); fini(b.dataset.r === 'oui'); }));
+  if (!ok) { sauverCompte(true); publierProfil(); return; }
+  for (const c of CLES_SAUVEES) if (r.d[c] !== undefined) ecrire(c, r.d[c]);
+  location.reload();
+}
+async function avecCompte(raison) { return compte ? true : ouvrirCompte(raison); }
+
+/* --- Les cercles --- */
+const EMBLEMES = ['⚽', '🦁', '🐺', '🦅', '🐻', '🦊', '🐗', '🐂', '🐉', '⭐', '🔥', '⚡', '👑', '🏰', '🌙', '🍀'];
+const couleurOu = (c, d) => (/^#[0-9a-fA-F]{6}$/.test(c || "") ? c : d);
+function svgBlason(b) {
+  const e = EMBLEMES[b?.e] ?? EMBLEMES[0];
+  return `<svg class="blason" viewBox="0 0 100 116" aria-hidden="true"><path d="M50 5 L93 19 V58 C93 85 74 102 50 111 C26 102 7 85 7 58 V19 Z" fill="${couleurOu(b?.c1, '#1d4ed8')}" stroke="${couleurOu(b?.c2, '#ffffff')}" stroke-width="7" stroke-linejoin="round"/><text x="50" y="72" font-size="44" text-anchor="middle">${e}</text></svg>`;
+}
+const lienCercle = (code) => location.origin + location.pathname + '?cercle=' + code;
+let mesCercles = lire('cercles', []), cercleOuvert = null;
+function amis() { montrer('encours'); dessinerCercles(); rafraichirCercles(); }
+function rafraichirCercles() {
+  if (!compte) return;
+  serveur('tab_mes_cercles', {}).then((l) => { mesCercles = Array.isArray(l) ? l : []; ecrire('cercles', mesCercles); if (!$('encours').hidden) dessinerCercles(); }).catch(() => { /* hors ligne */ });
+}
+function dessinerCercles() {
+  const el = $('cercles-bloc');
+  if (!compte) {
+    el.innerHTML = `<h3>🏰 ${L('Les cercles', 'Circles')}</h3><p class="doux">${L('Ton groupe d\'amis, avec son classement, et bientôt ses tournois. Pour créer ou rejoindre un cercle, sauvegarde d\'abord ton compte avec ton e-mail.', 'Your group of friends, with its ranking, and soon its tournaments. To create or join a circle, first save your account with your email.')}</p>
+      <button class="second" data-cercle="compte">💾 ${L('Sauvegarder mon compte', 'Save my account')}</button>`;
+    return;
+  }
+  el.innerHTML = `<h3>🏰 ${L('Mes cercles', 'My circles')}</h3><div class="liste">${mesCercles.map((c) => `<button class="joueur-stats cercle-ligne" data-cercle="${echap(c.id)}">${svgBlason(c.blason)}<span><b>${echap(c.nom)}</b><small>${L(`${c.membres} membre${c.membres > 1 ? 's' : ''}`, `${c.membres} member${c.membres !== 1 ? 's' : ''}`)}${c.chef ? L(' · 👑 tu en es responsable', ' · 👑 you run it') : ''}</small></span><span class="pc">›</span></button>`).join('')
+    || `<p class="doux">${L('Pas encore de cercle. Crée le tien et invite tes amis, ou ouvre le lien d\'invitation qu\'un ami t\'a envoyé.', 'No circle yet. Create yours and invite your friends, or open the invitation link a friend sent you.')}</p>`}</div>
+    <button class="second" data-cercle="creer">➕ ${L('Créer un cercle', 'Create a circle')}</button>`;
+}
+// nom et blason d'un cercle (création ou modification)
+function editerCercle(c) {
+  return new Promise((fini) => {
+    let nom = c?.nom || '', b = { e: c?.blason?.e ?? 0, c1: couleurOu(c?.blason?.c1, '#1d3fa6'), c2: couleurOu(c?.blason?.c2, '#ffffff') }, erreur = '';
+    const dessiner = (el) => {
+      el.innerHTML = `<div><div class="fi-ban"><b>${c ? L('Modifier le cercle', 'Edit the circle') : L('Nouveau cercle', 'New circle')}</b><small>${L('Un nom et un blason', 'A name and a crest')}</small></div>
+        <div class="ce-apercu">${svgBlason(b)}</div>
+        <label class="champ">${L('Nom du cercle', 'Circle name')}<input type="text" id="ce-nom" maxlength="24" value="${echap(nom)}" placeholder="${L('Ex. : Les Potes du jeudi', 'E.g.: Thursday Crew')}"></label>
+        <h4>${L('Emblème', 'Emblem')}</h4><div class="choix emblemes">${EMBLEMES.map((x, i) => `<button data-e="${i}" aria-pressed="${b.e === i}">${x}</button>`).join('')}</div>
+        <h4>${L('Couleur du fond', 'Background colour')}</h4><div class="choix">${COULEURS.map((x) => `<button data-c1="${x}" style="background:${x}" aria-label="${x}" aria-pressed="${b.c1 === x}"></button>`).join('')}</div>
+        <h4>${L('Couleur du bord', 'Border colour')}</h4><div class="choix">${COULEURS.map((x) => `<button data-c2="${x}" style="background:${x}" aria-label="${x}" aria-pressed="${b.c2 === x}"></button>`).join('')}</div>
+        ${erreur ? `<p class="k-err">${erreur}</p>` : ''}
+        <div class="fi-bas"><button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button><button data-f="ok">${c ? L('Enregistrer', 'Save') : L('Créer le cercle', 'Create the circle')}</button></div></div>`;
+    };
+    ouvrirFicheSeule('', null, L('Cercle', 'Circle'), (x, fermer, el) => {
+      nom = $('ce-nom').value; const y = el.scrollTop;
+      if (x.dataset.e !== undefined) b.e = +x.dataset.e;
+      else if (x.dataset.c1) b.c1 = x.dataset.c1;
+      else if (x.dataset.c2) b.c2 = x.dataset.c2;
+      else if (x.dataset.f === 'annuler') { fermer(); fini(null); return; }
+      else if (x.dataset.f === 'ok') {
+        if (nom.trim().length < 2) erreur = L('Donne un nom au cercle (2 lettres au moins).', 'Give the circle a name (at least 2 letters).');
+        else { fermer(); fini({ nom: nom.trim(), blason: b }); return; }
+      }
+      dessiner(el); el.scrollTop = y;
+    });
+    dessiner($('fiche'));
+  });
+}
+async function creerCercle() {
+  if (!(await avecCompte(L('Pour créer un cercle', 'To create a circle')))) { amis(); return; }
+  const f = await editerCercle(null); if (!f) { amis(); return; }
+  try { await publierProfil(); ouvrirCercle(await serveur('tab_cercle_creer', { nom: f.nom, blason: f.blason })); rafraichirCercles(); }
+  catch (e) { amis(); alerte(String(e.message).includes('trop') ? L('Tu es déjà dans 20 cercles : c\'est le maximum.', 'You are already in 20 circles: that is the maximum.') : L('Le cercle n\'a pas pu être créé (pas de connexion ?).', 'The circle could not be created (no connection?).')); }
+}
+function alerte(texte) {
+  ouvrirFicheSeule(`<div><p style="margin-top:40%">${echap(texte)}</p><div class="fi-bas"><button data-a="ok">OK</button></div></div>`, null, L('Message', 'Message'), (b, fermer) => { if (b.dataset.a) fermer(); });
+}
+// un membre : bilan entre membres, en pourcentage
+const pcMembre = (m) => (m.v + m.d ? Math.round((100 * m.v) / (m.v + m.d)) : -1);
+function rangerMembres(l) {
+  const joue = l.filter((m) => m.v + m.d).sort((a, b) => b.v - a.v || pcMembre(b) - pcMembre(a) || a.d - b.d);
+  return [...joue, ...l.filter((m) => !(m.v + m.d)).sort((a, b) => String(a.profil?.nom).localeCompare(String(b.profil?.nom)))];
+}
+function ouvrirCercle(c) {
+  if (!c) { amis(); alerte(L('Ce cercle est introuvable (tu n\'en fais peut-être plus partie).', 'This circle cannot be found (you may no longer be a member).')); rafraichirCercles(); return; }
+  cercleOuvert = c; montrer('cercle'); publierProfil();
+  const chef = c.membres.find((m) => m.chef), l = rangerMembres(c.membres);
+  $('ce-titre').textContent = c.nom;
+  $('ce-corps').innerHTML = `<div class="ce-tete">${svgBlason(c.blason)}<div><b>${echap(c.nom)}</b><small>${L(`${c.membres.length} membre${c.membres.length > 1 ? 's' : ''}`, `${c.membres.length} member${c.membres.length !== 1 ? 's' : ''}`)} · 👑 ${echap(chef?.profil?.nom || '')}</small></div></div>
+    <button data-ce="inviter">📨 ${L('Inviter des amis', 'Invite friends')}</button>
+    <h3>${L('Classement du cercle', 'Circle ranking')}</h3><p class="doux">${L('Les victoires et défaites entre membres. Touche un membre pour le défier.', 'Wins and losses between members. Tap a member to challenge them.')}</p>
+    <div class="liste">${l.map((m) => {
+      const p = m.profil || {}, rang = m.v + m.d ? l.indexOf(m) + 1 + '. ' : '', eq = p.e?.n ? ' · ' + p.e.n : '';
+      return `<button class="joueur-stats${m.moi ? ' moi' : ''}" data-membre="${echap(m.id)}">${svgMaillot(maillotSur(p.m))}<span><b>${rang}${echap(p.nom || L('Joueur', 'Player'))}${m.chef ? ' 👑' : ''}</b><small>${echap(eq.slice(3))}${eq ? ' · ' : ''}${m.v + m.d ? L(`${m.v} V – ${m.d} D`, `${m.v} W – ${m.d} L`) : L('pas encore de duel', 'no duel yet')}</small></span><span class="pc">${m.v + m.d ? pcMembre(m) + ' %' : '–'}</span></button>`;
+    }).join('')}</div>
+    <h3>${L('Le cercle', 'The circle')}</h3>
+    ${c.chef ? `<button class="second" data-ce="modifier">✏️ ${L('Modifier le nom et le blason', 'Edit the name and crest')}</button>
+      <button class="second" data-ce="lien">🔄 ${L('Changer le lien d\'invitation', 'Change the invitation link')}</button>` : ''}
+    <button class="second" data-ce="quitter">🚪 ${L('Quitter le cercle', 'Leave the circle')}</button>
+    ${c.chef ? `<button class="second" data-ce="supprimer">🗑️ ${L('Supprimer le cercle', 'Delete the circle')}</button>` : ''}`;
+}
+function confirmer(texte, oui) {
+  return new Promise((fini) => ouvrirFicheSeule(`<div><p style="margin-top:40%">${echap(texte)}</p><div class="fi-bas"><button class="second" data-o="non">${L('Annuler', 'Cancel')}</button><button data-o="oui">${echap(oui)}</button></div></div>`,
+    null, L('Confirmer', 'Confirm'), (b, fermer) => { if (!b.dataset.o) return; fermer(); fini(b.dataset.o === 'oui'); }));
+}
+async function actionCercle(nom, args) {
+  try { return await serveur(nom, args); } catch { alerte(L('Pas de connexion au serveur : réessaie dans un moment.', 'No connection to the server: try again in a moment.')); return undefined; }
+}
+function partagerTexte(titre, message) {
+  ouvrirFicheSeule(`<div><div class="fi-ban"><b>${echap(titre)}</b><small>${L('Par SMS ou WhatsApp', 'By text or WhatsApp')}</small></div><div class="code" id="pt-code"></div>
+    <div class="fi-bas">${navigator.share ? `<button data-p="envoyer">${L('Envoyer', 'Send')}</button>` : ''}<button ${navigator.share ? 'class="second" ' : ''}data-p="copier">${L('Copier', 'Copy')}</button><button class="second" data-p="fermer">${L('Fermer', 'Close')}</button></div></div>`,
+  null, titre, async (b, fermer) => {
+    if (b.dataset.p === 'fermer') fermer();
+    if (b.dataset.p === 'envoyer') navigator.share({ text: message }).catch(() => { /* annulé */ });
+    if (b.dataset.p === 'copier') { try { await navigator.clipboard.writeText(message); b.textContent = L('Copié ✓', 'Copied ✓'); } catch { b.textContent = L('Sélectionne le texte', 'Select the text'); } }
+  });
+  $('pt-code').textContent = message;
+}
+$('ce-corps').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b || !cercleOuvert) return; audio();
+  const c = cercleOuvert;
+  if (b.dataset.membre) { ficheMembre(c, c.membres.find((m) => m.id === b.dataset.membre)); return; }
+  switch (b.dataset.ce) {
+    case 'inviter': partagerTexte(L('Inviter des amis', 'Invite friends'), L(`⚽ Rejoins mon cercle « ${c.nom} » sur Tirs au but : ${lienCercle(c.code)}`, `⚽ Join my circle “${c.nom}” on Penalty Shootout: ${lienCercle(c.code)}`)); break;
+    case 'modifier': { const f = await editerCercle(c); if (!f) { ouvrirCercle(c); return; } const v = await actionCercle('tab_cercle_modifier', { cercle: c.id, nom: f.nom, blason: f.blason, nouveau_lien: false }); ouvrirCercle(v || c); rafraichirCercles(); break; }
+    case 'lien': if (await confirmer(L('L\'ancien lien d\'invitation ne marchera plus. Les membres restent.', 'The old invitation link will stop working. Members stay.'), L('Changer le lien', 'Change the link'))) { const v = await actionCercle('tab_cercle_modifier', { cercle: c.id, nom: c.nom, blason: c.blason, nouveau_lien: true }); if (v) ouvrirCercle(v); } break;
+    case 'quitter': if (await confirmer(c.chef ? L(`Quitter « ${c.nom} » ? Le membre le plus ancien deviendra responsable.`, `Leave “${c.nom}”? The longest-standing member will run it.`) : L(`Quitter « ${c.nom} » ?`, `Leave “${c.nom}”?`), L('Quitter', 'Leave'))) { if ((await actionCercle('tab_cercle_quitter', { cercle: c.id })) !== undefined) { amis(); } } break;
+    case 'supprimer': if (await confirmer(L(`Supprimer « ${c.nom} » pour tous ses membres ? On ne peut pas revenir en arrière.`, `Delete “${c.nom}” for all its members? This cannot be undone.`), L('Supprimer', 'Delete'))) { if ((await actionCercle('tab_cercle_supprimer', { cercle: c.id })) !== undefined) { amis(); } } break;
+    default:
+  }
+});
+function ficheMembre(c, m) {
+  if (!m) return;
+  const p = m.profil || {}, nom = p.nom || L('Joueur', 'Player');
+  ouvrirFicheSeule(`<div><div class="fi-ban"><b>${echap(nom)}${m.chef ? ' 👑' : ''}</b><small>${echap(p.e?.n || '')}</small></div>
+    <div class="ce-apercu">${svgMaillot(maillotSur(p.m))}</div>
+    <p class="doux" style="text-align:center">${m.moi ? L('C\'est toi.', 'That\'s you.') : m.v + m.d ? L(`Entre membres : ${m.v} victoire${m.v > 1 ? 's' : ''}, ${m.d} défaite${m.d > 1 ? 's' : ''}.`, `Between members: ${m.v} win${m.v !== 1 ? 's' : ''}, ${m.d} loss${m.d !== 1 ? 'es' : ''}.`) : L('Pas encore de duel entre membres.', 'No duel between members yet.')}</p>
+    ${m.moi ? '' : `<button data-m="defier">🤝 ${L(`Défier ${nom}`, `Challenge ${nom}`)}</button>`}
+    ${c.chef && !m.moi ? `<button class="second" data-m="retirer">${L('Retirer du cercle', 'Remove from the circle')}</button>` : ''}
+    <div class="fi-bas"><button class="second" data-m="fermer">◂ ${L('Retour', 'Back')}</button></div></div>`, null, nom, async (b, fermer) => {
+    if (b.dataset.m === 'fermer') fermer();
+    if (b.dataset.m === 'defier') { fermer(); defiPour = { id: m.id, nom }; nouveauDuel(true); }
+    if (b.dataset.m === 'retirer') {
+      fermer();
+      if (await confirmer(L(`Retirer ${nom} du cercle ?`, `Remove ${nom} from the circle?`), L('Retirer', 'Remove'))) { const v = await actionCercle('tab_cercle_retirer', { cercle: c.id, joueur: m.id }); if (v) ouvrirCercle(v); }
+    }
+  });
+}
+// défier un membre : le défi lui est réservé (il le trouve dans ses matchs), plus besoin d'envoyer un lien
+let defiPour = null;
+async function reserverDefi(p) {
+  const pour = defiPour; defiPour = null; if (!pour || !p?.id) return;
+  try { Object.assign(p, depuisServeur(await serveur('tab_inviter', { duel: p.id, joueur: pour.id }))); } catch { /* reste un défi par lien */ }
+}
+// le lien d'invitation d'un cercle
+async function invitationCercle(code) {
+  let a = null; try { a = await serveur('tab_cercle_apercu', { code }); } catch { /* hors ligne */ }
+  if (!a) { accueil(L('Ce lien de cercle ne marche plus. Demande un nouveau lien à ton ami.', 'This circle link no longer works. Ask your friend for a new link.')); return; }
+  if (a.deja) { const v = await actionCercle('tab_cercle', { cercle: a.id }); if (v !== undefined) ouvrirCercle(v); rafraichirCercles(); return; }
+  const oui = await new Promise((fini) => ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Invitation', 'Invitation')}</b><small>${L('On t\'invite dans un cercle', 'You are invited to a circle')}</small></div>
+    <div class="ce-apercu">${svgBlason(a.blason)}</div><p style="text-align:center"><b>${echap(a.nom)}</b><br><span class="doux">${L(`${a.membres} membre${a.membres > 1 ? 's' : ''}`, `${a.membres} member${a.membres !== 1 ? 's' : ''}`)}</span></p>
+    <div class="fi-bas"><button class="second" data-i="non">${L('Plus tard', 'Later')}</button><button data-i="oui">${L('Rejoindre', 'Join')}</button></div></div>`,
+  null, L('Invitation', 'Invitation'), (b, fermer) => { if (!b.dataset.i) return; fermer(); fini(b.dataset.i === 'oui'); }));
+  if (!oui) { accueil(); return; }
+  if (!(await avecCompte(L(`Pour rejoindre « ${a.nom} »`, `To join “${a.nom}”`)))) { accueil(); return; }
+  await publierProfil();
+  try { ouvrirCercle(await serveur('tab_cercle_rejoindre', { code })); rafraichirCercles(); }
+  catch (e) { const m = String(e.message); accueil(m.includes('plein') ? L('Ce cercle est plein (100 membres).', 'This circle is full (100 members).') : m.includes('trop') ? L('Tu es déjà dans 20 cercles : c\'est le maximum.', 'You are already in 20 circles: that is the maximum.') : L('Impossible de rejoindre le cercle pour l\'instant : réessaie dans un moment.', 'Cannot join the circle right now: try again in a moment.')); }
+}
+$('cercles-bloc').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-cercle]'); if (!b) return; audio();
+  if (b.dataset.cercle === 'compte') { await ouvrirCompte(L('Pour les cercles', 'For circles')); amis(); return; }
+  if (b.dataset.cercle === 'creer') { creerCercle(); return; }
+  const v = await actionCercle('tab_cercle', { cercle: b.dataset.cercle }); if (v !== undefined) ouvrirCercle(v);
+});
+$('ce-retour').addEventListener('click', () => { audio(); amis(); });
+function dessinerCompte() {
+  $('v-compte').innerHTML = `<legend>${L('Mon compte', 'My account')}</legend>` + (compte
+    ? `<p>✅ ${L(`Compte sauvegardé : <b>${echap(compte.email)}</b>`, `Account saved: <b>${echap(compte.email)}</b>`)}</p><p class="doux">${L('Ton équipe, tes stats et ta carrière sont sauvegardées. Sur un autre téléphone : Vestiaire › Options › « J\'ai déjà un compte », avec cette adresse.', 'Your team, stats and career are saved. On another phone: Locker room › Options › “I already have an account”, with this address.')}</p>`
+    : `<p class="doux">${L('Ton compte n\'est pas sauvegardé : si tu changes de téléphone, tu perds ton équipe et tes matchs.', 'Your account is not saved: if you change phones, you lose your team and your matches.')}</p>
+      <button data-compte="lier">💾 ${L('Sauvegarder mon compte', 'Save my account')}</button>`)
+    + `<button class="second" data-compte="connexion">${L('J\'ai déjà un compte (autre téléphone)', 'I already have an account (other phone)')}</button>`;
+}
+$('v-compte').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-compte]'); if (!b) return; audio();
+  await ouvrirCompte('', b.dataset.compte); dessinerCompte();
+});
+
 /* ---------- Écrans ---------- */
 function montrer(id) {
-  for (const e of ['accueil', 'atelier', 'match', 'encours', 'vestiaire', 'carriere']) $(e).hidden = e !== id;
+  for (const e of ['accueil', 'atelier', 'match', 'encours', 'vestiaire', 'carriere', 'cercle']) $(e).hidden = e !== id;
   const menu = ['accueil', 'encours', 'vestiaire'].includes(id);
   $('nav').hidden = !menu;
   if (menu) for (const b of $('nav').children) b.setAttribute('aria-pressed', String(b.dataset.vue === id));
@@ -1265,7 +1562,7 @@ const role = (r) => (r < 0 ? L('Remplaçant', 'Substitute') : L(`${r + 1}${r ? '
 const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
 function dessinerVestiaire() {
   const st = stats, e = moi.e || effectifSur(equipeParDefaut(moi), moi), arrets = st.arrets;
-  $('v-equipe-nom').textContent = e.n || '';
+  $('v-equipe-nom').textContent = e.n || ''; dessinerCompte();
   $('v-face').innerHTML = svgMaillot(moi.m); const vd = dosDe(moi.e, moi.nom, moi.m); $('v-dos').innerHTML = svgMaillot({ ...moi.m, num: vd.num }, { dos: true, nom: vd.nom || L('TON NOM', 'YOUR NAME') });
   const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
   $('v-general').innerHTML = (st.m ? '' : `<p class="doux large">${L('Pas encore de match fini : tes statistiques apparaîtront ici.', 'No finished match yet: your stats will show up here.')}</p>`)
@@ -1294,7 +1591,7 @@ document.querySelectorAll('.tiroir').forEach((d) => {
 });
 $('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vue]'); if (!b) return; audio();
-  if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else montrer('encours');
+  if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else amis();
 });
 $('v-compo').addEventListener('click', async () => { audio(); await choisirCompo(false); vestiaire(); });
 $('v-joueurs').addEventListener('click', (e) => { const b = e.target.closest('button[data-perso]'); if (b) atelier(vestiaire, Number(b.dataset.perso)); });
@@ -1325,15 +1622,16 @@ function accueil(message) {
   if (message) $('bonjour').textContent = message;
   $('son').textContent = sonActif ? '🔊' : '🔇';
   $('son').setAttribute('aria-pressed', String(sonActif));
-  dessinerDuels(); rafraichirDuels();
+  dessinerDuels(); rafraichirDuels(); sauverCompte();
 }
 function dessinerDuels() {
   // matchs en cours : ceux à jouer d'abord, puis ceux en attente de l'ami, puis les terminés
   const rang = (d) => d.fini ? 2 : d.aMoi ? 0 : 1;
   const enLigne = duelsEnLigne.map((v) => {
-    const adv = v.joueurs[1 - v.moi], t = v.tirs.map((x) => ({ s: x.s, d: x.d, r: x.r }));
-    return ['L' + v.id, { enLigne: true, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && v.tour === v.moi, fini: v.fini,
-      quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !adv, forfait: v.forfait, annule: v.fini && !adv, la: !v.fini && !v.bloc && !!v.ami_la,
+    const recu = v.moi === null, moiI = recu ? 1 : v.moi; // recu : un défi qu'un membre de mon cercle m'a réservé
+    const adv = v.joueurs[1 - moiI] || (v.pour ? { nom: v.pour.nom, m: v.pour.m } : null), t = v.tirs.map((x) => ({ s: x.s, d: x.d, r: x.r }));
+    return ['L' + v.id, { enLigne: true, recu, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && (recu ? !!v.pour_moi : v.tour === v.moi), fini: v.fini,
+      quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !v.joueurs[1 - moiI], forfait: v.forfait, annule: v.fini && !v.joueurs[1], la: !v.fini && !v.bloc && !!v.ami_la,
       bloc: v.bloc, aVoir: v.bloc && v.fini && !!adv && (lire('vus', {})[v.id] ?? -1) < t.length - 1 }];
   });
   const duels = [...enLigne, ...Object.entries(lire('duels', {}))].sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 15);
@@ -1344,10 +1642,10 @@ function dessinerDuels() {
   for (const id of ['pastille-encours', 'pastille-nav']) { $(id).hidden = !aJouer; $(id).textContent = aJouer; }
   $('mes-duels').innerHTML = !duels.length ? `<p class="doux">${L('Pas encore de match entre amis. Touche « Défier un ami », ou « J\'ai reçu un code » si un ami t\'a envoyé un code.', 'No match with friends yet. Tap “Challenge a friend”, or “I got a code” if a friend sent you a code.')}</p>` : duels.map(([id, d]) => {
     const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
-    const etat = (d.bloc ? L('En un bloc · ', 'All at once · ') : '') + (d.aVoir ? L('Le match est joué : viens le voir !', 'The match has been played: come and watch!') : d.annule ? L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time') : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
+    const etat = (d.bloc ? L('En un bloc · ', 'All at once · ') : '') + (d.recu && !d.fini ? L('Défi pour toi · à toi de jouer', 'Challenge for you · your turn') : d.recu && d.annule ? L('Défi annulé', 'Challenge cancelled') : d.aVoir ? L('Le match est joué : viens le voir !', 'The match has been played: come and watch!') : d.annule ? L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time') : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
       <div class="infos"><b>${echap(d.adv || L('Ami (pas encore venu)', 'Friend (not here yet)'))}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
-      <button class="${d.aVoir ? '' : 'second '}petit" data-duel="${echap(id)}">${d.aVoir ? L('Voir', 'Watch') : d.fini ? L('Revoir', 'Replay') : d.aMoi ? L('Jouer', 'Play') : d.enLigne ? (d.attente ? L('Lien', 'Link') : L('Voir', 'View')) : 'Code'}</button></div>`;
+      ${d.recu && !d.fini ? `<button class="second petit" data-refuser="${echap(id.slice(1))}" aria-label="${L('Refuser le défi', 'Decline the challenge')}">✕</button>` : ''}<button class="${d.aVoir ? '' : 'second '}petit" data-duel="${echap(id)}">${d.aVoir ? L('Voir', 'Watch') : d.fini ? L('Revoir', 'Replay') : d.aMoi ? L('Jouer', 'Play') : d.enLigne ? (d.attente ? L('Lien', 'Link') : L('Voir', 'View')) : 'Code'}</button></div>`;
   }).join('');
 }
 
@@ -2266,7 +2564,8 @@ function finDeMatch() {
 }
 
 /* --- Duel entre amis, chacun son tour --- */
-function nouveauDuel() {
+function nouveauDuel(pourUnMembre) {
+  if (!pourUnMembre) defiPour = null;
   avecMaillot(async () => {
     if (!(await choisirCompo(true))) { accueil(); return; }
     let enLigne = false;
@@ -2336,7 +2635,9 @@ async function tourAmi() {
   const s = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
   if (p.enLigne) {
     const [px, py] = enCentiemes(pointChoisi);
+    const nouveau = !p.id;
     if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: { ...monProfil(), ...(p.egal ? { egal: true } : {}) }, s, px, py })))) return;
+    if (nouveau) await reserverDefi(p);
     if (partie !== p) return;
   } else p.tirs.push({ s, d: null, p: pointChoisi });
   anime($('tireur'), [{ transform: 'none' }, { transform: 'translate(12%, -2%)' }], { duration: 400, easing: 'ease-out' });
@@ -2357,7 +2658,7 @@ function ouvrirFicheSeule(html, classe, label, auClic) {
 }
 function choisirFormat() {
   return new Promise((fini) => {
-    ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Défier un ami', 'Challenge a friend')}</b><small>${L('Comment voulez-vous jouer ?', 'How do you want to play?')}</small></div>
+    ouvrirFicheSeule(`<div><div class="fi-ban"><b>${defiPour ? L(`Défier ${echap(defiPour.nom)}`, `Challenge ${echap(defiPour.nom)}`) : L('Défier un ami', 'Challenge a friend')}</b><small>${L('Comment voulez-vous jouer ?', 'How do you want to play?')}</small></div>
       <div class="menu format">
         <button class="hub" data-format="tir"><span class="hub-i" aria-hidden="true">⚽</span><span><b>${L('Tir par tir', 'Kick by kick')}</b><small>${L('Chacun son tour : tu tires, ton ami plonge, et ainsi de suite (ou en direct si vous êtes là tous les deux).', 'Take turns: you shoot, your friend dives, and so on (or live if you are both here).')}</small></span></button>
         <button class="hub" data-format="bloc"><span class="hub-i" aria-hidden="true">📦</span><span><b>${L('En un bloc', 'All at once')}</b><small>${L('Tu prépares tous tes tirs et tes plongeons maintenant. Dès que ton ami a préparé les siens, le match se joue d\'un coup.', 'You prepare all your kicks and dives now. As soon as your friend has prepared theirs, the whole match is played at once.')}</small></span></button>
@@ -2397,7 +2698,7 @@ async function nouveauBloc() {
   const plan = await preparerPlan(); if (!plan) { accueil(); return; }
   try {
     const v = await serveur('tab_bloc_creer', { profil: { ...monProfil(), ...(lire('egal', false) ? { egal: true } : {}) }, plan });
-    partie = depuisServeur(v); regarderBloc(partie);
+    partie = depuisServeur(v); await reserverDefi(partie); regarderBloc(partie);
   } catch { accueil(L('Le défi n\'a pas pu être envoyé (pas de connexion ?). Réessaie dans un moment.', 'The challenge could not be sent (no connection?). Try again in a moment.')); }
 }
 // un duel « en un bloc » : en attente de l'ami, annulé, ou fini (on regarde tout le match)
@@ -2445,8 +2746,10 @@ function montrerLien(final) {
   const p = partie, e = $('envoi'), ami = p.joueurs[1 - p.moi];
   if (final) { e.hidden = true; return; }
   e.hidden = false;
-  if (ami) {
-    e.innerHTML = `<b>${L(`C'est à ${echap(nomDe(ami))} de jouer`, `${echap(nomDe(ami))}'s turn`)}</b>
+  if (ami || p.pour) {
+    e.innerHTML = ami ? `<b>${L(`C'est à ${echap(nomDe(ami))} de jouer`, `${echap(nomDe(ami))}'s turn`)}</b>`
+      : `<b>${L(`Défi envoyé à ${echap(p.pour.nom)}`, `Challenge sent to ${echap(p.pour.nom)}`)}</b><p class="doux">${L('Il le trouvera dans ses matchs, onglet Amis. Il a 24 h pour répondre.', 'They will find it in their matches, Friends tab. They have 24 h to answer.')}</p>`;
+    e.innerHTML += `
       <p class="doux" id="e-direct"></p>
       <div class="ligne"><button class="second" id="e-accueil">${L('Accueil', 'Home')}</button></div>`;
   } else {
@@ -2474,7 +2777,7 @@ $('b-carriere').addEventListener('click', () => { audio(); avecMaillot(carriere)
 $('c-retour').addEventListener('click', () => accueil());
 $('b-defier').addEventListener('click', () => { audio(); nouveauDuel(); });
 $('b-maillot').addEventListener('click', () => atelier());
-$('b-encours').addEventListener('click', () => { audio(); montrer('encours'); });
+$('b-encours').addEventListener('click', () => { audio(); amis(); });
 $('b-defier2').addEventListener('click', () => { audio(); nouveauDuel(); });
 $('egal').checked = lire('egal', false);
 $('egal').addEventListener('change', () => ecrire('egal', $('egal').checked));
@@ -2488,13 +2791,22 @@ $('r-ok').addEventListener('click', () => {
   if (!ok) { $('r-erreur').textContent = L('Code introuvable : colle bien tout le message, avec « TAB1. » au début du code.', 'Code not found: paste the whole message, with “TAB1.” at the start of the code.'); $('r-erreur').hidden = false; return; }
   $('boite-recu').hidden = true; ouvrirCode($('r-texte').value);
 });
-$('mes-duels').addEventListener('click', (e) => {
+$('mes-duels').addEventListener('click', async (e) => {
+  const r = e.target.closest('button[data-refuser]');
+  if (r) {
+    audio();
+    if (await confirmer(L('Refuser ce défi ? Il sera annulé.', 'Decline this challenge? It will be cancelled.'), L('Refuser', 'Decline'))) {
+      try { await serveur('tab_refuser', { duel: r.dataset.refuser }); } catch { /* hors ligne */ }
+      rafraichirDuels();
+    }
+    return;
+  }
   const b = e.target.closest('button[data-duel]'); if (!b) return;
   audio();
   if (b.dataset.duel.startsWith('L')) {
     const v = duelsEnLigne.find((x) => 'L' + x.id === b.dataset.duel);
     if (v?.bloc && v.moi !== null) { partie = depuisServeur(v); regarderBloc(partie); return; }
-    if (v && !v.fini && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch(L('Duel contre un ami', 'Duel against a friend')); montrerLien(false); consigne(L('En attente de ton ami', 'Waiting for your friend')); attendreEnDirect(partie); return; }
+    if (v && !v.fini && v.moi !== null && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch(L('Duel contre un ami', 'Duel against a friend')); montrerLien(false); consigne(L('En attente de ton ami', 'Waiting for your friend')); attendreEnDirect(partie); return; }
     ouvrirDuelEnLigne(b.dataset.duel.slice(1)); return;
   }
   const d = lire('duels', {})[b.dataset.duel]; if (!d) return;
@@ -2511,8 +2823,9 @@ window.TAB = { EN, COTE, LUCARNE, portrait3D: () => { if (!$('atelier').hidden &
 $('ballon').innerHTML = ballonSVG();
 $('decor').innerHTML = decorSVG({ pre: 's' });
 document.querySelector('h1 .logo').innerHTML = ballonSVG(); document.querySelector('.langue .logo').innerHTML = ballonSVG();
-const invitation = new URLSearchParams(location.search).get('duel');
+const invitation = new URLSearchParams(location.search).get('duel'), lienDeCercle = new URLSearchParams(location.search).get('cercle');
 if (invitation && /^[0-9a-f-]{36}$/.test(invitation)) { try { history.replaceState(null, '', location.pathname); } catch { /* rien */ } accueil(); ouvrirDuelEnLigne(invitation); }
+else if (lienDeCercle && /^[a-z0-9]{8}$/.test(lienDeCercle)) { try { history.replaceState(null, '', location.pathname); } catch { /* rien */ } accueil(); invitationCercle(lienDeCercle); }
 else accueil();
 }
 </script>
