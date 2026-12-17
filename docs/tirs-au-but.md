@@ -615,7 +615,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   prises), 🎲 **Au hasard** (le jeu tire 8 joueurs différents, 16 à 18 crédits pour les alignés), ou « Garder cette équipe ».
 - Au marché, un aligné ne prend que les crédits laissés par les autres, en gardant 1 crédit par place alignée encore vide.
 - La fiche ne revient plus une fois le choix fait (clé `equipe-choisie`, sauvegardée avec le compte). Plus tard :
-  Vestiaire › Mes joueurs › « 🧩 Recomposer toute l'équipe ».
+  Vestiaire › Mes joueurs › « 🧩 Recomposer toute l'équipe ». Un ✕ à côté de chaque joueur choisi libère sa place.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
