@@ -376,6 +376,8 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir { display: flex; min-height: 66px; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
 .fi-tir .no { font: 800 21px var(--titre); width: 26px; text-align: center; flex: none; }
 .fi-tir .q { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; } .fi-tir .q b { display: block; font: 700 16px/1.05 var(--titre); overflow-wrap: anywhere; }
+.fi-tir.marche .q small { color: var(--doux, #aab); font-size: 12px; line-height: 1.15; } .fi-tir.marche:disabled { opacity: .45; } .fi-tir.marche.pris { opacity: 1; outline: 2px solid var(--or); }
+.niv-fixe { color: var(--or); font-size: 22px; letter-spacing: 2px; } .niv-fixe span { opacity: .25; } #j-recrue .recrue { display: block; margin: 0 0 8px; } #j-recrue button { width: 100%; }
 .fi-tir .q i { font-style: normal; color: var(--or); font-size: 12px; letter-spacing: -1px; }
 .fi-tir .pc2 { text-align: right; line-height: 1; flex: none; } .fi-tir .pc2 b { display: block; font: 800 19px var(--titre); color: var(--but); }
 .fi-tir .pc2 small { font-size: 11px; color: var(--doux); }
@@ -518,6 +520,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 <!-- MAILLOT -->
 <section class="ecran" id="atelier" hidden>
   <div class="haut"><h2>Mon équipe</h2><button class="second petit" id="m-retour">‹ Retour</button></div>
+  <label class="champ">Ton nom d'entraîneur<input type="text" id="m-coach" maxlength="12" placeholder="Celui que voient tes amis"></label>
   <label class="champ">Nom de l'équipe<input type="text" id="m-equipe" maxlength="16" placeholder="Ex. : Les Fauves"></label>
   <div class="onglets" id="m-onglets"><button data-onglet="maillot" aria-pressed="true">Maillot</button><button data-onglet="joueurs" aria-pressed="false">Joueurs</button></div>
   <div class="onglet" id="o-maillot">
@@ -541,7 +544,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <label class="champ"><span id="j-nom-titre">Nom (au dos)</span><input type="text" id="j-nom" maxlength="12" placeholder="Sans nom : juste son numéro"></label>
     <label class="champ">Numéro<input type="number" id="j-num" min="1" max="99" inputmode="numeric"></label>
     <p class="doux" id="j-num-msg" aria-live="polite"></p>
-    <fieldset><legend>Niveau <small class="doux" id="j-budget"></small></legend><div class="choix etoiles" id="j-niv"></div><p class="doux" id="j-niv-effet"></p></fieldset>
+    <fieldset><legend>Niveau <small class="doux" id="j-budget"></small></legend><div id="j-niv"></div><p class="doux" id="j-niv-effet"></p><div id="j-recrue"></div></fieldset>
     <fieldset><legend>Taille <b class="jauge-v" id="j-t-v"></b></legend><input type="range" class="jauge" id="j-t" min="155" max="215" step="1" aria-label="Taille en centimètres"></fieldset>
     <fieldset><legend>Poids <b class="jauge-v" id="j-po-v"></b> <small class="doux" id="j-silhouette"></small></legend><input type="range" class="jauge" id="j-po" min="45" max="130" step="1" aria-label="Poids en kilos"></fieldset>
     <fieldset><legend>Coiffure</legend><div class="choix mots" id="j-co"></div></fieldset>
@@ -632,7 +635,7 @@ const TEXTES_EN = {
   '‹ Retour': '‹ Back', "Nom de l'équipe": 'Team name', 'Ex. : Les Fauves': 'E.g.: The Wildcats', Maillot: 'Kit', Joueurs: 'Players',
   'Short et chaussettes': 'Shorts and socks', 'Couleur du short': 'Shorts colour', 'Couleur des chaussettes': 'Socks colour', 'Numéro': 'Number', Motif: 'Pattern',
   'Couleur principale': 'Main colour', 'Seconde couleur': 'Second colour', 'Couleur du nom et du numéro': 'Name and number colour',
-  'Touche un joueur pour le régler.': 'Tap a player to edit them.', 'Nom (au dos)': 'Name (on the back)',
+  'Touche un joueur pour le régler.': 'Tap a player to edit them.', "Ton nom d'entraîneur": 'Your coach name', 'Celui que voient tes amis': 'The one your friends see', 'Nom (au dos)': 'Name (on the back)',
   'Sans nom : juste son numéro': 'No name: just their number', Niveau: 'Level', Taille: 'Height', 'Taille en centimètres': 'Height in centimetres',
   Poids: 'Weight', 'Poids en kilos': 'Weight in kilos', Coiffure: 'Hairstyle', 'Couleur des cheveux': 'Hair colour',
   'Couleur de peau': 'Skin colour', 'Célébration après un but': 'Goal celebration', "C'est mon équipe": "That's my team",
@@ -717,6 +720,49 @@ const RIVAUX = [
   { nom: 'CACTUS', m: { c1: '#0f6e3a', c2: '#ffc83d', c3: '#ffc83d', motif: 'damier', num: 9 } },
   { nom: 'MANDARINE', m: { c1: '#f26b21', c2: '#111827', c3: '#ffffff', motif: 'manches', num: 11 } },
 ];
+/* Le marché des joueurs (17 décembre) : des joueurs types inventés, à recruter pour composer son équipe. L'entraîneur
+   (le joueur) n'est pas sur le terrain ; ses 8 joueurs viennent du marché, puis se personnalisent (nom, apparence…).
+   Les étoiles viennent du joueur recruté ; 18 crédits (1 par étoile) pour les 6 alignés.
+   [id, nom, étoiles, gardien, présentation FR, EN, taille, poids, coiffure, cheveux, peau, célébration] */
+const MARCHE = [
+  ['varga', 'Teo Varga', 5, 0, 'Le métronome : ne tremble jamais', 'The metronome: never flinches', 178, 72, 1, 1, 1, 2],
+  ['barka', 'Ilyes Barka', 5, 0, 'La frappe la plus pure du championnat', 'The purest strike in the league', 175, 70, 2, 0, 2, 4],
+  ['ferraz', 'Nuno Ferraz', 5, 0, 'Le capitaine : il tire toujours en dernier', 'The captain: always takes the last kick', 183, 79, 0, 0, 1, 7],
+  ['ndour', 'Malik Ndour', 4, 0, 'Le sang-froid fait homme', 'Cool as ice', 186, 80, 6, 0, 4, 1],
+  ['holm', 'Sven Holm', 4, 0, 'Grand, calme, précis', 'Tall, calm, precise', 192, 84, 0, 4, 0, 1],
+  ['ferrand', 'Luca Ferrand', 4, 0, 'Le chouchou du public', 'The crowd\'s favourite', 176, 71, 3, 2, 0, 5],
+  ['tanabe', 'Yuki Tanabe', 4, 0, 'Tout dans le placement', 'All about placement', 170, 64, 1, 0, 1, 2],
+  ['visser', 'Bram Visser', 3, 0, 'Solide, sans surprise', 'Solid, no surprises', 185, 82, 2, 3, 0, 1],
+  ['haddad', 'Omar Haddad', 3, 0, 'Le travailleur de l\'ombre', 'The unsung worker', 177, 74, 0, 1, 2, 6],
+  ['ortega', 'Dani Ortega', 3, 0, 'Toujours le sourire', 'Always smiling', 172, 68, 3, 1, 2, 4],
+  ['lind', 'Jonas Lind', 3, 0, 'Ne lâche jamais rien', 'Never gives up', 181, 76, 4, 4, 0, 3],
+  ['mori', 'Kenji Mori', 3, 0, 'Il aime les gros matchs', 'He loves big games', 174, 69, 1, 5, 1, 7],
+  ['belkir', 'Samy Belkir', 3, 0, 'Le gamin du quartier', 'The kid from the block', 171, 66, 2, 0, 3, 5],
+  ['kessler', 'Noah Kessler', 3, 0, 'Toujours prêt quand on l\'appelle', 'Always ready when called', 180, 75, 0, 2, 0, 2],
+  ['costa', 'Ruben Costa', 2, 0, 'Puissant mais brouillon', 'Powerful but messy', 184, 88, 5, 0, 3, 3],
+  ['krantz', 'Milo Krantz', 2, 0, 'Plein d\'envie, encore un peu tendre', 'Eager, still a bit raw', 169, 60, 1, 4, 0, 6],
+  ['petric', 'Ivo Petric', 2, 0, 'Le revenant : de retour de blessure', 'The comeback: back from injury', 182, 80, 2, 1, 0, 1],
+  ['marchi', 'Elio Marchi', 2, 0, 'Le gamin du centre de formation', 'The academy kid', 167, 59, 1, 2, 1, 4],
+  ['bidault', 'Gus Bidault', 1, 0, 'Le remplaçant éternel', 'The eternal sub', 173, 78, 0, 3, 0, 0],
+  ['lapin', 'Hugo Lapin', 1, 0, 'Tire les yeux fermés', 'Shoots with his eyes closed', 166, 62, 3, 6, 0, 5],
+  ['moon', 'Paddy Moon', 1, 0, 'Vient du foot à 7 du dimanche', 'Straight from Sunday 7-a-side', 179, 92, 6, 6, 0, 6],
+  ['brask', 'Anton Brask', 5, 1, 'Le mur', 'The wall', 198, 92, 2, 4, 0, 0],
+  ['lund', 'Oscar Lund', 4, 1, 'Plonge toujours au bon moment', 'Always dives at the right time', 194, 88, 0, 3, 0, 0],
+  ['morel', 'Félix Morel', 3, 1, 'Fiable', 'Reliable', 190, 85, 0, 1, 1, 0],
+  ['reyes', 'Tomas Reyes', 3, 1, 'Grand gabarit', 'Big frame', 201, 98, 6, 0, 2, 0],
+  ['potier', 'Jules Potier', 2, 1, 'Bon sur sa ligne, perdu ailleurs', 'Good on his line, lost elsewhere', 187, 80, 1, 2, 0, 0],
+  ['tuck', 'Barney Tuck', 1, 1, 'L\'ancien gardien de handball', 'The ex-handball keeper', 185, 95, 4, 6, 0, 0],
+];
+const typeDe = (id) => MARCHE.find((t) => t[0] === id);
+// un joueur recruté : [nom, taille, poids, coiffure, cheveux, peau, célébration, étoiles, place, numéro, type]
+const recrue = (t, place, num) => [t[1], t[6], t[7], t[8], t[9], t[10], t[11], t[2], place, num, t[0]];
+// l'équipe d'un nouveau joueur : les 7 joueurs de champ à 3★ et Félix Morel dans les buts (18 crédits pile)
+function equipeDeDepart() {
+  const champ = ['visser', 'haddad', 'ortega', 'lind', 'mori', 'belkir', 'kessler'], places = [0, 1, 2, 3, 4, 6, 7], j = [];
+  places.forEach((q, i) => { j[q] = recrue(typeDe(champ[i]), q); });
+  j[5] = recrue(typeDe('morel'), 5);
+  return { n: '', j, o: [0, 1, 2, 3, 4] };
+}
 const PREFIXE = 'TAB1.';
 
 /* ---------- Sauvegarde sur le téléphone ---------- */
@@ -757,7 +803,7 @@ function svgBas(m) {
 // le nom et le numéro au dos du 1er tireur (l'aperçu du maillot)
 function dosDe(e, nom0, m) {
   const k = e?.o?.[0] ?? 0;
-  return k === 0 ? { nom: nom0, num: m.num } : { nom: e.j[k][0], num: e.j[k][9] ?? m.num };
+  return e?.j?.[k] ? { nom: e.j[k][0], num: k === 0 ? m.num : e.j[k][9] ?? m.num } : { nom: nom0, num: m.num };
 }
 let compteurId = 0;
 
@@ -858,6 +904,7 @@ function effectifSur(e, qui) {
     for (let k = 1; pris.has(n); k++) n = k;
     pris.add(n); j[i][9] = n;
   });
+  j.forEach((x, i) => { const t = typeDe(e.j[i]?.[10]); if (t && !t[3] === (i !== 5)) x[10] = t[0]; }); // joueur recruté au marché
   const o = Array.isArray(e.o) && e.o.length === 5 && new Set(e.o).size === 5 && e.o.every((q) => TERRAIN.includes(q)) ? [...e.o] : [0, 1, 2, 3, 4];
   // 18 points pour les 6 joueurs alignés ; au-delà, les alignés reviennent à 3
   if ([...o, 5].reduce((t, i) => t + j[i][7], 0) > BUDGET) [...o, 5].forEach((i) => { j[i][7] = 3; });
@@ -907,7 +954,8 @@ function equipier(j, n) {
   if (!j) return j;
   // n : place dans l'équipe du match (0-4, 'g') ou dans l'effectif (0-7) ; q : place dans l'effectif (numéro, visage)
   const perso = j.e ? j.e.j[n === 'g' ? 5 : n] : null, q = n === 'g' ? 'g' : entier(perso?.[8], 7, n);
-  if (q === 0) return perso ? { ...j, perso } : j;
+  // le 1er de l'effectif : un joueur comme les autres (son nom à lui ; l'entraîneur n'est pas sur le terrain)
+  if (q === 0) return perso ? { ...j, perso, nom: perso[0] || j.nom, coequipier: !!j.coequipier || !perso[0] } : j;
   // un coéquipier sans nom n'a que son numéro dans le dos
   const m = maillotSur(j.m), id = (j.u || j.nom || 'x'), nom = perso?.[0], qui = { coequipier: !nom, nom: nom || j.nom, perso };
   const choix = numeroSur(perso?.[9]); // numéro choisi (16 décembre), sinon un numéro tiré de l'identifiant
@@ -915,7 +963,7 @@ function equipier(j, n) {
   const libres = NUMEROS.filter((x) => x !== m.num).sort((a, b) => graine(id + a) - graine(id + b));
   return { ...j, ...qui, u: id + '·' + q, m: { ...m, num: choix || libres[q < 5 ? q - 1 : q - 2] } };
 }
-if (moi) moi.e = effectifSur(moi.e, moi) || undefined;
+if (moi) moi.e = effectifSur(moi.e, moi) || effectifSur(equipeDeDepart(), moi); // nouveau joueur : l'équipe de départ
 // pour le tir n° k : [tireur, gardien]
 function acteurs(p, k, gardienParDefaut) {
   const jt = p.joueurs[k % 2], jg = p.joueurs[1 - (k % 2)] || gardienParDefaut;
@@ -1609,17 +1657,17 @@ function accueil(message) {
   montrer('accueil');
   $('carriere-resume').textContent = resumeCarriere();
   const riv = RIVAUX[hasard(RIVAUX.length)];
-  afficheJoueurs = [moi, riv];
+  const premier = moi.e ? equipier(moi, moi.e.o[0]) : moi; // l'affiche : ton 1er tireur (l'entraîneur n'est pas sur le terrain)
+  afficheJoueurs = [premier, riv];
   // Affiche : en 3D dès qu'elle est prête ; en attendant, la dernière image 3D gardée sur le téléphone (ou un fond de nuit) ;
   // l'image dessinée seulement si la 3D ne peut pas se charger (demande du 16 décembre).
-  if (window.S3?.affiche) window.S3.affiche(moi, riv);
+  if (window.S3?.affiche) window.S3.affiche(premier, riv);
   else if (window.AFFICHE2D) dessinerAffiche2D();
   else {
     const img = lire('affiche', null);
     $('affiche').innerHTML = typeof img === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) ? `<img class="affiche3d" src="${img}" alt="">` : '<div class="affiche-nuit"></div>';
   }
-  $('bonjour').textContent = moi.nom ? L('Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : choisis où tirer, puis où plonger.', 'Five kicks each, then sudden death. You shoot, then you keep goal: pick where to shoot, then where to dive.')
-    : L('Cinq tirs chacun, puis mort subite. Commence par créer ton maillot : il te suit dans tous tes duels.', 'Five kicks each, then sudden death. Start by creating your kit: it follows you in all your duels.');
+  $('bonjour').textContent = L('Cinq tirs chacun, puis mort subite. Tu tires, puis tu gardes : choisis où tirer, puis où plonger.', 'Five kicks each, then sudden death. You shoot, then you keep goal: pick where to shoot, then where to dive.');
   if (message) $('bonjour').textContent = message;
   $('son').textContent = sonActif ? '🔊' : '🔇';
   $('son').setAttribute('aria-pressed', String(sonActif));
@@ -1657,8 +1705,7 @@ function atelier(suite, joueur) {
   apresAtelier = suite || null;
   const e = moi.e || effectifSur(equipeParDefaut(moi), moi);
   brouillon = { nom: moi.nom, m: { ...moi.m }, e: { n: e.n, j: e.j.map((x) => [...x]), o: [...e.o] }, numAvant: maillotSur(moi.m).num }; messageNumero = '';
-  $('m-equipe').value = brouillon.e.n;
-  if (joueur === undefined && !brouillon.nom) joueur = 0; // premier lancement : d'abord ton nom (ton joueur n° 1)
+  $('m-equipe').value = brouillon.e.n; $('m-coach').value = brouillon.nom;
   montrer('atelier'); choisi = joueur ?? null;
   ongletAtelier(joueur !== undefined ? 'joueurs' : 'maillot'); dessinerAtelier();
 }
@@ -1668,7 +1715,7 @@ function ongletAtelier(o) {
   if (o === 'joueurs') dessinerJoueurs();
 }
 // le joueur n° n du brouillon, tel qu'il apparaîtra en match (n = 5 : le gardien)
-const joueurDuBrouillon = (n) => { const j = { ...moi, nom: brouillon.nom, m: maillotSur(brouillon.m), e: brouillon.e }; j.e.j[0][0] = brouillon.nom; return equipier(j, n === 5 ? 'g' : n); };
+const joueurDuBrouillon = (n) => equipier({ ...moi, nom: brouillon.nom, m: maillotSur(brouillon.m), e: brouillon.e }, n === 5 ? 'g' : n);
 function boutons(id, noms, actuel, cle) {
   $(id).innerHTML = noms.map((nom, i) => `<button data-${cle}="${i}" aria-pressed="${actuel === i}">${echap(nom)}</button>`).join('');
 }
@@ -1687,14 +1734,18 @@ function dessinerJoueurs() {
   EDITEUR.hidden = choisi === null;
   if (choisi === null) { $('j-liste').after(EDITEUR); return; }
   $('j-liste').querySelector(`[data-joueur="${choisi}"]`).after(EDITEUR);
-  $('j-nom-titre').textContent = choisi === 0 ? L('Ton nom (au dos)', 'Your name (on the back)') : gardien ? L('Nom du gardien (au dos)', 'Keeper\'s name (on the back)') : L(`Nom du n° ${joueurDuBrouillon(choisi).m.num} (au dos)`, `Name of no. ${joueurDuBrouillon(choisi).m.num} (on the back)`);
-  $('j-nom').value = choisi === 0 ? brouillon.nom : x[0];
-  $('j-nom').placeholder = choisi === 0 ? L('Ton nom', 'Your name') : L('Sans nom : juste son numéro', 'No name: just their number');
+  $('j-nom-titre').textContent = gardien ? L('Nom du gardien (au dos)', 'Keeper\'s name (on the back)') : L(`Nom du n° ${joueurDuBrouillon(choisi).m.num} (au dos)`, `Name of no. ${joueurDuBrouillon(choisi).m.num} (on the back)`);
+  $('j-nom').value = x[0];
+  $('j-nom').placeholder = L('Sans nom : juste son numéro', 'No name: just their number');
   // niveau : 18 points pour les 6 joueurs alignés (une étoile de plus coûte un point) ; un remplaçant n'en prend pas
   const libres = BUDGET - etoilesAlignees(e);
-  $('j-budget').textContent = aligne ? L(`· aligné : ${libres} point${libres > 1 ? 's' : ''} à répartir sur ${BUDGET}`, `· in the line-up: ${libres} point${libres !== 1 ? 's' : ''} left out of ${BUDGET}`)
+  $('j-budget').textContent = aligne ? L(`· aligné : ${libres} crédit${libres > 1 ? 's' : ''} libre${libres > 1 ? 's' : ''} sur ${BUDGET}`, `· in the line-up: ${libres} credit${libres !== 1 ? 's' : ''} left out of ${BUDGET}`)
     : L('· remplaçant : ses étoiles ne comptent que s\'il est aligné', '· substitute: their stars only count when in the line-up');
-  $('j-niv').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-niv="${n}" class="${n <= x[7] ? 'pleine' : ''}" aria-label="${L('Niveau', 'Level')} ${n}" aria-pressed="${n === x[7]}"${aligne && n - x[7] > libres ? ' disabled' : ''}>★</button>`).join('');
+  // les étoiles viennent du joueur recruté (marché, 17 décembre) : on change de joueur, pas d'étoiles
+  const t = typeDe(x[10]);
+  $('j-niv').innerHTML = `<span class="niv-fixe">${'★'.repeat(x[7])}<span>${'★'.repeat(5 - x[7])}</span></span>`;
+  $('j-recrue').innerHTML = (t ? `<small class="doux recrue">${L(`Recruté : ${echap(t[1])} · « ${echap(t[4])} »`, `Signed: ${echap(t[1])} · “${echap(t[5])}”`)}</small>` : '')
+    + `<button class="second large" data-marche="${choisi}">🔄 ${L('Recruter un autre joueur', 'Sign another player')}</button>`;
   $('j-niv-effet').textContent = gardien
     ? L(`Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`, `Top corner guessed: saved ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)}% of the time.`)
     : L(`Lucarne ratée 1 fois sur ${[4, 5, 6, 8, 10][x[7] - 1]}.${x[7] <= 2 ? ` Tir en bas ou au milieu raté 1 fois sur ${x[7] === 1 ? 10 : 20}.` : ''}`,
@@ -1738,13 +1789,13 @@ $('atelier').addEventListener('click', (e) => {
   if (b.dataset.c) { brouillon.m[b.dataset.c] = b.dataset.v; dessinerAtelier(); if (choisi !== null) { clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 300); } }
   if (b.dataset.onglet) ongletAtelier(b.dataset.onglet);
   if (b.dataset.joueur) { const n = Number(b.dataset.joueur); choisi = choisi === n ? null : n; messageNumero = ''; dessinerJoueurs(); if (choisi !== null) document.querySelector(`[data-joueur="${n}"]`).scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' }); }
-  if (b.dataset.niv) { brouillon.e.j[choisi][7] = Number(b.dataset.niv); dessinerJoueurs(); }
+  if (b.dataset.marche !== undefined) { ouvrirMarche(Number(b.dataset.marche)); return; }
   const x = brouillon.e.j[choisi];
   [['coif', 3], ['chev', 4], ['peau', 5], ['cel', 6]].forEach(([cle, i]) => { if (b.dataset[cle] !== undefined) { x[i] = Number(b.dataset[cle]); dessinerJoueurs(); } });
 });
 $('j-nom').addEventListener('input', () => {
   const nom = texteSur($('j-nom').value, 12);
-  if (choisi === 0) brouillon.nom = nom; else brouillon.e.j[choisi][0] = nom;
+  brouillon.e.j[choisi][0] = nom;
   dessinerAtelier();
   const b = $('j-liste').querySelector(`[data-joueur="${choisi}"] b.nom`); if (b) b.textContent = nom || (choisi === 5 ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + joueurDuBrouillon(choisi).m.num);
   clearTimeout(dessinerJoueurs.t); dessinerJoueurs.t = setTimeout(dessinerPortrait, 400); // le nom au dos, sans redessiner à chaque lettre
@@ -1783,16 +1834,39 @@ $('j-num').addEventListener('change', () => {
   changerNumero(choisi, n); dessinerJoueurs(); dessinerAtelier();
 });
 $('m-equipe').addEventListener('input', () => { brouillon.e.n = texteSur($('m-equipe').value, 16); });
+$('m-coach').addEventListener('input', () => { brouillon.nom = texteSur($('m-coach').value, 12); });
 $('m-retour').addEventListener('click', () => { const suite = apresAtelier === vestiaire ? vestiaire : accueil; apresAtelier = null; suite(); });
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
-  if (!nom) { choisi = 0; ongletAtelier('joueurs'); $('j-nom').focus(); $('j-nom').placeholder = L('Écris ton nom', 'Type your name'); return; }
-  brouillon.e.j[0][0] = nom;
+  if (!nom) { window.scrollTo(0, 0); $('m-coach').focus(); $('m-coach').placeholder = L('Écris ton nom d\'entraîneur', 'Type your coach name'); return; }
   const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrire('moi', moi);
   const suite = apresAtelier; apresAtelier = null;
   if (suite) suite(); else accueil();
 });
 const avecMaillot = (suite) => (moi.nom ? suite() : atelier(suite));
+/* Le marché : on remplace le joueur de la place « place » par un joueur type. Chaque joueur type une seule fois par
+   équipe ; un joueur aligné ne fait pas dépasser les 18 crédits (un remplaçant, si : ses étoiles ne comptent qu'alignées). */
+function ouvrirMarche(place) {
+  const e = brouillon.e, gardien = place === 5, x = e.j[place], aligne = place === 5 || e.o.includes(place);
+  const libres = BUDGET - etoilesAlignees(e) + (aligne ? x[7] : 0), deja = new Set(e.j.map((y) => y[10]).filter(Boolean));
+  const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => b[2] - a[2]);
+  const ligne = (t) => {
+    const ici = x[10] === t[0], pris = !ici && deja.has(t[0]), cher = aligne && t[2] > libres;
+    const m = { ...maillotSur(brouillon.m), num: x[9] };
+    return `<button class="fi-tir marche${ici ? ' pris' : ''}" data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>
+      ${svgMaillot(m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
+      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}</small><i>${'★'.repeat(t[2])}</i></span>
+      <span class="pc2"><small>${ici ? L('dans l\'équipe', 'in the team') : pris ? L('déjà recruté', 'already signed') : cher ? L('trop cher', 'too expensive') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`)}</small></span></button>`;
+  };
+  ouvrirFicheSeule(`<div class="compo"><div class="fi-ban"><b>${gardien ? L('Recruter un gardien', 'Sign a keeper') : L('Recruter un joueur', 'Sign a player')}</b>
+    <small>${aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
+    ${liste.map(ligne).join('')}<div class="fi-bas"><button class="second" data-t="">◂ ${L('Retour', 'Back')}</button></div></div>`,
+  null, L('Le marché', 'The market'), (b, fermer) => {
+    const t = typeDe(b.dataset.t); fermer();
+    if (t) e.j[place] = recrue(t, place, x[9]);
+    dessinerJoueurs();
+  });
+}
 
 /* ---------- La partie ---------- */
 /* partie = { mode: 'ordi' | 'ami', id, joueurs: [j0, j1], moi: 0 | 1, tirs: [] } */
@@ -2272,7 +2346,7 @@ function carriere() {
     ${car.hist.length ? `<p class="c-po">${car.hist.slice(0, 10).map((x) => `${L('Saison', 'Season')} ${x.s} · ${divNom(x.d)} · ${x.r}${L(x.r === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][x.r - 1] || 'th')}${x.evt !== 'rien' ? ' · ' + { montee: '⬆️', po: '⬆️', descente: '⬇️', maintien: '=', champion: '🏆', coupe: '🏆' }[x.evt] : ''}`).join('<br>')}</p>` : ''}</div>
     <button class="second" id="c-zero">${L('Recommencer une carrière', 'Start a new career')}</button>`;
   $('c-corps').innerHTML = h;
-  $('c-jouer')?.addEventListener('click', () => { audio(); avecMaillot(partieCarriere); });
+  $('c-jouer')?.addEventListener('click', () => { audio(); partieCarriere(); });
   $('c-suivante')?.addEventListener('click', () => { audio(); car.saison++; nouvelleSaison(); carriere(); });
   $('c-zero').addEventListener('click', () => { if (confirm(L('Recommencer ta carrière en 4e division ? Ta carrière actuelle sera effacée.', 'Start your career again in Division 4? Your current career will be erased.'))) { nouvelleCarriere(); carriere(); } });
 }
@@ -2773,8 +2847,8 @@ function montrerLien(final) {
 }
 
 /* ---------- Boutons ---------- */
-$('b-ordi').addEventListener('click', () => { audio(); avecMaillot(partieOrdi); });
-$('b-carriere').addEventListener('click', () => { audio(); avecMaillot(carriere); });
+$('b-ordi').addEventListener('click', () => { audio(); partieOrdi(); }); // le marché (17 décembre) : on joue tout de suite avec l'équipe de départ
+$('b-carriere').addEventListener('click', () => { audio(); carriere(); });
 $('c-retour').addEventListener('click', () => accueil());
 $('b-defier').addEventListener('click', () => { audio(); nouveauDuel(); });
 $('b-maillot').addEventListener('click', () => atelier());
