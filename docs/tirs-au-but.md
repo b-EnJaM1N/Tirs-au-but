@@ -10,6 +10,16 @@ de HandSlam n'y renvoie que par un lien.
   par le porteur du projet ; il peut la partager depuis son menu « Partager »). À republier à chaque changement du prototype.
   On l'essaie là, pas sur https://handslam.fr/preview/.
 
+## Objectif Play Store (17 décembre, souhait du porteur du projet)
+- Après le tour d'horizon des applis de tirs au but existantes (beaucoup d'applis d'adresse en temps réel, pleines de pub ;
+  aucune avec duels à son rythme + championnat entre vrais joueurs + journal), il veut **construire l'appli pour le Play Store**.
+- Chemin proposé, repris de HandSlam : appli Android **WebView** (pas TWA : en TWA Google ne comptait pas le temps de jeu des
+  testeurs) dans un dossier `android/` de ce dépôt, fabriquée par GitHub Actions ; même compte développeur que HandSlam
+  (déjà ouvert, pas de nouveau paiement) ; nouvelle clé de signature gardée par lui, hors de GitHub ; test fermé obligatoire
+  (12 testeurs pendant 14 jours) ; page de confidentialité et de suppression des données ; fiche en français et en anglais.
+- **À décider d'abord** (difficile à changer) : le **nom définitif**, puis l'**identifiant** de l'appli (définitif), et le
+  **moment** (avant ou après la sortie de HandSlam, qui est en examen chez Google). Rien n'est commencé.
+
 ## Idée : ligue entre vrais joueurs (réflexion du 17 décembre, rien de décidé)
 - Demande : une carrière entre joueurs réels, une saison en 1 semaine, 1 match par jour, montée et descente.
 - Piste proposée : divisions de 8 joueurs (7 journées = 7 jours), places vides comblées par les clubs de l'ordi de la
