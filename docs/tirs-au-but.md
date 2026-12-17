@@ -17,6 +17,18 @@ de HandSlam n'y renvoie que par un lien.
   langues**, avant de les mettre dans le jeu.
 - Avant de pousser, on vérifie l'écran changé en français et en anglais.
 
+## Mode carrière (réflexion du 17 décembre, rien de codé)
+- Proposé : 1) l'échelle (divisions, boss, playoffs) ; 2) la saison complète (championnat de 8, playoffs, montée et
+  descente, gestion du club) ; 3) le mélange (saison courte par division, en deux phases : d'abord divisions,
+  championnat, playoffs ; puis progression des joueurs et recrutement). Idées propres aux tirs au but : adversaires avec
+  des habitudes, rapport d'avant-match, ordi qui retient tes zones, Une qui suit la carrière, vitrine de trophées. Tout
+  sur le téléphone, sans changement dans Supabase.
+- **Choix du porteur du projet : le mélange, en version longue** (saisons qui s'enchaînent).
+- Il évoque des joueurs réels aux noms déformés, comme dans les anciens jeux de foot sans licence. Point à trancher :
+  contraire à la décision du 14 décembre (univers original) et risqué (droit à l'image, magasins d'applications) ;
+  alternative proposée : joueurs inventés, renommables par chacun sur son téléphone. Une partie de son message
+  (dicté) reste à éclaircir.
+
 ## Décisions du porteur du projet (14 décembre)
 - **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
   zone = arrêt, zone différente = but.
