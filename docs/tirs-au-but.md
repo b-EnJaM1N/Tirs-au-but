@@ -33,7 +33,16 @@ de HandSlam n'y renvoie que par un lien.
   Noms d'équipes, personnalités et titres des Unes spéciales proposés en français et en anglais : **validés le 17
   décembre** (Hérissons de Haie-Basse retirés de la 4e division). Il aimerait des noms « à la club de foot » (FC…,
   Olympique de…, Spartak, Étoile rouge de…, Torpedo, Atlético, Union) : proposition faite (nom de club + surnom
-  validé), en attente de son choix. Les sauvegardes gardent un numéro d'équipe, pas son nom : renommer reste facile.
+  validé) : **il choisit les noms de club** (17 décembre). Les sauvegardes gardent un numéro d'équipe, pas son nom :
+  renommer reste facile (tableau `CLUBS` du jeu).
+- **Phase 1 codée le 17 décembre** (`CLUBS`, `carriere()`, `penchant()`, `finirSaison()` dans `jeu/index.html`) :
+  carte « 🏆 Carrière » à l'accueil ; écran avec le prochain match et le rapport sur l'adversaire, le classement (vert :
+  monte ; or : playoffs ; rouge : descend), les playoffs, mes matchs, les trophées et l'historique ; « Recommencer une
+  carrière ». Étoiles des adversaires selon leur division actuelle : 12 (4e), 15, 18, 21 (1re) pour les 6 alignés ;
+  habitudes plus ou moins marquées (poids 0,8 en 4e, 0,55, 0,45, 0,35 en 1re) ; en 1re division, tous retiennent tes zones.
+  Fin de saison : Une spéciale (titres validés) et message sur la fiche de fin ; « Suite de la carrière » remplace
+  « Revanche ». Trophées aussi dans le Vestiaire. Rien dans Supabase (sauvegarde `tab-carriere` sur le téléphone).
+  Un match abandonné ne compte pas (on peut le rejouer). Phase 2 à venir : progression des joueurs, recrutement.
 
 ## Décisions du porteur du projet (14 décembre)
 - **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
