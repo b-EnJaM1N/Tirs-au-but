@@ -27,7 +27,9 @@ de HandSlam n'y renvoie que par un lien.
 - Il a évoqué des joueurs réels aux noms déformés, puis y a renoncé : **joueurs et équipes inventés** (univers original,
   décision du 14 décembre maintenue), avec des personnalités. Carrière avec **montée et descente**. Feu vert pour
   préparer la phase 1 (17 décembre) : plan détaillé proposé, à valider avant de coder.
-- Plan de la phase 1 proposé le 17 décembre ; il demande **8 adversaires par division** (9 équipes, saisons de 8 matchs).
+- Plan de la phase 1 proposé le 17 décembre. Précision du porteur du projet : **8 équipes par division, la sienne
+  comprise** (au départ : 7 adversaires en 4e division, 8 dans chacune des autres ; 31 équipes de l'ordi en tout).
+  Saison de 7 matchs. Les équipes de l'ordi montent et descendent aussi (résultats simulés), chaque division garde 8 équipes.
   Noms d'équipes, personnalités et titres des Unes spéciales proposés en français et en anglais, à valider.
 
 ## Décisions du porteur du projet (14 décembre)
