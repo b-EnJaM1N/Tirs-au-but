@@ -596,6 +596,18 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **Options** : un écran à part, ouvert par une **roue ⚙️ à droite du menu du haut**, comme dans HandSlam (langue, mon
   compte) ; « Retour » ramène là où on était.
 
+## Amis, annulation des matchs, photo d'équipe (17 décembre, demandes du porteur du projet, version de test)
+- **Bulle « 1 » qui restait allumée** : un défi « en un bloc » qu'on a lancé comptait « à toi de jouer » alors qu'on a déjà
+  donné son plan ; il compte maintenant « en attente de ton ami ».
+- **Annuler un match en cours** (✕ sur chaque match) : serveur [`serveur/etape-15-annuler.sql`](../serveur/etape-15-annuler.sql)
+  (`tab_annuler`, tests `tests-etape-15.sql`). Défi que personne n'a accepté : annulé, sans vainqueur. Match commencé avec
+  un ami : abandon, l'ami gagne par forfait. Un duel par code (sans serveur) s'efface du téléphone. Un défi reçu se refuse
+  toujours avec ✕ (`tab_refuser`).
+- **Écran Amis rangé** : « Défier un ami » et « J'ai reçu un code » en haut, puis ⚔️ Matchs en cours, puis les cercles, puis
+  ✅ Matchs terminés (menu à dérouler). La case « À armes égales » passe dans les Options (⚙️ › Défis entre amis).
+- **Photo d'équipe** en haut du Vestiaire : en 3D, devant le but, 4 debout (dont le gardien) et 4 accroupis devant ;
+  faite une fois et gardée sur le téléphone tant que l'équipe et le maillot ne changent pas.
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
