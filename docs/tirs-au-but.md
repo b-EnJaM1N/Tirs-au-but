@@ -10,6 +10,13 @@ de HandSlam n'y renvoie que par un lien.
   par le porteur du projet ; il peut la partager depuis son menu « Partager »). À republier à chaque changement du prototype.
   On l'essaie là, pas sur https://handslam.fr/preview/.
 
+## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
+- **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
+  `L('français', 'english')` (textes écrits par le script) ou par la table `TEXTES_EN` (textes fixes de la page).
+- **Les textes à valider** (titres et citations de la Une, répliques…) se proposent au porteur du projet **dans les deux
+  langues**, avant de les mettre dans le jeu.
+- Avant de pousser, on vérifie l'écran changé en français et en anglais.
+
 ## Décisions du porteur du projet (14 décembre)
 - **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
   zone = arrêt, zone différente = but.
