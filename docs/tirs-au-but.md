@@ -398,7 +398,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   aperçu « Short et chaussettes ». Visible en 3D, sur les portraits et chez l'adversaire. Le liseré du short et la bande
   des chaussettes changent de couleur s'ils se confondraient. Format : `sh` et `ch` dans le maillot (absents = auto).
   Serveur : [`serveur/etape-12-short-chaussettes.sql`](../serveur/etape-12-short-chaussettes.sql), tests
-  `tests-etape-12.sql` (à coller dans Supabase).
+  `tests-etape-12.sql`. Étape 12 collée dans Supabase le 17 décembre.
 - **Célébration collective après une victoire (demande du 16 décembre, choix : « la ruée qui finit en cercle »)** : fait le
   même jour (`celebrationCollective`). Au tir de la victoire, les 5 coéquipiers du héros (le buteur, ou le gardien si le
   dernier tir est arrêté ou manqué) arrivent en courant de derrière la caméra, bras levés ; puis les 6 se tiennent par les
