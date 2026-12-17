@@ -608,6 +608,15 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **Photo d'équipe** en haut du Vestiaire : en 3D, devant le but, 4 debout (dont le gardien) et 4 accroupis devant ;
   faite une fois et gardée sur le téléphone tant que l'équipe et le maillot ne changent pas.
 
+## Composer son équipe après le premier match (17 décembre, demande du porteur du projet, version de test)
+- Le nouveau joueur joue son **premier match sans rien régler** (équipe de départ). De retour à l'accueil, une fiche
+  « Ton premier match est joué ! » propose : 🧩 **Composer mon équipe** (8 places vides, on touche une place pour ouvrir le
+  marché ; compteur des crédits des 6 alignés ; « Compléter au hasard » ; « C'est mon équipe » quand les 8 places sont
+  prises), 🎲 **Au hasard** (le jeu tire 8 joueurs différents, 16 à 18 crédits pour les alignés), ou « Garder cette équipe ».
+- Au marché, un aligné ne prend que les crédits laissés par les autres, en gardant 1 crédit par place alignée encore vide.
+- La fiche ne revient plus une fois le choix fait (clé `equipe-choisie`, sauvegardée avec le compte). Plus tard :
+  Vestiaire › Mes joueurs › « 🧩 Recomposer toute l'équipe ».
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).

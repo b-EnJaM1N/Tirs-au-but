@@ -385,6 +385,8 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir { display: flex; min-height: 66px; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
 .fi-tir .no { font: 800 21px var(--titre); width: 26px; text-align: center; flex: none; }
 .fi-tir .q { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; } .fi-tir .q b { display: block; font: 700 16px/1.05 var(--titre); overflow-wrap: anywhere; }
+.fi-tir.vide { box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); background: transparent; } .fi-tir.vide .q b { color: var(--or); }
+.fi-tir .q small { display: block; color: var(--doux); font-size: 12px; line-height: 1.15; }
 .fi-tir.marche .q small { color: var(--doux, #aab); font-size: 12px; line-height: 1.15; } .fi-tir.marche:disabled { opacity: .45; } .fi-tir.marche.pris { opacity: 1; outline: 2px solid var(--or); }
 .niv-fixe { color: var(--or); font-size: 22px; letter-spacing: 2px; } .niv-fixe span { opacity: .25; } #j-recrue .recrue { display: block; margin: 0 0 8px; } #j-recrue button { width: 100%; }
 .fi-tir .q i { font-style: normal; color: var(--or); font-size: 12px; letter-spacing: -1px; }
@@ -516,6 +518,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <details class="tiroir" data-tiroir="joueurs" open><summary>🧍 Mes joueurs</summary>
     <p class="doux">Leurs stats ; touche un joueur pour changer son apparence.</p>
     <button class="large" id="v-compo">📋 Ma compo : l'ordre des tireurs et les remplaçants</button>
+    <button class="second large" id="v-recomposer">🧩 Recomposer toute l'équipe</button>
     <div class="liste" id="v-joueurs"></div></details>
   <details class="tiroir" data-tiroir="stats"><summary>📊 Mes statistiques</summary><div class="stats" id="v-general"></div></details>
   <details class="tiroir" data-tiroir="trophees"><summary>🏆 Trophées</summary><div id="v-trophees"></div></details>
@@ -642,7 +645,7 @@ const TEXTES_EN = {
   Amis: 'Friends', '🤝 Défier un ami': '🤝 Challenge a friend',
   'À armes égales : tous les joueurs au niveau 3 dans mes prochains défis': 'Level playing field: every player at level 3 in my next challenges',
   "📩 J'ai reçu un code": '📩 I got a code', Vestiaire: 'Locker room', '📊 Mes statistiques': '📊 My stats', '🧍 Mes joueurs': '🧍 My players',
-  'Leurs stats ; touche un joueur pour changer son apparence.': 'Their stats; tap a player to change their look.',
+  'Leurs stats ; touche un joueur pour changer son apparence.': 'Their stats; tap a player to change their look.', "🧩 Recomposer toute l'équipe": '🧩 Rebuild the whole team',
   "📋 Ma compo : l'ordre des tireurs et les remplaçants": '📋 My line-up: kick order and substitutes',
   '👕 Maillot et équipe': '👕 Kit and team', Devant: 'Front', Dos: 'Back', "Modifier le maillot et l'équipe": 'Edit kit and team',
   '⚙️ Options': '⚙️ Options', Langue: 'Language',
@@ -1308,7 +1311,7 @@ function ouvrirDuelEnLigne(id) {
    duels) ; sur un autre téléphone, « J'ai déjà un compte » le retrouve, avec la sauvegarde du jeu (équipe, stats, carrière).
    Il faut un compte sauvegardé pour créer ou rejoindre un cercle. */
 let compte = lire('compte', null); // { email } une fois le compte sauvegardé
-const CLES_SAUVEES = ['moi', 'stats', 'carriere', 'vus', 'egal'];
+const CLES_SAUVEES = ['moi', 'stats', 'carriere', 'vus', 'egal', 'equipe-choisie'];
 let derniereSauvegarde = 0;
 function sauverCompte(force) {
   if (!compte || !session || (!force && Date.now() - derniereSauvegarde < 120000)) return;
@@ -1682,6 +1685,7 @@ $('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vue]'); if (!b) return; audio();
   if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else amis();
 });
+$('v-recomposer').addEventListener('click', () => { audio(); composerEquipe(); });
 $('v-compo').addEventListener('click', async () => { audio(); await choisirCompo(false); vestiaire(); });
 $('v-joueurs').addEventListener('click', (e) => { const b = e.target.closest('button[data-perso]'); if (b) atelier(vestiaire, Number(b.dataset.perso)); });
 $('v-equipe').addEventListener('click', () => atelier(vestiaire));
@@ -1712,6 +1716,7 @@ function accueil(message) {
   $('son').textContent = sonActif ? '🔊' : '🔇';
   $('son').setAttribute('aria-pressed', String(sonActif));
   dessinerDuels(); rafraichirDuels(); sauverCompte();
+  if (!lire('equipe-choisie', false) && stats.m >= 1) proposerEquipe(); // après le tout premier match
 }
 function dessinerDuels() {
   // matchs en cours : ceux à jouer d'abord, puis ceux en attente de l'ami, puis les terminés
@@ -1895,13 +1900,16 @@ $('m-ok').addEventListener('click', () => {
 const avecMaillot = (suite) => (moi.nom ? suite() : atelier(suite));
 /* Le marché : on remplace le joueur de la place « place » par un joueur type. Chaque joueur type une seule fois par
    équipe ; un joueur aligné ne fait pas dépasser les 18 crédits (un remplaçant, si : ses étoiles ne comptent qu'alignées). */
-function ouvrirMarche(place) {
-  const e = brouillon.e, gardien = place === 5, x = e.j[place], aligne = place === 5 || e.o.includes(place);
-  const libres = BUDGET - etoilesAlignees(e) + (aligne ? x[7] : 0), deja = new Set(e.j.map((y) => y[10]).filter(Boolean));
+// e : l'équipe en cours de réglage (places vides possibles : null) ; m : son maillot ; apres : à rappeler une fois fini.
+// Un aligné ne peut prendre que les crédits laissés par les autres, en gardant au moins 1 crédit par place alignée vide.
+function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessinerJoueurs) {
+  const gardien = place === 5, x = e.j[place] || [], aligne = place === 5 || e.o.includes(place);
+  const autres = [...e.o, 5].filter((i) => i !== place);
+  const libres = BUDGET - autres.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 1), 0), deja = new Set(e.j.map((y) => y?.[10]).filter(Boolean));
   const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => b[2] - a[2]);
   const ligne = (t) => {
     const ici = x[10] === t[0], pris = !ici && deja.has(t[0]), cher = aligne && t[2] > libres;
-    const m = { ...maillotSur(brouillon.m), num: x[9] };
+    const m = { ...maillotSur(m0), num: x[9] ?? (gardien ? 1 : place + 2) };
     return `<button class="fi-tir marche${ici ? ' pris' : ''}" data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>
       ${svgMaillot(m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
       <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}</small><i>${'★'.repeat(t[2])}</i></span>
@@ -1913,7 +1921,72 @@ function ouvrirMarche(place) {
   null, L('Le marché', 'The market'), (b, fermer) => {
     const t = typeDe(b.dataset.t); fermer();
     if (t) e.j[place] = recrue(t, place, x[9]);
-    dessinerJoueurs();
+    apres();
+  });
+}
+
+/* Composer son équipe après le premier match (demande du 17 décembre) : le nouveau joueur joue d'abord avec l'équipe
+   toute faite, puis on lui propose de composer la sienne au marché, ou de la tirer au hasard. */
+const PLACES_DRAFT = [0, 1, 2, 3, 4, 5, 6, 7];
+function equipeAuHasard(e) {
+  // complète les places vides au hasard, dans le budget (les places déjà prises restent)
+  for (let essai = 0; essai < 2000; essai++) {
+    const j = e.j.map((x) => x && [...x]), pris = new Set(j.map((x) => x?.[10]).filter(Boolean));
+    for (const q of PLACES_DRAFT) {
+      if (j[q]) continue;
+      const choix = MARCHE.filter((t) => !t[3] === (q !== 5) && !pris.has(t[0]));
+      const t = choix[hasard(choix.length)]; pris.add(t[0]); j[q] = recrue(t, q);
+    }
+    const total = [...e.o, 5].reduce((s2, i) => s2 + j[i][7], 0);
+    if (total <= BUDGET && total >= BUDGET - 2) return { ...e, j };
+  }
+  return { ...e, j: equipeDeDepart().j.map((x, q) => e.j[q] || x) };
+}
+function composerEquipe() {
+  const e = { n: moi.e?.n || '', j: Array(8).fill(null), o: [0, 1, 2, 3, 4] };
+  const dessiner = () => {
+    const utilises = [...e.o, 5].reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 0), 0), plein = e.j.every(Boolean);
+    const ligne = (q, k) => {
+      const x = e.j[q], t = x && typeDe(x[10]), titre = q === 5 ? L('Gardien', 'Keeper') : k < 5 ? role(k) : L('Remplaçant', 'Substitute');
+      return `<button class="fi-tir${x ? '' : ' vide'}${q === 5 ? ' gk' : ''}" data-place="${q}"><span class="no">${q === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>
+        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>`;
+    };
+    return `<div class="compo"><div class="fi-ban"><b>${L('Compose ton équipe', 'Build your team')}</b><small>${L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
+      <p class="co-budget">${L('Crédits des 6 alignés', 'Credits of the 6 in the line-up')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par étoile ; les remplaçants ne comptent que s\'ils jouent', '1 credit per star; substitutes only count when they play')}</small></p>
+      <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${[0, 1, 2, 3, 4].map((q, k) => ligne(q, k)).join('')}
+      <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5, 5)}
+      <h4>${L('Les remplaçants', 'The substitutes')}</h4>${[6, 7].map((q) => ligne(q, 6)).join('')}
+      <div class="fi-bas"><button class="second" data-d="retour" aria-label="${L('Retour', 'Back')}" style="flex:0 0 52px">◂</button><button class="second" data-d="hasard">🎲 ${plein ? L('Tout au hasard', 'All at random') : L('Compléter au hasard', 'Fill at random')}</button><button data-d="ok"${plein ? '' : ' disabled'}>${L('C\'est mon équipe ✓', 'That\'s my team ✓')}</button></div></div>`;
+  };
+  const ouvrir = () => ouvrirFicheSeule(dessiner(), null, L('Compose ton équipe', 'Build your team'), (b, fermer, el) => {
+    if (b.dataset.place !== undefined) { fermer(); ouvrirMarche(Number(b.dataset.place), e, moi.m, ouvrir); return; }
+    if (b.dataset.d === 'hasard') {
+      if (e.j.every(Boolean)) e.j = Array(8).fill(null);
+      Object.assign(e, equipeAuHasard(e)); el.innerHTML = dessiner(); return;
+    }
+    if (b.dataset.d === 'ok') { fermer(); adopterEquipe(e); }
+    if (b.dataset.d === 'retour') { fermer(); if (lire('equipe-choisie', false)) vestiaire(); else proposerEquipe(); }
+  });
+  ouvrir();
+}
+function adopterEquipe(e) {
+  const deja = lire('equipe-choisie', false);
+  moi = { ...moi, e: effectifSur(e, moi) }; ecrire('moi', moi); ecrire('equipe-choisie', true);
+  if (deja) { vestiaire(); return; }
+  accueil(L('Ton équipe est prête ! Retrouve-la dans le Vestiaire, avec sa photo.', 'Your team is ready! Find it in the Locker room, with its photo.'));
+}
+function proposerEquipe() {
+  ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Ton premier match est joué !', 'Your first match is done!')}</b><small>${L('Maintenant, à toi de faire ton équipe', 'Now it\'s time to build your team')}</small></div>
+    <p>${L(`Tu as joué avec une équipe toute faite. Compose la tienne : 8 joueurs à recruter au marché, avec ${BUDGET} crédits pour les 6 alignés (1 crédit par étoile).`, `You played with a ready-made team. Build your own: 8 players to sign on the market, with ${BUDGET} credits for the 6 in the line-up (1 credit per star).`)}</p>
+    <div class="menu format">
+      <button class="hub" data-p="composer"><span class="hub-i" aria-hidden="true">🧩</span><span><b>${L('Composer mon équipe', 'Build my team')}</b><small>${L('Je choisis chaque joueur', 'I pick every player')}</small></span></button>
+      <button class="hub" data-p="hasard"><span class="hub-i" aria-hidden="true">🎲</span><span><b>${L('Au hasard', 'At random')}</b><small>${L('Le jeu tire mes joueurs au sort, dans le budget', 'The game draws my players at random, within the budget')}</small></span></button>
+    </div><div class="fi-bas"><button class="second" data-p="garder">${L('Garder cette équipe', 'Keep this team')}</button></div></div>`,
+  null, L('Ton équipe', 'Your team'), (b, fermer) => {
+    if (!b.dataset.p) return; fermer();
+    if (b.dataset.p === 'composer') composerEquipe();
+    else if (b.dataset.p === 'hasard') adopterEquipe(equipeAuHasard({ n: moi.e?.n || '', j: Array(8).fill(null), o: [0, 1, 2, 3, 4] }));
+    else ecrire('equipe-choisie', true);
   });
 }
 
