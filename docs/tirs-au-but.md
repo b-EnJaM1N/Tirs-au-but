@@ -48,7 +48,11 @@ de HandSlam n'y renvoie que par un lien.
     Ton code : {{ .Token }} — tape-le dans le jeu. Si tu n'as rien demandé, ignore ce message. / Your code: … ».
     **Réglé le 17 décembre** : clé SMTP Brevo « Supabase Tirs au but » (gardée seulement dans Supabase), Authentication →
     Emails → SMTP Settings (noreply@handslam.fr, « Tirs au but », smtp-relay.brevo.com, 587), modèles « Change Email
-    Address » et « Magic Link » enregistrés. Premier vrai essai à faire par le porteur du projet.
+    Address » et « Magic Link » enregistrés. Premier essai : « Error sending email change email » (clé SMTP mal recopiée) ;
+    réglé avec une nouvelle clé (« Supabase Tirs au but 2 », copiée avec le bouton Copier). **Le code arrive bien par
+    e-mail (17 décembre).** À retenir : Brevo ne montre une clé qu'une fois ; ne jamais supprimer les anciennes clés (l'une
+    sert à HandSlam). L'expéditeur noreply@handslam.fr est vérifié dans le compte Brevo utilisé.
+- **Accueil (17 décembre, demande du porteur du projet)** : « Défier un ami » passe au-dessus de « Carrière ».
 - **Idée ajoutée le 17 décembre : matchs par équipes de vrais joueurs.** On compose son équipe et chacun dirige 1 joueur ;
   équipes de **3** (3 tirs chacun puis mort subite) ou de **5**. Formule validée le 17 décembre (conseils de Claude) : chacun tire une fois et plonge une fois (au tir n° k, le joueur k
   d'une équipe tire, le joueur k de l'autre plonge, puis l'inverse) ; « en un bloc » (chacun prépare ses tirs, plongeons et
