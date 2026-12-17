@@ -30,7 +30,10 @@ de HandSlam n'y renvoie que par un lien.
 - Plan de la phase 1 proposé le 17 décembre. Précision du porteur du projet : **8 équipes par division, la sienne
   comprise** (au départ : 7 adversaires en 4e division, 8 dans chacune des autres ; 31 équipes de l'ordi en tout).
   Saison de 7 matchs. Les équipes de l'ordi montent et descendent aussi (résultats simulés), chaque division garde 8 équipes.
-  Noms d'équipes, personnalités et titres des Unes spéciales proposés en français et en anglais, à valider.
+  Noms d'équipes, personnalités et titres des Unes spéciales proposés en français et en anglais : **validés le 17
+  décembre** (Hérissons de Haie-Basse retirés de la 4e division). Il aimerait des noms « à la club de foot » (FC…,
+  Olympique de…, Spartak, Étoile rouge de…, Torpedo, Atlético, Union) : proposition faite (nom de club + surnom
+  validé), en attente de son choix. Les sauvegardes gardent un numéro d'équipe, pas son nom : renommer reste facile.
 
 ## Décisions du porteur du projet (14 décembre)
 - **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
