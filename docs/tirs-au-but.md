@@ -17,7 +17,12 @@ de HandSlam n'y renvoie que par un lien.
   tâche qui clôt chaque journée). Question ouverte : la forme du match (tir par tir comme les duels, trop lent pour 1 par
   jour ; « en un bloc » : on prépare ses tirs et ses plongeons, le match se joue d'un coup ; ou en direct).
 - **Choix du porteur du projet (17 décembre) : « les 3 »** : le match de ligue se joue en direct si les deux joueurs sont
-  là, sinon avec les tirs et plongeons préparés « en un bloc ». Plan en étapes proposé, à valider avant de coder.
+  là, sinon avec les tirs et plongeons préparés « en un bloc ». Plan en 3 étapes validé le 17 décembre : 1) le match
+  « en un bloc » (d'abord entre amis) ; 2) la ligue de la semaine (journée close à **minuit, heure de Paris**) ; 3) le direct.
+  Plan « en un bloc » : 5 tirs et 5 plongeons, plus **5 de réserve** pour la mort subite, qui repartent en boucle au-delà.
+- **Idée ajoutée le 17 décembre : tir par tir jusqu'à 20 h, puis le bloc.** Dans la journée, le match de ligue se joue
+  tir par tir (ou en direct) ; à 20 h, ce qui reste se joue avec les plans préparés. Le serveur doit donc pouvoir finir un
+  match déjà commencé avec les plans.
 
 ## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
 - **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
