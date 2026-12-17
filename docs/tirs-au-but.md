@@ -41,8 +41,12 @@ de HandSlam n'y renvoie que par un lien.
     locale : compte (mauvais code, adresse déjà prise → connexion), création, invitation, défi réservé joué en un bloc,
     classement 1 V – 0 D, 3e téléphone qui retrouve le compte et la sauvegarde. Anciens tests (duel en ligne, direct,
     en un bloc, stats) sans erreur.
-  - **Reste à faire dans Supabase** avant que ça marche en vrai : coller l'étape 14, et régler l'envoi des e-mails
-    (service d'envoi personnel, modèles « Change Email Address » et « Magic Link » avec le code `{{ .Token }}`).
+  - **Étape 14 collée dans Supabase le 17 décembre.** Envoi des e-mails (choix du porteur du projet, 17 décembre) : son
+    compte Brevo de HandSlam, expéditeur `noreply@handslam.fr`, nom « Tirs au but » (provisoire, à changer quand le jeu aura
+    son nom et son domaine ; limite de 300 e-mails par jour partagée avec HandSlam). Texte validé, modèles « Change Email
+    Address » et « Magic Link » : sujet `Ton code / Your code : {{ .Token }}` ; corps « Tirs au but · Penalty Shootout /
+    Ton code : {{ .Token }} — tape-le dans le jeu. Si tu n'as rien demandé, ignore ce message. / Your code: … ». Réglages
+    en cours.
 - **Idée ajoutée le 17 décembre : matchs par équipes de vrais joueurs.** On compose son équipe et chacun dirige 1 joueur ;
   équipes de **3** (3 tirs chacun puis mort subite) ou de **5**. Formule validée le 17 décembre (conseils de Claude) : chacun tire une fois et plonge une fois (au tir n° k, le joueur k
   d'une équipe tire, le joueur k de l'autre plonge, puis l'inverse) ; « en un bloc » (chacun prépare ses tirs, plongeons et
