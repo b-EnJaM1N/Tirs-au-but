@@ -23,6 +23,15 @@ de HandSlam n'y renvoie que par un lien.
 - **Idée ajoutée le 17 décembre : tir par tir jusqu'à 20 h, puis le bloc.** Dans la journée, le match de ligue se joue
   tir par tir (ou en direct) ; à 20 h, ce qui reste se joue avec les plans préparés. Le serveur doit donc pouvoir finir un
   match déjà commencé avec les plans.
+- Précision du 17 décembre : **dès le début de la journée, au choix tir par tir, en un bloc ou en direct ; à partir de
+  l'heure limite (18 h ou 20 h, conseillé : 20 h, à confirmer), seulement en un bloc ou en direct.**
+- **Étape 1 faite le 17 décembre : le duel « en un bloc » entre amis.** « Défier un ami » demande la forme (tir par tir,
+  ou en un bloc) quand le serveur répond ; écran « Prépare ton match » (mini-cage par tir : 5 tirs, 5 plongeons, 5 + 5
+  de réserve ; « Compléter au hasard ») ; lien envoyé à l'ami, qui prépare son plan ; le serveur joue tout le match et
+  chacun le regarde (tableau rempli au fil des tirs), puis fiche et Une. Liste des matchs : « En un bloc · Le match est
+  joué : viens le voir ! ». Changement : **au-delà de la réserve, le hasard choisit** (des réserves en boucle pouvaient
+  se répéter à l'infini). Serveur : [`serveur/etape-13-en-un-bloc.sql`](../serveur/etape-13-en-un-bloc.sql)
+  (`tab_bloc_creer`, `tab_bloc_jouer`, `tab_finir_bloc` qui sait aussi finir un match commencé), tests `tests-etape-13.sql`.
 
 ## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
 - **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par

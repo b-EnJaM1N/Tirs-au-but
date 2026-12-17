@@ -65,6 +65,21 @@ button.hub:active { transform: scale(.99); }
 #b-ordi { background: linear-gradient(135deg, rgba(255,200,61,.22), rgba(255,200,61,.08)); box-shadow: inset 0 0 0 1.5px rgba(255,200,61,.55); }
 
 #b-carriere { box-shadow: inset 0 0 0 1.5px rgba(43,182,115,.55); }
+/* Duel « en un bloc » */
+.format { margin: 14px 0; }
+.plan h4 { margin: 16px 0 4px; color: var(--or); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.plan .doux { margin: 0 0 4px; font-size: 13px; }
+.plan-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.plan-ligne span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .plan-ligne span b { color: var(--doux); margin-right: 4px; }
+.mini-cage { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; width: 138px; height: 50px; gap: 3px; padding: 3px;
+  border: 3px solid #f5f7fa; border-bottom: 0; border-radius: 4px 4px 0 0; }
+.mini-cage button { min-height: 0; min-width: 0; height: auto; padding: 0; margin: 0; border-radius: 3px; background: rgba(255,255,255,.13); box-shadow: none; }
+.mini-cage button[aria-pressed=true] { background: var(--or); }
+.mini-cage [data-z="3"] { grid-area: 1 / 1; } .mini-cage [data-z="1"] { grid-area: 1 / 2 / 3 / 3; } .mini-cage [data-z="4"] { grid-area: 1 / 3; }
+.mini-cage [data-z="0"] { grid-area: 2 / 1; } .mini-cage [data-z="2"] { grid-area: 2 / 3; }
+.plan .large { width: 100%; margin-top: 14px; }
+button[disabled] { opacity: .5; }
+
 /* Carrière */
 .c-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 4px 0 10px; }
 .c-tete b { font: 800 20px/1.1 var(--titre); } .c-tete small { color: var(--doux); }
@@ -1142,7 +1157,7 @@ const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: al
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
-  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, bloc: !!v.bloc, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
@@ -1188,7 +1203,11 @@ function ouvrirDuelEnLigne(id) {
   avecMaillot(async () => {
     try {
       let v = await serveur('tab_duel', { duel: id });
-      if (v && v.moi === null && !v.fini) { if (!(await choisirCompo(true))) { accueil(); return; } v = await serveur('tab_rejoindre', { duel: id, profil: monProfil() }); }
+      if (v && v.moi === null && !v.fini) {
+        if (!(await choisirCompo(true))) { accueil(); return; }
+        if (v.bloc) { const plan = await preparerPlan(); if (!plan) { accueil(); return; } v = await serveur('tab_bloc_jouer', { duel: id, profil: monProfil(), plan }); }
+        else v = await serveur('tab_rejoindre', { duel: id, profil: monProfil() });
+      }
       if (!v) { accueil(L('Ce duel est introuvable.', 'This duel cannot be found.')); return; }
       if (v.moi === null) { accueil(v.fini ? L('Ce duel est terminé.', 'This duel is over.') : L('Ce duel a déjà ses deux joueurs.', 'This duel already has its two players.')); return; }
       partie = depuisServeur(v); tourAmi();
@@ -1314,7 +1333,8 @@ function dessinerDuels() {
   const enLigne = duelsEnLigne.map((v) => {
     const adv = v.joueurs[1 - v.moi], t = v.tirs.map((x) => ({ s: x.s, d: x.d, r: x.r }));
     return ['L' + v.id, { enLigne: true, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && v.tour === v.moi, fini: v.fini,
-      quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !adv, forfait: v.forfait, annule: v.fini && !adv, la: !v.fini && !!v.ami_la }];
+      quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !adv, forfait: v.forfait, annule: v.fini && !adv, la: !v.fini && !v.bloc && !!v.ami_la,
+      bloc: v.bloc, aVoir: v.bloc && v.fini && !!adv && (lire('vus', {})[v.id] ?? -1) < t.length - 1 }];
   });
   const duels = [...enLigne, ...Object.entries(lire('duels', {}))].sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 15);
   const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
@@ -1324,10 +1344,10 @@ function dessinerDuels() {
   for (const id of ['pastille-encours', 'pastille-nav']) { $(id).hidden = !aJouer; $(id).textContent = aJouer; }
   $('mes-duels').innerHTML = !duels.length ? `<p class="doux">${L('Pas encore de match entre amis. Touche « Défier un ami », ou « J\'ai reçu un code » si un ami t\'a envoyé un code.', 'No match with friends yet. Tap “Challenge a friend”, or “I got a code” if a friend sent you a code.')}</p>` : duels.map(([id, d]) => {
     const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
-    const etat = (d.annule ? L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time') : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
+    const etat = (d.bloc ? L('En un bloc · ', 'All at once · ') : '') + (d.aVoir ? L('Le match est joué : viens le voir !', 'The match has been played: come and watch!') : d.annule ? L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time') : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
       <div class="infos"><b>${echap(d.adv || L('Ami (pas encore venu)', 'Friend (not here yet)'))}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
-      <button class="second petit" data-duel="${echap(id)}">${d.fini ? L('Revoir', 'Replay') : d.aMoi ? L('Jouer', 'Play') : d.enLigne ? (d.attente ? L('Lien', 'Link') : L('Voir', 'View')) : 'Code'}</button></div>`;
+      <button class="${d.aVoir ? '' : 'second '}petit" data-duel="${echap(id)}">${d.aVoir ? L('Voir', 'Watch') : d.fini ? L('Revoir', 'Replay') : d.aMoi ? L('Jouer', 'Play') : d.enLigne ? (d.attente ? L('Lien', 'Link') : L('Voir', 'View')) : 'Code'}</button></div>`;
   }).join('');
 }
 
@@ -2251,6 +2271,7 @@ function nouveauDuel() {
     if (!(await choisirCompo(true))) { accueil(); return; }
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
+    if (enLigne) { const f = await choisirFormat(); if (!f) { accueil(); return; } if (f === 'bloc') { nouveauBloc(); return; } }
     partie = { mode: 'ami', enLigne, zones: 5, egal: lire('egal', false), id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
     tourAmi();
   });
@@ -2274,6 +2295,7 @@ function ouvrirCode(texte) {
 }
 async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
+  if (p.bloc) { regarderBloc(p); return; }
   ouvrirMatch(L(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.egal ? ' · à armes égales' : ''}`, `Duel against ${p.joueurs[1 - p.moi] ? adv() : 'a friend'}${p.egal ? ' · level playing field' : ''}`));
   if (p.joueurs[1 - p.moi] && p.id && !bilan(p.tirs).fini && !p.fini && !dejaPresente(p)) { marquerPresente(p); await presenterMatch(p); if (partie !== p) return; }
   const k = p.tirs.length, dernier = p.tirs[k - 1];
@@ -2322,6 +2344,81 @@ async function tourAmi() {
   tableau(); rangerDuel(p); montrerEnvoi(false);
   if (p.enLigne) attendreEnDirect(p);
 }
+/* ---------- Le match « en un bloc » (17 décembre, étape 1 de la ligue) ----------
+   Chacun prépare d'avance 5 tirs et 5 plongeons, plus 5 de chaque en réserve pour la mort subite (au-delà, le hasard) ;
+   quand l'ami a préparé les siens, le serveur joue tout le match d'un coup, et chacun le regarde. */
+function ouvrirFicheSeule(html, classe, label, auClic) {
+  const el = $('fiche'), chez = el.parentNode;
+  document.body.appendChild(el);
+  el.classList.remove('anime', 'compos'); if (classe) el.classList.add(classe); el.setAttribute('aria-label', label);
+  el.innerHTML = html; el.hidden = false; el.scrollTop = 0;
+  const fermer = () => { el.hidden = true; el.innerHTML = ''; el.onclick = null; if (classe) el.classList.remove(classe); chez.appendChild(el); };
+  el.onclick = (ev) => { const b = ev.target.closest('button'); if (!b || b.disabled) return; audio(); auClic(b, fermer, el); };
+}
+function choisirFormat() {
+  return new Promise((fini) => {
+    ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Défier un ami', 'Challenge a friend')}</b><small>${L('Comment voulez-vous jouer ?', 'How do you want to play?')}</small></div>
+      <div class="menu format">
+        <button class="hub" data-format="tir"><span class="hub-i" aria-hidden="true">⚽</span><span><b>${L('Tir par tir', 'Kick by kick')}</b><small>${L('Chacun son tour : tu tires, ton ami plonge, et ainsi de suite (ou en direct si vous êtes là tous les deux).', 'Take turns: you shoot, your friend dives, and so on (or live if you are both here).')}</small></span></button>
+        <button class="hub" data-format="bloc"><span class="hub-i" aria-hidden="true">📦</span><span><b>${L('En un bloc', 'All at once')}</b><small>${L('Tu prépares tous tes tirs et tes plongeons maintenant. Dès que ton ami a préparé les siens, le match se joue d\'un coup.', 'You prepare all your kicks and dives now. As soon as your friend has prepared theirs, the whole match is played at once.')}</small></span></button>
+      </div>
+      <div class="fi-bas"><button class="second" data-format="">◂ ${L('Annuler', 'Cancel')}</button></div></div>`, null, L('Format du duel', 'Duel format'),
+    (b, fermer) => { if (b.dataset.format === undefined) return; fermer(); fini(b.dataset.format || null); });
+  });
+}
+const CAGE = [3, 1, 4, 0, 2]; // ordre des cases de la mini-cage (lucarnes en haut, milieu sur deux lignes)
+function preparerPlan() {
+  return new Promise((fini) => {
+    const e = moi.e, plan = { t: Array(10).fill(null), g: Array(10).fill(null) };
+    const tireur = (i) => { const n = e.o[i % 5], q = equipier({ ...moi, e }, n); return nomDe(q) || L('N° ', 'No. ') + q.m.num; };
+    const cage = (cle, i) => `<div class="mini-cage" role="group" aria-label="${L('Zone', 'Spot')}">${CAGE.map((z) => `<button data-c="${cle}" data-i="${i}" data-z="${z}" aria-label="${ZONES[z]}" aria-pressed="${plan[cle][i] === z}"></button>`).join('')}</div>`;
+    const ligne = (cle, i) => `<div class="plan-ligne"><span><b>${i + 1}</b> ${cle === 't' ? echap(tireur(i)) : L(`${i + 1}${i ? 'e' : 'er'} tir de ton ami`, `Your friend's kick ${i + 1}`)}</span>${cage(cle, i)}</div>`;
+    const dessiner = (el) => {
+      const complet = [...plan.t, ...plan.g].every((x) => x !== null);
+      el.innerHTML = `<div><div class="fi-ban"><b>${L('Prépare ton match', 'Prepare your match')}</b><small>${L('Personne ne voit tes choix. Touche la cage là où tu veux tirer, puis plonger.', 'Nobody sees your choices. Tap the goal where you want to shoot, then dive.')}</small></div>
+        <div class="plan">
+        <h4>${L('Tes tirs', 'Your kicks')}</h4>${[0, 1, 2, 3, 4].map((i) => ligne('t', i)).join('')}
+        <h4>${L('Tes plongeons', 'Your dives')}</h4>${[0, 1, 2, 3, 4].map((i) => ligne('g', i)).join('')}
+        <h4>${L('Réserve pour la mort subite', 'Reserve for sudden death')}</h4><p class="doux">${L('Au-delà de ces 5 tours, le hasard choisit.', 'Beyond these 5 rounds, chance decides.')}</p>
+        ${[5, 6, 7, 8, 9].map((i) => ligne('t', i)).join('')}${[5, 6, 7, 8, 9].map((i) => ligne('g', i)).join('')}
+        <button class="second large" data-f="hasard">🎲 ${L('Compléter au hasard', 'Fill the rest at random')}</button></div>
+        <div class="fi-bas"><button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button><button data-f="ok"${complet ? '' : ' disabled'}>${complet ? L('Valider ▸', 'Confirm ▸') : L(`Encore ${[...plan.t, ...plan.g].filter((x) => x === null).length}`, `${[...plan.t, ...plan.g].filter((x) => x === null).length} to go`)}</button></div></div>`;
+    };
+    ouvrirFicheSeule('', 'plan-fiche', L('Prépare ton match', 'Prepare your match'), (b, fermer, el) => {
+      if (b.dataset.z !== undefined) { plan[b.dataset.c][+b.dataset.i] = +b.dataset.z; const y = el.scrollTop; dessiner(el); el.scrollTop = y; return; }
+      if (b.dataset.f === 'hasard') { for (const c of ['t', 'g']) plan[c] = plan[c].map((x) => (x === null ? hasard(5) : x)); const y = el.scrollTop; dessiner(el); el.scrollTop = y; return; }
+      if (b.dataset.f === 'annuler') { fermer(); fini(null); }
+      if (b.dataset.f === 'ok') { fermer(); fini(plan); }
+    });
+    dessiner($('fiche'));
+  });
+}
+async function nouveauBloc() {
+  const plan = await preparerPlan(); if (!plan) { accueil(); return; }
+  try {
+    const v = await serveur('tab_bloc_creer', { profil: { ...monProfil(), ...(lire('egal', false) ? { egal: true } : {}) }, plan });
+    partie = depuisServeur(v); regarderBloc(partie);
+  } catch { accueil(L('Le défi n\'a pas pu être envoyé (pas de connexion ?). Réessaie dans un moment.', 'The challenge could not be sent (no connection?). Try again in a moment.')); }
+}
+// un duel « en un bloc » : en attente de l'ami, annulé, ou fini (on regarde tout le match)
+async function regarderBloc(p) {
+  const adv = () => nomDe(p.joueurs[1 - p.moi]), tous = p.tirs;
+  if (p.fini) p.tirs = []; // le tableau se remplit au fil du match
+  ouvrirMatch(L(`En un bloc contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}`, `All at once against ${p.joueurs[1 - p.moi] ? adv() : 'a friend'}`));
+  if (!p.fini) { consigne(L('Ton plan est prêt', 'Your plan is ready'), L('Le match se jouera dès que ton ami aura préparé le sien.', 'The match will be played as soon as your friend has prepared theirs.')); montrerLien(false); attendreEnDirect(p); return; }
+  if (!bilan(tous).fini) { p.tirs = tous; consigne(L('Duel annulé', 'Duel cancelled'), L('Ton ami n\'a pas préparé son plan à temps (24 h).', 'Your friend did not prepare their plan in time (24 h).')); return; }
+  await presenterMatch(p); if (partie !== p) return;
+  sifflet();
+  for (let k = 0; k < tous.length; k++) {
+    p.tirs.push(tous[k]);
+    const nom = nomEquipe(p.joueurs[k % 2]);
+    consigne(L(`${nom} : tir n° ${Math.floor(k / 2) + 1}`, `${nom}: kick ${Math.floor(k / 2) + 1}`), k % 2 === p.moi ? L('Ton tir', 'Your kick') : L('Ton plongeon', 'Your dive'));
+    await jouerTir(k); if (partie !== p) return;
+    if (k === 9 && tous.length > 10) { consigne(L('Mort subite !', 'Sudden death!'), L('Place aux tirs de réserve.', 'Time for the reserve kicks.')); await annonce(L('MORT SUBITE', 'SUDDEN DEATH'), 'o', 1400); if (partie !== p) return; }
+  }
+  marquerVu(p, p.tirs.length - 1);
+  finDeMatch();
+}
 function montrerEnvoi(final) {
   if (partie?.enLigne) { montrerLien(final); return; }
   const p = partie, code = versCode(p), adv = p.joueurs[1 - p.moi] ? nomDe(p.joueurs[1 - p.moi]) : L('ton ami', 'your friend');
@@ -2353,9 +2450,10 @@ function montrerLien(final) {
       <p class="doux" id="e-direct"></p>
       <div class="ligne"><button class="second" id="e-accueil">${L('Accueil', 'Home')}</button></div>`;
   } else {
-    const message = L(`⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you! Tap the link to dive on my kick: ${lienDuel(p.id)}`);
+    const message = p.bloc ? L(`⚽ Tirs au but : je te défie en un bloc ! Touche le lien, prépare tes tirs et tes plongeons, et le match se joue : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you, all at once! Tap the link, prepare your kicks and dives, and the match is played: ${lienDuel(p.id)}`)
+      : L(`⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you! Tap the link to dive on my kick: ${lienDuel(p.id)}`);
     e.innerHTML = `<b>${L('Envoie ce lien à ton ami', 'Send this link to your friend')}</b>
-      <p class="doux">${L('Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.', 'By text or WhatsApp. They cannot see where you shot. They have 24 h to come.')}</p>
+      <p class="doux">${p.bloc ? L('Par SMS ou WhatsApp. Il ne voit pas tes choix. Il a 24 h pour préparer les siens.', 'By text or WhatsApp. They cannot see your choices. They have 24 h to prepare theirs.') : L('Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.', 'By text or WhatsApp. They cannot see where you shot. They have 24 h to come.')}</p>
       <div class="code" id="e-code"></div>
       <p class="doux" id="e-direct"></p>
       <div class="ligne">${navigator.share ? `<button id="e-partager">${L('Envoyer', 'Send')}</button>` : ''}<button ${navigator.share ? 'class="second" ' : ''}id="e-copier">${L('Copier', 'Copy')}</button><button class="second" id="e-accueil">${L('Accueil', 'Home')}</button></div>`;
@@ -2395,6 +2493,7 @@ $('mes-duels').addEventListener('click', (e) => {
   audio();
   if (b.dataset.duel.startsWith('L')) {
     const v = duelsEnLigne.find((x) => 'L' + x.id === b.dataset.duel);
+    if (v?.bloc && v.moi !== null) { partie = depuisServeur(v); regarderBloc(partie); return; }
     if (v && !v.fini && !v.joueurs[1 - v.moi]) { partie = depuisServeur(v); ouvrirMatch(L('Duel contre un ami', 'Duel against a friend')); montrerLien(false); consigne(L('En attente de ton ami', 'Waiting for your friend')); attendreEnDirect(partie); return; }
     ouvrirDuelEnLigne(b.dataset.duel.slice(1)); return;
   }
