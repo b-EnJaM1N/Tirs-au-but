@@ -62,7 +62,8 @@ club de l'ordi, mais en partant de 0 point** ; trophées « Champion de la semai
 **Beaucoup de joueurs (question du 17 décembre, 1 000 joueurs = 125 divisions)** : proposé une pyramide à niveaux,
 comme les vrais championnats : niveau 1 = 1 division, niveau 2 = 2, niveau 3 = 4… chaque niveau a deux fois plus de
 divisions (7 niveaux = 127 divisions = 1 016 places). Le 1er de chaque division monte, les 2 derniers descendent (cela
-s'équilibre). Du bas vers le haut : 6 semaines au mieux. À valider.
+s'équilibre). Du bas vers le haut : 6 semaines au mieux. **Pyramide validée le 17 décembre.** Plan de la ligue complet ;
+le code attend son signal (il teste d'abord la carrière et le bloc).
 
 ## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
 - **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
