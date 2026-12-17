@@ -27,6 +27,8 @@ de HandSlam n'y renvoie que par un lien.
 - Il a évoqué des joueurs réels aux noms déformés, puis y a renoncé : **joueurs et équipes inventés** (univers original,
   décision du 14 décembre maintenue), avec des personnalités. Carrière avec **montée et descente**. Feu vert pour
   préparer la phase 1 (17 décembre) : plan détaillé proposé, à valider avant de coder.
+- Plan de la phase 1 proposé le 17 décembre ; il demande **8 adversaires par division** (9 équipes, saisons de 8 matchs).
+  Noms d'équipes, personnalités et titres des Unes spéciales proposés en français et en anglais, à valider.
 
 ## Décisions du porteur du projet (14 décembre)
 - **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
