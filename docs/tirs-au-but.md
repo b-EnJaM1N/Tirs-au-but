@@ -569,7 +569,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 ## Marché des joueurs (17 décembre, décidé et codé, version de test)
 - Demande du porteur du projet : un nouveau joueur joue **tout de suite** avec une équipe par défaut, puis compose son
   équipe en **recrutant** des joueurs types aux noms prédéfinis, dans un budget. Chaque recrue reste **personnalisable**.
-- **18 crédits pour les 6 alignés** (5 tireurs + gardien ; 1★ = 1 crédit) ; les 2 remplaçants ne comptent que s'ils sont
+- **18 crédits pour les 6 alignés** (remplacé le 17 décembre : 15 pour les 5 tireurs, gardien gratuit ; voir plus bas) (5 tireurs + gardien ; 1★ = 1 crédit) ; les 2 remplaçants ne comptent que s'ils sont
   alignés. Rien ne change au serveur ni à la compo.
 - **Le joueur est l'entraîneur, pas un joueur** (validé le 17 décembre) : son pseudo (« Ton nom d'entraîneur », en haut de
   « Mon équipe ») est le nom que voient ses amis ; ses **8 joueurs viennent tous du marché**. Le 1er de l'effectif est un
@@ -611,11 +611,28 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 ## Composer son équipe après le premier match (17 décembre, demande du porteur du projet, version de test)
 - Le nouveau joueur joue son **premier match sans rien régler** (équipe de départ). De retour à l'accueil, une fiche
   « Ton premier match est joué ! » propose : 🧩 **Composer mon équipe** (8 places vides, on touche une place pour ouvrir le
-  marché ; compteur des crédits des 6 alignés ; « Compléter au hasard » ; « C'est mon équipe » quand les 8 places sont
-  prises), 🎲 **Au hasard** (le jeu tire 8 joueurs différents, 16 à 18 crédits pour les alignés), ou « Garder cette équipe ».
+  marché ; compteur des crédits des 5 tireurs ; « Compléter au hasard » ; « C'est mon équipe » quand les 8 places sont
+  prises), 🎲 **Au hasard** (le jeu tire 8 joueurs différents, 13 à 15 crédits pour les tireurs depuis le 17 décembre), ou « Garder cette équipe ».
 - Au marché, un aligné ne prend que les crédits laissés par les autres, en gardant 1 crédit par place alignée encore vide.
 - La fiche ne revient plus une fois le choix fait (clé `equipe-choisie`, sauvegardée avec le compte). Plus tard :
   Vestiaire › Mes joueurs › « 🧩 Recomposer toute l'équipe ». Un ✕ à côté de chaque joueur choisi libère sa place.
+
+## Règles simplifiées : gardien sans étoiles (17 décembre, décision du porteur du projet, version de test)
+- Après une fiche mémo et des simulations (aucune compo « cheatée » : 47 à 53 % de victoires selon la répartition), il a
+  choisi **ma proposition** de règles et **enlevé les étoiles au gardien** : tous les gardiens se valent (niveau 3), seul
+  leur look change ; au marché, ils sont **gratuits**. **15 crédits pour les 5 tireurs** (1★ = 1 crédit).
+- Règles (jeu : `issue()` ; serveur : `etape-16-gardien-fixe.sql`, à coller après l'étape 15) :
+  lucarne ratée (poteau ou au-dessus) 30 % (1★), 25, 20, 15, 10 % (5★) ; lucarne devinée et cadrée : arrêtée 55 % ;
+  bas ou milieu raté 1 fois sur 10 (1★), 1 sur 20 (2★), jamais dès 3★ ; bas ou milieu deviné et cadré : arrêté, sauf
+  1 fois sur 10 à 4★ et 2 fois sur 10 à 5★. Le reste est but.
+- Avec le meilleur jeu des deux côtés (mélange optimal, calculé pour chaque niveau par `melangeOptimal`), un tireur marque
+  66 % (1★), 70, 75, 78, 82 % (5★). L'ordi joue ce mélange.
+- Carrière : étoiles des 5 tireurs des clubs 18, 15, 12, 9 de la 1re à la 4e division ; « tireurs vedettes » : étoiles
+  concentrées sur les premiers (5-4-3-2-1 pour 15) ; sang-froid : leurs tireurs +1★ en mort subite. Les deux clubs
+  « gardien vedette » (Grand-Givre, Aurore-Cité) n'ont plus d'avantage : nouveaux textes validés le 17 décembre, « Un gardien impossible à lire. » et « Point fort : un
+  gardien impossible à lire. » (leur gardien plonge sans habitude).
+- Fiche mémo à jour (intro sur les tirs risqués, % par étoiles, tableau par zone) : page privée Claude
+  https://claude.ai/artifact/6zga6Vs7ixtjwRU84rHQGX.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être

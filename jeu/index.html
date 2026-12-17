@@ -692,36 +692,40 @@ const ZONES = L(['en bas à gauche', 'au milieu', 'en bas à droite', 'dans la l
   ['low left', 'down the middle', 'low right', 'in the top left corner', 'in the top right corner']);
 const ZONES_COURT = L(['Bas gauche', 'Milieu', 'Bas droite', 'Lucarne gauche', 'Lucarne droite'], ['Low left', 'Middle', 'Low right', 'Top left', 'Top right']);
 const COTE = [-1, 0, 1, -1, 1], LUCARNE = [false, false, false, true, true];
-/* Règles (choix du 16 décembre, trois règles simples) ; niveaux de 1 à 5 étoiles, nt pour le tireur, ng pour le gardien.
-   1) Lucarne ratée (poteau ou au-dessus) 1 fois sur 4 (1★), 5, 6, 8, 10 (5★).
-   2) Lucarne devinée : arrêtée 35 % (1★), 45, 55, 65, 75 % (5★) du temps.
-   3) Bas ou milieu deviné : toujours arrêté. Tout le reste est but.
-   4) (choix du 16 décembre, version « douce ») Bas ou milieu raté 1 fois sur 10 (1★), 1 fois sur 20 (2★), jamais à partir de
-      3★ : sur le poteau pour un tir en bas, au-dessus pour un tir au milieu. */
-const RATE_LUCARNE = [1 / 4, 1 / 5, 1 / 6, 1 / 8, 1 / 10], ARRET_LUCARNE = [.35, .45, .55, .65, .75], RATE_BANAL = [1 / 10, 1 / 20, 0, 0, 0];
-function issue(s, d, r1, r2, nt = 3, ng = 3) {
+/* Règles (choix du 17 décembre) ; seul le tireur a un niveau, de 1 à 5 étoiles (nt) ; tous les gardiens se valent.
+   1) Lucarne ratée (poteau ou au-dessus) 30 % du temps (1★), 25, 20, 15, 10 % (5★) : c'est le tir risqué.
+   2) Lucarne devinée et cadrée : arrêtée 55 % du temps, quel que soit le tireur.
+   3) Bas ou milieu raté 1 fois sur 10 (1★), 1 fois sur 20 (2★), jamais à partir de 3★ : sur le poteau pour un tir en bas,
+      au-dessus pour un tir au milieu.
+   4) Bas ou milieu deviné et cadré : arrêté, sauf pour un tireur de 4★ (il passe 1 fois sur 10) ou de 5★ (2 fois sur 10).
+   Tout le reste est but. (ng, le niveau du gardien, n'est plus utilisé : gardé pour les anciens appels.) */
+const RATE_LUCARNE = [.3, .25, .2, .15, .1], ARRET_LUCARNE = .55, RATE_BANAL = [1 / 10, 1 / 20, 0, 0, 0];
+const PASSE_BANAL = (nt) => Math.max(0, nt - 3) / 10;
+function issue(s, d, r1, r2, nt = 3) {
   if (LUCARNE[s]) {
     if (r1 < RATE_LUCARNE[nt - 1]) return r2 < .4 ? 'p' : 'h';
-    return d === s && r2 < ARRET_LUCARNE[ng - 1] ? 'a' : 'b';
+    return d === s && r2 < ARRET_LUCARNE ? 'a' : 'b';
   }
   if (r1 < RATE_BANAL[nt - 1]) return s === 1 ? 'h' : 'p';
-  return d === s ? 'a' : 'b';
+  return d === s && r2 >= PASSE_BANAL(nt) ? 'a' : 'b';
 }
-/* Le « mélange optimal » (équilibre de ce jeu de devinette) pour un tireur de niveau nt et un gardien de niveau ng : avec
-   lui, aucune façon de tirer ou de plonger ne rapporte plus qu'une autre, donc pas de méthode gagnante contre l'ordi.
-   b, c = chance de cadrer en bas ou au milieu, en lucarne ; a = chance qu'une lucarne devinée et cadrée soit arrêtée ;
-   v = buts marqués (tous les tirs du tireur reviennent à v). */
-function melangeOptimal(nt = 3, ng = 3) {
-  const b = 1 - RATE_BANAL[nt - 1], c = 1 - RATE_LUCARNE[nt - 1], a = ARRET_LUCARNE[ng - 1], q = c * a / b;
-  const k = 1 / (3 + 2 / q), v = (2 + 2 / a) / (3 / b + 2 / (a * c));
-  return { tir: [k, k, k, k / q, k / q], plongeon: [1 - v / b, 1 - v / b, 1 - v / b, (1 - v / c) / a, (1 - v / c) / a], v };
+/* Le « mélange optimal » (équilibre de ce jeu de devinette) pour un tireur de niveau nt : avec lui, aucune façon de tirer
+   ou de plonger ne rapporte plus qu'une autre, donc pas de méthode gagnante contre l'ordi.
+   x = chance de cadrer dans la zone, y = chance qu'un tir cadré et deviné soit arrêté ; v = buts marqués. */
+function melangeOptimal(nt = 3) {
+  const x = [0, 1, 2, 3, 4].map((z) => 1 - (LUCARNE[z] ? RATE_LUCARNE : RATE_BANAL)[nt - 1]);
+  const y = [0, 1, 2, 3, 4].map((z) => (LUCARNE[z] ? ARRET_LUCARNE : 1 - PASSE_BANAL(nt)));
+  const w = x.map((c, z) => 1 / (c * y[z])), W = w.reduce((a, b) => a + b, 0);
+  const v = (y.reduce((a, b) => a + 1 / b, 0) - 1) / W;
+  return { tir: w.map((u) => u / W), plongeon: x.map((c, z) => (1 - v / c) / y[z]), v };
 }
-// niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales »)
-const BUDGET = 18;
+// niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales ») ;
+// le gardien est toujours à 3 (décision du 17 décembre) ; 15 crédits pour les 5 tireurs alignés
+const BUDGET = 15;
 function niveaux(p, k) {
   if (p.egal) return [3, 3];
-  const [t, g] = acteurs(p, k), n = (j) => persoDe(j)?.[7] ?? 3;
-  return [n(t), n(g)];
+  const [t] = acteurs(p, k);
+  return [persoDe(t)?.[7] ?? 3, 3];
 }
 // tirage fixé par le duel et le numéro du tir (duels par code : les deux téléphones trouvent le même résultat)
 function jetsFixes(id, k) { const a = graine(id + '·' + k), b = graine(k + '·' + id); return [a / 4294967296, b / 4294967296]; }
@@ -773,8 +777,8 @@ const MARCHE = [
 ];
 const typeDe = (id) => MARCHE.find((t) => t[0] === id);
 // un joueur recruté : [nom, taille, poids, coiffure, cheveux, peau, célébration, étoiles, place, numéro, type]
-const recrue = (t, place, num) => [t[1], t[6], t[7], t[8], t[9], t[10], t[11], t[2], place, num, t[0]];
-// l'équipe d'un nouveau joueur : les 7 joueurs de champ à 3★ et Félix Morel dans les buts (18 crédits pile)
+const recrue = (t, place, num) => [t[1], t[6], t[7], t[8], t[9], t[10], t[11], t[3] ? 3 : t[2], place, num, t[0]]; // gardien : toujours 3
+// l'équipe d'un nouveau joueur : les 7 joueurs de champ à 3★ et Félix Morel dans les buts (15 crédits pile pour les 5 tireurs)
 function equipeDeDepart() {
   const champ = ['visser', 'haddad', 'ortega', 'lind', 'mori', 'belkir', 'kessler'], places = [0, 1, 2, 3, 4, 6, 7], j = [];
   places.forEach((q, i) => { j[q] = recrue(typeDe(champ[i]), q); });
@@ -898,8 +902,9 @@ const numeroSur = (v) => (Number.isInteger(v) && v >= 1 && v <= 99 ? v : 0);
 function equipeSure(e) {
   if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
   const j = e.j.slice(0, 6).map(joueurSur);
-  // niveaux : 18 points pour les 6 joueurs alignés ; au-delà, tout le monde revient à 3
-  if (j.reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 3; });
+  // niveaux : 15 points pour les 5 tireurs ; au-delà, ils reviennent tous à 3 ; le gardien est toujours à 3
+  if (j.slice(0, 5).reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 3; });
+  j[5][7] = 3;
   const places = e.j.slice(0, 6).map((x) => (Array.isArray(x) ? entier(x[8], 7, -1) : -1));
   const ok = places.every((q, i) => q >= 0 && (i === 5) === (q === 5)) && new Set(places).size === 6;
   j.forEach((x, i) => { const num = numeroSur(e.j[i]?.[9]); if (ok || num) x.push(ok ? places[i] : null); if (num) x.push(num); });
@@ -924,13 +929,14 @@ function effectifSur(e, qui) {
   });
   j.forEach((x, i) => { const t = typeDe(e.j[i]?.[10]); if (t && !t[3] === (i !== 5)) x[10] = t[0]; }); // joueur recruté au marché
   const o = Array.isArray(e.o) && e.o.length === 5 && new Set(e.o).size === 5 && e.o.every((q) => TERRAIN.includes(q)) ? [...e.o] : [0, 1, 2, 3, 4];
-  // 18 points pour les 6 joueurs alignés ; au-delà, les alignés reviennent à 3
-  if ([...o, 5].reduce((t, i) => t + j[i][7], 0) > BUDGET) [...o, 5].forEach((i) => { j[i][7] = 3; });
+  // 15 points pour les 5 tireurs alignés ; au-delà, ils reviennent à 3 ; le gardien est toujours à 3
+  if (o.reduce((t, i) => t + j[i][7], 0) > BUDGET) o.forEach((i) => { j[i][7] = 3; });
+  j[5][7] = 3;
   return { n: texteSur(e.n, 16), j, o };
 }
 const alignee = (e) => ({ n: e.n, j: [...e.o, 5].map((i) => [...e.j[i].slice(0, 8), i, e.j[i][9]]) });
 const banc = (e) => TERRAIN.filter((i) => !e.o.includes(i));
-const etoilesAlignees = (e, o = e.o) => [...o, 5].reduce((t, i) => t + e.j[i][7], 0);
+const etoilesAlignees = (e, o = e.o) => o.reduce((t, i) => t + e.j[i][7], 0);
 // le joueur choisi pour ce rôle (tireur 1 à 5 ou gardien), s'il a une équipe personnalisée
 const persoDe = (j) => (j?.perso !== undefined ? j.perso : (j && !j.coequipier && j.e ? j.e.j.find((x) => x[8] === 0) || j.e.j[0] : null));
 function apparence(j) {
@@ -1648,7 +1654,7 @@ function dessinerVestiaire() {
     const [t, b] = n === 5 ? [st.subis, arrets] : st.j[n];
     const detail = n === 5 ? L(`Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs`, `Keeper · ${arrets} save${arrets !== 1 ? 's' : ''} from ${st.subis} kicks`)
       : `${role(r)} · ${L(`${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`, `${b} goal${b !== 1 ? 's' : ''} from ${t} kick${t !== 1 ? 's' : ''}`)}`;
-    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} <span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span></b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? L('arrêts', 'saves') : L('réussite', 'scored')}</small></span></button>`;
+    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} ${n === 5 ? '' : `<span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span>`}</b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? L('arrêts', 'saves') : L('réussite', 'scored')}</small></span></button>`;
   }).join('');
 }
 /* La photo d'équipe : faite en 3D une fois, gardée sur le téléphone tant que l'équipe (joueurs, maillot) ne change pas. */
@@ -1784,7 +1790,7 @@ function dessinerJoueurs() {
   $('j-liste').innerHTML = [...e.o, 5, ...banc(e)].map((n) => {
     const j = joueurDuBrouillon(n), nom = n === 5 ? nomDe(j) || L('Gardien', 'Keeper') : nomDe(j) || L('N° ', 'No. ') + j.m.num, r = e.o.indexOf(n);
     const sonRole = n === 5 ? L('Gardien', 'Keeper') : role(r);
-    return `<button data-joueur="${n}" aria-expanded="${n === choisi}"${r < 0 && n !== 5 ? ' class="remp"' : ''}>${svgMaillot(j.m, { dos: true, nom: '' })}<span><b class="nom">${echap(nom)}</b> <b class="niv">${'★'.repeat(e.j[n][7])}</b><small>${sonRole}</small></span></button>`;
+    return `<button data-joueur="${n}" aria-expanded="${n === choisi}"${r < 0 && n !== 5 ? ' class="remp"' : ''}>${svgMaillot(j.m, { dos: true, nom: '' })}<span><b class="nom">${echap(nom)}</b>${n === 5 ? '' : ` <b class="niv">${'★'.repeat(e.j[n][7])}</b>`}<small>${sonRole}</small></span></button>`;
   }).join('');
   EDITEUR.hidden = choisi === null;
   if (choisi === null) { $('j-liste').after(EDITEUR); return; }
@@ -1792,19 +1798,20 @@ function dessinerJoueurs() {
   $('j-nom-titre').textContent = gardien ? L('Nom du gardien (au dos)', 'Keeper\'s name (on the back)') : L(`Nom du n° ${joueurDuBrouillon(choisi).m.num} (au dos)`, `Name of no. ${joueurDuBrouillon(choisi).m.num} (on the back)`);
   $('j-nom').value = x[0];
   $('j-nom').placeholder = L('Sans nom : juste son numéro', 'No name: just their number');
-  // niveau : 18 points pour les 6 joueurs alignés (une étoile de plus coûte un point) ; un remplaçant n'en prend pas
+  // niveau : 15 points pour les 5 tireurs alignés (une étoile de plus coûte un point) ; un remplaçant n'en prend pas ; le gardien n'a pas d'étoiles
   const libres = BUDGET - etoilesAlignees(e);
-  $('j-budget').textContent = aligne ? L(`· aligné : ${libres} crédit${libres > 1 ? 's' : ''} libre${libres > 1 ? 's' : ''} sur ${BUDGET}`, `· in the line-up: ${libres} credit${libres !== 1 ? 's' : ''} left out of ${BUDGET}`)
+  $('j-budget').textContent = gardien ? '' : aligne ? L(`· aligné : ${libres} crédit${libres > 1 ? 's' : ''} libre${libres > 1 ? 's' : ''} sur ${BUDGET}`, `· in the line-up: ${libres} credit${libres !== 1 ? 's' : ''} left out of ${BUDGET}`)
     : L('· remplaçant : ses étoiles ne comptent que s\'il est aligné', '· substitute: their stars only count when in the line-up');
   // les étoiles viennent du joueur recruté (marché, 17 décembre) : on change de joueur, pas d'étoiles
   const t = typeDe(x[10]);
-  $('j-niv').innerHTML = `<span class="niv-fixe">${'★'.repeat(x[7])}<span>${'★'.repeat(5 - x[7])}</span></span>`;
+  $('j-niv').innerHTML = gardien ? '' : `<span class="niv-fixe">${'★'.repeat(x[7])}<span>${'★'.repeat(5 - x[7])}</span></span>`;
   $('j-recrue').innerHTML = (t ? `<small class="doux recrue">${L(`Recruté : ${echap(t[1])} · « ${echap(t[4])} »`, `Signed: ${echap(t[1])} · “${echap(t[5])}”`)}</small>` : '')
     + `<button class="second large" data-marche="${choisi}">🔄 ${L('Recruter un autre joueur', 'Sign another player')}</button>`;
+  const nv = x[7], passe = PASSE_BANAL(nv) * 10;
   $('j-niv-effet').textContent = gardien
-    ? L(`Lucarne devinée : arrêtée ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)} % du temps.`, `Top corner guessed: saved ${Math.round(ARRET_LUCARNE[x[7] - 1] * 100)}% of the time.`)
-    : L(`Lucarne ratée 1 fois sur ${[4, 5, 6, 8, 10][x[7] - 1]}.${x[7] <= 2 ? ` Tir en bas ou au milieu raté 1 fois sur ${x[7] === 1 ? 10 : 20}.` : ''}`,
-      `Top corner missed 1 time in ${[4, 5, 6, 8, 10][x[7] - 1]}.${x[7] <= 2 ? ` Low or middle kick missed 1 time in ${x[7] === 1 ? 10 : 20}.` : ''}`);
+    ? L('Tous les gardiens ont le même niveau : une lucarne devinée est arrêtée 55 % du temps.', 'All keepers have the same level: a guessed top-corner kick is saved 55% of the time.')
+    : L(`Lucarne ratée ${Math.round(RATE_LUCARNE[nv - 1] * 100)} % du temps.${nv <= 2 ? ` Tir en bas ou au milieu raté 1 fois sur ${nv === 1 ? 10 : 20}.` : ''}${passe ? ` Tir en bas ou au milieu deviné : il passe quand même ${passe} fois sur 10.` : ''}`,
+      `Top corner missed ${Math.round(RATE_LUCARNE[nv - 1] * 100)}% of the time.${nv <= 2 ? ` Low or middle kick missed 1 time in ${nv === 1 ? 10 : 20}.` : ''}${passe ? ` Low or middle kick guessed: it still goes in ${passe} times in 10.` : ''}`);
   $('j-num').value = choisi === 0 ? brouillon.m.num : x[9];
   $('j-num-msg').textContent = messageNumero; $('j-num-msg').hidden = !messageNumero;
   $('j-t').value = x[1]; $('j-po').value = x[2]; afficherMesures();
@@ -1900,12 +1907,13 @@ $('m-ok').addEventListener('click', () => {
 });
 const avecMaillot = (suite) => (moi.nom ? suite() : atelier(suite));
 /* Le marché : on remplace le joueur de la place « place » par un joueur type. Chaque joueur type une seule fois par
-   équipe ; un joueur aligné ne fait pas dépasser les 18 crédits (un remplaçant, si : ses étoiles ne comptent qu'alignées). */
+   équipe ; un tireur aligné ne fait pas dépasser les 15 crédits (un remplaçant, si : ses étoiles ne comptent qu'alignées).
+   Les gardiens n'ont pas d'étoiles (décision du 17 décembre) : ils sont gratuits, seul leur look change. */
 // e : l'équipe en cours de réglage (places vides possibles : null) ; m : son maillot ; apres : à rappeler une fois fini.
 // Un aligné ne peut prendre que les crédits laissés par les autres, en gardant au moins 1 crédit par place alignée vide.
 function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessinerJoueurs) {
-  const gardien = place === 5, x = e.j[place] || [], aligne = place === 5 || e.o.includes(place);
-  const autres = [...e.o, 5].filter((i) => i !== place);
+  const gardien = place === 5, x = e.j[place] || [], aligne = e.o.includes(place);
+  const autres = e.o.filter((i) => i !== place);
   const libres = BUDGET - autres.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 1), 0), deja = new Set(e.j.map((y) => y?.[10]).filter(Boolean));
   const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => b[2] - a[2]);
   const ligne = (t) => {
@@ -1913,11 +1921,11 @@ function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessiner
     const m = { ...maillotSur(m0), num: x[9] ?? (gardien ? 1 : place + 2) };
     return `<button class="fi-tir marche${ici ? ' pris' : ''}" data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>
       ${svgMaillot(m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
-      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}</small><i>${'★'.repeat(t[2])}</i></span>
-      <span class="pc2"><small>${ici ? L('dans l\'équipe', 'in the team') : pris ? L('déjà recruté', 'already signed') : cher ? L('trop cher', 'too expensive') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`)}</small></span></button>`;
+      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}</small>${gardien ? '' : `<i>${'★'.repeat(t[2])}</i>`}</span>
+      <span class="pc2"><small>${ici ? L('dans l\'équipe', 'in the team') : pris ? L('déjà recruté', 'already signed') : cher ? L('trop cher', 'too expensive') : gardien ? L('gratuit', 'free') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`)}</small></span></button>`;
   };
   ouvrirFicheSeule(`<div class="compo"><div class="fi-ban"><b>${gardien ? L('Recruter un gardien', 'Sign a keeper') : L('Recruter un joueur', 'Sign a player')}</b>
-    <small>${aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
+    <small>${gardien ? L('Tous les gardiens ont le même niveau : choisis ton look', 'All keepers have the same level: pick your look') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
     ${liste.map(ligne).join('')}<div class="fi-bas"><button class="second" data-t="">◂ ${L('Retour', 'Back')}</button></div></div>`,
   null, L('Le marché', 'The market'), (b, fermer) => {
     const t = typeDe(b.dataset.t); fermer();
@@ -1938,7 +1946,7 @@ function equipeAuHasard(e) {
       const choix = MARCHE.filter((t) => !t[3] === (q !== 5) && !pris.has(t[0]));
       const t = choix[hasard(choix.length)]; pris.add(t[0]); j[q] = recrue(t, q);
     }
-    const total = [...e.o, 5].reduce((s2, i) => s2 + j[i][7], 0);
+    const total = e.o.reduce((s2, i) => s2 + j[i][7], 0);
     if (total <= BUDGET && total >= BUDGET - 2) return { ...e, j };
   }
   return { ...e, j: equipeDeDepart().j.map((x, q) => e.j[q] || x) };
@@ -1946,14 +1954,14 @@ function equipeAuHasard(e) {
 function composerEquipe() {
   const e = { n: moi.e?.n || '', j: Array(8).fill(null), o: [0, 1, 2, 3, 4] };
   const dessiner = () => {
-    const utilises = [...e.o, 5].reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 0), 0), plein = e.j.every(Boolean);
+    const utilises = e.o.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 0), 0), plein = e.j.every(Boolean);
     const ligne = (q, k) => {
       const x = e.j[q], t = x && typeDe(x[10]), titre = q === 5 ? L('Gardien', 'Keeper') : k < 5 ? role(k) : L('Remplaçant', 'Substitute');
       return `<div class="draft-l"><button class="fi-tir${x ? '' : ' vide'}${q === 5 ? ' gk' : ''}" data-place="${q}"><span class="no">${q === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>
-        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
+        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x && q !== 5 ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
     };
     return `<div class="compo"><div class="fi-ban"><b>${L('Compose ton équipe', 'Build your team')}</b><small>${L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
-      <p class="co-budget">${L('Crédits des 6 alignés', 'Credits of the 6 in the line-up')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par étoile ; les remplaçants ne comptent que s\'ils jouent', '1 credit per star; substitutes only count when they play')}</small></p>
+      <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par étoile ; les remplaçants ne comptent que s\'ils jouent', '1 credit per star; substitutes only count when they play')}</small></p>
       <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${[0, 1, 2, 3, 4].map((q, k) => ligne(q, k)).join('')}
       <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5, 5)}
       <h4>${L('Les remplaçants', 'The substitutes')}</h4>${[6, 7].map((q) => ligne(q, 6)).join('')}
@@ -1979,7 +1987,7 @@ function adopterEquipe(e) {
 }
 function proposerEquipe() {
   ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Ton premier match est joué !', 'Your first match is done!')}</b><small>${L('Maintenant, à toi de faire ton équipe', 'Now it\'s time to build your team')}</small></div>
-    <p>${L(`Tu as joué avec une équipe toute faite. Compose la tienne : 8 joueurs à recruter au marché, avec ${BUDGET} crédits pour les 6 alignés (1 crédit par étoile).`, `You played with a ready-made team. Build your own: 8 players to sign on the market, with ${BUDGET} credits for the 6 in the line-up (1 credit per star).`)}</p>
+    <p>${L(`Tu as joué avec une équipe toute faite. Compose la tienne : 8 joueurs à recruter au marché, avec ${BUDGET} crédits pour les 5 tireurs (1 crédit par étoile ; le gardien est gratuit).`, `You played with a ready-made team. Build your own: 8 players to sign on the market, with ${BUDGET} credits for the 5 takers (1 credit per star; the keeper is free).`)}</p>
     <div class="menu format">
       <button class="hub" data-p="composer"><span class="hub-i" aria-hidden="true">🧩</span><span><b>${L('Composer mon équipe', 'Build my team')}</b><small>${L('Je choisis chaque joueur', 'I pick every player')}</small></span></button>
       <button class="hub" data-p="hasard"><span class="hub-i" aria-hidden="true">🎲</span><span><b>${L('Au hasard', 'At random')}</b><small>${L('Le jeu tire mes joueurs au sort, dans le budget', 'The game draws my players at random, within the budget')}</small></span></button>
@@ -2170,19 +2178,19 @@ async function partieOrdi(club) { // club : un match de carrière (voir plus bas
   while (!bilan(partie.tirs).fini && partie) {
     const k = partie.tirs.length, jeTire = k % 2 === 0;
     placer(...acteurs(partie, k));
-    let [nt, ng] = niveaux(partie, k);
-    if (club && CLUBS[club.id][3] === 'sangFroid' && k >= 10) { if (jeTire) ng = Math.min(5, ng + 1); else nt = Math.min(5, nt + 1); } // sang-froid en mort subite
-    const m = club ? penchant(partie, k, melangeOptimal(nt, ng)) : melangeOptimal(nt, ng);
+    let [nt] = niveaux(partie, k);
+    if (club && CLUBS[club.id][3] === 'sangFroid' && k >= 10 && !jeTire) nt = Math.min(5, nt + 1); // sang-froid en mort subite (leurs tireurs)
+    const m = club ? penchant(partie, k, melangeOptimal(nt)) : melangeOptimal(nt);
     if (jeTire) {
       consigne(L('À toi de tirer', 'Your kick'), L('Touche la cage là où tu veux tirer, vite !', 'Tap the goal where you want to shoot, quick!'));
       const s = await choisirZone(); if (!partie) return;
       const d = auPoids(m.plongeon);
-      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random(), nt, ng) });
+      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random(), nt) });
     } else {
       consigne(L(`${partie.joueurs[1].nom} va tirer`, `${partie.joueurs[1].nom} is about to shoot`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
       const d = await choisirZone(); if (!partie) return;
       const s = auPoids(m.tir);
-      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random(), nt, ng) });
+      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random(), nt) });
     }
     consigne(''); await jouerTir(k); if (!partie) return;
     await messageMortSubite();
@@ -2214,7 +2222,7 @@ const CLUBS = [ // [nom, surnom, surnom anglais, habitude, division de départ, 
   ['Real Miel-sur-Mer', 'les Abeilles', 'the Bees', 'tAlt', 3, 'Ils changent de côté à chaque tir.', 'They switch sides with every kick.'],
   ['Lokomotiv Nuit-Close', 'les Hiboux', 'the Owls', 'gMemo', 3, 'Le gardien repère ta zone préférée.', 'The keeper spots your favourite spot.'],
   ['Athletic Lanternes', '', '', 'tLucPD', 3, 'Lucarne au premier et au dernier tir.', 'Top corner on the first and last kicks.', 'LANTERNES'],
-  ['Inter Grand-Givre', 'les Loups', 'the Wolves', 'gVedette', 2, 'Un gardien vedette.', 'A star keeper.'],
+  ['Inter Grand-Givre', 'les Loups', 'the Wolves', 'gVedette', 2, 'Un gardien impossible à lire.', 'A keeper you can never read.'],
   ['Sporting Roche-Haute', 'les Faucons', 'the Falcons', 'tLuc', 2, 'Des spécialistes de la lucarne.', 'Top-corner specialists.'],
   ['Rapid Baie-Lointaine', 'les Albatros', 'the Albatrosses', 'aucune', 2, 'Imprévisibles.', 'Unpredictable.'],
   ['Olympique de Plaine-Rousse', 'les Taureaux', 'the Bulls', 'tBas', 2, 'Ils frappent fort en bas.', 'They strike hard and low.'],
@@ -2222,7 +2230,7 @@ const CLUBS = [ // [nom, surnom, surnom anglais, habitude, division de départ, 
   ['Standard Rive-Salée', 'les Pélicans', 'the Pelicans', 'aucune', 2, 'Très réguliers.', 'Very consistent.'],
   ['Académica Ciel-Clair', 'les Comètes', 'the Comets', 'tVedettes', 2, 'Des tireurs vedettes.', 'Star penalty takers.'],
   ['Slavia Fil-d\'Or', 'les Tisserands', 'the Weavers', 'piege', 2, 'Ils te tendent des pièges : une habitude, puis l\'inverse.', 'They set traps: one habit, then the opposite.'],
-  ['Real Aurore-Cité', 'les Lions', 'the Lions', 'gVedette', 1, 'Point fort : le gardien.', 'Strength: the keeper.'],
+  ['Real Aurore-Cité', 'les Lions', 'the Lions', 'gVedette', 1, 'Point fort : un gardien impossible à lire.', 'Strength: a keeper you can\'t read.'],
   ['Dynamo Brasier', 'les Dragons', 'the Dragons', 'tLuc', 1, 'Point fort : la lucarne.', 'Strength: the top corner.'],
   ['AC Granitville', 'les Titans', 'the Titans', 'tVedettes', 1, 'Point fort : les tireurs.', 'Strength: the takers.'],
   ['Olympique de Mer-Profonde', 'les Requins', 'the Sharks', 'memo', 1, 'Point fort : ils lisent ton jeu.', 'Strength: they read your game.'],
@@ -2232,18 +2240,17 @@ const CLUBS = [ // [nom, surnom, surnom anglais, habitude, division de départ, 
   ['Royal Couronne-Haute', 'les Rois', 'the Kings', 'aucune', 1, 'Point fort : aucun point faible.', 'Strength: no weak spot.'],
 ];
 const MOI_C = -1; // mon équipe, dans les divisions
-const BUDGETS = [21, 18, 15, 12]; // étoiles des 6 alignés, de la 1re à la 4e division (moi : toujours 18)
+const BUDGETS = [18, 15, 12, 9]; // étoiles des 5 tireurs, de la 1re à la 4e division (moi : toujours 15) ; gardiens tous à 3
 const FORCE = [.35, .45, .55, .8]; // poids de l'habitude dans les choix de l'ordi, de la 1re à la 4e division
 const divNom = (d) => L(`${d + 1}${d ? 'e' : 're'} division`, `Division ${d + 1}`);
 const surnomClub = (id) => L(CLUBS[id][1], CLUBS[id][2]);
 const nomClub = (id) => (id === MOI_C ? nomEquipe(moi) : CLUBS[id][0]);
 function etoilesClub(id, d) {
   const h = CLUBS[id][3], B = BUDGETS[d];
-  let g = Math.round(B / 6);
-  if (h === 'gVedette') g = Math.min(5, B - 5);
-  if (h === 'tVedettes' || h === 'tLuc') g = Math.max(1, g - 1);
-  const r = B - g;
-  return [...[0, 1, 2, 3, 4].map((i) => Math.min(5, Math.max(1, Math.floor(r / 5) + (i < r % 5 ? 1 : 0)))), g];
+  const t = [0, 1, 2, 3, 4].map((i) => Math.min(5, Math.max(1, Math.floor(B / 5) + (i < B % 5 ? 1 : 0))));
+  // tireurs vedettes : les étoiles se concentrent sur les premiers (par ex. 5-4-3-2-1 pour 15)
+  if (h === 'tVedettes') [[0, 4, 2], [1, 3, 1]].forEach(([i, j, n]) => { const m = Math.min(n, 5 - t[i], t[j] - 1); t[i] += m; t[j] -= m; });
+  return [...t, 3];
 }
 function maillotClub(id) {
   const h = graine('club' + id + CLUBS[id][0]), c1 = COULEURS[h % COULEURS.length];
@@ -2256,7 +2263,7 @@ function clubJoueur(id, d) {
   const c = CLUBS[id], u = 'club' + id, nom = texteSur((c[7] || (EN ? c[2] : c[1]).replace(/^(les|the) /i, '')).toUpperCase(), 12), m = maillotClub(id);
   const e = equipeParDefaut({ u, nom, m }), et = etoilesClub(id, d);
   e.n = c[0]; e.j.forEach((x, i) => { x[0] = ''; x[8] = i; }); e.o = [0, 1, 2, 3, 4];
-  [0, 1, 2, 3, 4].forEach((i) => { e.j[i][7] = et[i]; }); e.j[5][7] = et[5];
+  [0, 1, 2, 3, 4].forEach((i) => { e.j[i][7] = et[i]; }); e.j[5][7] = 3;
   return { u, nom, m, e, coequipier: true }; // aucun nom au dos : seulement les numéros
 }
 /* Les choix de l'ordi en carrière : le mélange optimal, tiré vers l'habitude de l'équipe (plus ou moins selon la division). */
@@ -2291,9 +2298,9 @@ function penchant(p, k, m) {
 function simulerMatch(a, b, d) {
   const et = [etoilesClub(a, d), etoilesClub(b, d)], tirs = [];
   while (!bilan(tirs).fini) {
-    const k = tirs.length, cote = k % 2, nt = et[cote][Math.floor(k / 2) % 5], ng = et[1 - cote][5], m = melangeOptimal(nt, ng);
+    const k = tirs.length, cote = k % 2, nt = et[cote][Math.floor(k / 2) % 5], m = melangeOptimal(nt);
     const s = auPoids(m.tir), dd = auPoids(m.plongeon);
-    tirs.push({ s, d: dd, r: issue(s, dd, Math.random(), Math.random(), nt, ng) });
+    tirs.push({ s, d: dd, r: issue(s, dd, Math.random(), Math.random(), nt) });
   }
   return bilan(tirs).buts;
 }
@@ -2443,7 +2450,7 @@ function carriere() {
   if (!car) nouvelleCarriere();
   montrer('carriere');
   const d = car.d, cl = classement(car.ids, car.res), pm = prochainMatch();
-  const etoiles = (id) => { const e = etoilesClub(id, d); return `${'★'.repeat(Math.round(e.reduce((a, b) => a + b, 0) / 6))}`; };
+  const etoiles = (id) => { const e = etoilesClub(id, d); return `${'★'.repeat(Math.round(e.slice(0, 5).reduce((a, b) => a + b, 0) / 5))}`; };
   const nomCourt = (id) => echap(id === MOI_C ? nomEquipe(moi) : CLUBS[id][0]);
   let h = `<div class="c-tete"><b>${L(`Saison ${car.saison}`, `Season ${car.saison}`)} · ${divNom(d)}</b><small>${car.etat === 'saison' ? quoiNom('j', car.tour) : car.etat === 'po' ? L('Playoffs', 'Playoffs') : L('Saison terminée', 'Season over')}</small></div>`;
   if (car.etat === 'bilan') {
@@ -2525,7 +2532,7 @@ function choisirCompo(avantMatch) {
       const [t, b] = n === 5 ? [stats.subis, stats.arrets] : stats.j[n];
       return `<button class="fi-tir${n === 5 ? ' gk' : ''}${pris === k ? ' pris' : ''}"${n === 5 ? ' disabled' : ` data-k="${k}"`}>
         <span class="no">${n === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>${svgMaillot(q.m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
-        <span class="q"><b>${echap(nom)}</b><i>${'★'.repeat(e.j[n][7])}</i></span>
+        <span class="q"><b>${echap(nom)}</b><i>${n === 5 ? '' : '★'.repeat(e.j[n][7])}</i></span>
         <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></button>`;
     };
     const dessiner = () => {
@@ -2534,7 +2541,7 @@ function choisirCompo(avantMatch) {
         <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${P.slice(0, 5).map((n, k) => ligne(n, k)).join('')}
         <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5)}
         <h4>${L('Les remplaçants', 'The substitutes')}</h4>${P.slice(5).map((n, k) => ligne(n, k + 5)).join('')}
-        <p class="co-budget">${L('Étoiles des 6 alignés', 'Stars of the 6 in the line-up')} : <b>${total} / ${BUDGET}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
+        <p class="co-budget">${L('Étoiles des 5 tireurs', 'Stars of the 5 takers')} : <b>${total} / ${BUDGET}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
         <div class="fi-bas">${avantMatch ? `<button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button>` : ''}<button data-f="ok">${avantMatch ? L('C\'est parti ▸', 'Let\'s go ▸') : L('Valider', 'Done')}</button></div></div>`;
     };
     el.onclick = (ev) => {
@@ -2577,7 +2584,7 @@ function presenterMatch(p) {
         <div class="fi-bas"><button class="second" data-f="passer">${L('Passer', 'Skip')} ⏭</button><button data-f="compos">${L('Les compos', 'Line-ups')} ▸</button></div></div>`;
     };
     const compo = (j, s, c, i0) => {
-      const e = j.e || equipeParDefaut(j), etoiles = (n) => '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3);
+      const e = j.e || equipeParDefaut(j), etoiles = (n) => (n === 5 ? '' : '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3));
       const ligne = (n, i) => {
         const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || L('Gardien', 'Keeper') : (j.u !== 'ordi' && nomDe(q)) || L(`Tireur ${n + 1}`, `Taker ${n + 1}`);
         const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
