@@ -634,6 +634,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - Fiche mémo à jour (intro sur les tirs risqués, % par étoiles, tableau par zone) : page privée Claude
   https://claude.ai/artifact/6zga6Vs7ixtjwRU84rHQGX.
 
+## Maillot du gardien (17 décembre, demande du porteur du projet, version de test)
+- Les règles simplifiées sont fusionnées (version officielle) et l'étape 16 est collée dans Supabase.
+- Le gardien a son propre maillot, **automatique** (son choix) : une couleur vive bien différente du maillot de l'équipe
+  (vert, orange, rose, jaune, gris, violet ou noir, la 1re assez éloignée), unie, chaussettes assorties (`maillotGardien`).
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
