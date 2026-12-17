@@ -10,6 +10,64 @@ de HandSlam n'y renvoie que par un lien.
   par le porteur du projet ; il peut la partager depuis son menu « Partager »). À republier à chaque changement du prototype.
   On l'essaie là, pas sur https://handslam.fr/preview/.
 
+## Idée : ligue entre vrais joueurs (réflexion du 17 décembre, rien de décidé)
+- Demande : une carrière entre joueurs réels, une saison en 1 semaine, 1 match par jour, montée et descente.
+- Piste proposée : divisions de 8 joueurs (7 journées = 7 jours), places vides comblées par les clubs de l'ordi de la
+  carrière, journée de 24 h, forfait si on ne joue pas, nouveaux joueurs en bas. Demande le serveur (Supabase, avec une
+  tâche qui clôt chaque journée). Question ouverte : la forme du match (tir par tir comme les duels, trop lent pour 1 par
+  jour ; « en un bloc » : on prépare ses tirs et ses plongeons, le match se joue d'un coup ; ou en direct).
+- **Choix du porteur du projet (17 décembre) : « les 3 »** : le match de ligue se joue en direct si les deux joueurs sont
+  là, sinon avec les tirs et plongeons préparés « en un bloc ». Plan en 3 étapes validé le 17 décembre : 1) le match
+  « en un bloc » (d'abord entre amis) ; 2) la ligue de la semaine (journée close à **minuit, heure de Paris**) ; 3) le direct.
+  Plan « en un bloc » : 5 tirs et 5 plongeons, plus **5 de réserve** pour la mort subite, qui repartent en boucle au-delà.
+- **Idée ajoutée le 17 décembre : tir par tir jusqu'à 20 h, puis le bloc.** Dans la journée, le match de ligue se joue
+  tir par tir (ou en direct) ; à 20 h, ce qui reste se joue avec les plans préparés. Le serveur doit donc pouvoir finir un
+  match déjà commencé avec les plans.
+- Précision du 17 décembre : **dès le début de la journée, au choix tir par tir, en un bloc ou en direct ; à partir de
+  l'heure limite, **20 h** (heure de Paris, choisie le 17 décembre), seulement en un bloc ou en direct.**
+- **Étape 1 faite le 17 décembre : le duel « en un bloc » entre amis.** « Défier un ami » demande la forme (tir par tir,
+  ou en un bloc) quand le serveur répond ; écran « Prépare ton match » (mini-cage par tir : 5 tirs, 5 plongeons, 5 + 5
+  de réserve ; « Compléter au hasard ») ; lien envoyé à l'ami, qui prépare son plan ; le serveur joue tout le match et
+  chacun le regarde (tableau rempli au fil des tirs), puis fiche et Une. Liste des matchs : « En un bloc · Le match est
+  joué : viens le voir ! ». Changement : **au-delà de la réserve, le hasard choisit** (des réserves en boucle pouvaient
+  se répéter à l'infini). Serveur : [`serveur/etape-13-en-un-bloc.sql`](../serveur/etape-13-en-un-bloc.sql)
+  (`tab_bloc_creer`, `tab_bloc_jouer`, `tab_finir_bloc` qui sait aussi finir un match commencé), tests `tests-etape-13.sql`.
+  Étape 13 collée dans Supabase le 17 décembre.
+
+## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
+- **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
+  `L('français', 'english')` (textes écrits par le script) ou par la table `TEXTES_EN` (textes fixes de la page).
+- **Les textes à valider** (titres et citations de la Une, répliques…) se proposent au porteur du projet **dans les deux
+  langues**, avant de les mettre dans le jeu.
+- Avant de pousser, on vérifie l'écran changé en français et en anglais.
+
+## Mode carrière (réflexion du 17 décembre, rien de codé)
+- Proposé : 1) l'échelle (divisions, boss, playoffs) ; 2) la saison complète (championnat de 8, playoffs, montée et
+  descente, gestion du club) ; 3) le mélange (saison courte par division, en deux phases : d'abord divisions,
+  championnat, playoffs ; puis progression des joueurs et recrutement). Idées propres aux tirs au but : adversaires avec
+  des habitudes, rapport d'avant-match, ordi qui retient tes zones, Une qui suit la carrière, vitrine de trophées. Tout
+  sur le téléphone, sans changement dans Supabase.
+- **Choix du porteur du projet : le mélange, en version longue** (saisons qui s'enchaînent).
+- Il a évoqué des joueurs réels aux noms déformés, puis y a renoncé : **joueurs et équipes inventés** (univers original,
+  décision du 14 décembre maintenue), avec des personnalités. Carrière avec **montée et descente**. Feu vert pour
+  préparer la phase 1 (17 décembre) : plan détaillé proposé, à valider avant de coder.
+- Plan de la phase 1 proposé le 17 décembre. Précision du porteur du projet : **8 équipes par division, la sienne
+  comprise** (au départ : 7 adversaires en 4e division, 8 dans chacune des autres ; 31 équipes de l'ordi en tout).
+  Saison de 7 matchs. Les équipes de l'ordi montent et descendent aussi (résultats simulés), chaque division garde 8 équipes.
+  Noms d'équipes, personnalités et titres des Unes spéciales proposés en français et en anglais : **validés le 17
+  décembre** (Hérissons de Haie-Basse retirés de la 4e division). Il aimerait des noms « à la club de foot » (FC…,
+  Olympique de…, Spartak, Étoile rouge de…, Torpedo, Atlético, Union) : proposition faite (nom de club + surnom
+  validé) : **il choisit les noms de club** (17 décembre). Les sauvegardes gardent un numéro d'équipe, pas son nom :
+  renommer reste facile (tableau `CLUBS` du jeu).
+- **Phase 1 codée le 17 décembre** (`CLUBS`, `carriere()`, `penchant()`, `finirSaison()` dans `jeu/index.html`) :
+  carte « 🏆 Carrière » à l'accueil ; écran avec le prochain match et le rapport sur l'adversaire, le classement (vert :
+  monte ; or : playoffs ; rouge : descend), les playoffs, mes matchs, les trophées et l'historique ; « Recommencer une
+  carrière ». Étoiles des adversaires selon leur division actuelle : 12 (4e), 15, 18, 21 (1re) pour les 6 alignés ;
+  habitudes plus ou moins marquées (poids 0,8 en 4e, 0,55, 0,45, 0,35 en 1re) ; en 1re division, tous retiennent tes zones.
+  Fin de saison : Une spéciale (titres validés) et message sur la fiche de fin ; « Suite de la carrière » remplace
+  « Revanche ». Trophées aussi dans le Vestiaire. Rien dans Supabase (sauvegarde `tab-carriere` sur le téléphone).
+  Un match abandonné ne compte pas (on peut le rejouer). Phase 2 à venir : progression des joueurs, recrutement.
+
 ## Décisions du porteur du projet (14 décembre)
 - **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
   zone = arrêt, zone différente = but.

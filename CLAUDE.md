@@ -18,6 +18,8 @@
   MakeHuman CC0, animations Quaternius CC0 et CMU). Serveur : Supabase à part (`serveur/`, étapes SQL numérotées, testées
   par le robot de mise en ligne sur un PostgreSQL : `serveur/tests-etape-*.sql`).
 - Univers original : pas d'équipes, de clubs ni de joueurs réels.
+- **Toujours en français ET en anglais** (décision du 17 décembre) : tout nouveau texte passe par `L('français', 'english')`
+  ou par la table `TEXTES_EN` ; les textes à valider se proposent dans les deux langues ; on vérifie les deux avant de pousser.
 - HandSlam (dépôt b-EnJaM1N/PCF) est un autre jeu : on n'y touche pas depuis ce dépôt.
 
 ## Où en est le projet
