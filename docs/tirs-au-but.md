@@ -10,6 +10,13 @@ de HandSlam n'y renvoie que par un lien.
   par le porteur du projet ; il peut la partager depuis son menu « Partager »). À republier à chaque changement du prototype.
   On l'essaie là, pas sur https://handslam.fr/preview/.
 
+## Idée : ligue entre vrais joueurs (réflexion du 17 décembre, rien de décidé)
+- Demande : une carrière entre joueurs réels, une saison en 1 semaine, 1 match par jour, montée et descente.
+- Piste proposée : divisions de 8 joueurs (7 journées = 7 jours), places vides comblées par les clubs de l'ordi de la
+  carrière, journée de 24 h, forfait si on ne joue pas, nouveaux joueurs en bas. Demande le serveur (Supabase, avec une
+  tâche qui clôt chaque journée). Question ouverte : la forme du match (tir par tir comme les duels, trop lent pour 1 par
+  jour ; « en un bloc » : on prépare ses tirs et ses plongeons, le match se joue d'un coup ; ou en direct).
+
 ## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
 - **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
   `L('français', 'english')` (textes écrits par le script) ou par la table `TEXTES_EN` (textes fixes de la page).
