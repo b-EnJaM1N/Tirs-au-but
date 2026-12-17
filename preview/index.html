@@ -385,6 +385,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir { display: flex; min-height: 66px; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
 .fi-tir .no { font: 800 21px var(--titre); width: 26px; text-align: center; flex: none; }
 .fi-tir .q { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; } .fi-tir .q b { display: block; font: 700 16px/1.05 var(--titre); overflow-wrap: anywhere; }
+.draft-l { display: flex; gap: 6px; align-items: stretch; } .draft-l .fi-tir { flex: 1; min-width: 0; } .draft-l .retirer { flex: 0 0 48px; margin-bottom: 6px; padding: 0; font-size: 18px; }
 .fi-tir.vide { box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); background: transparent; } .fi-tir.vide .q b { color: var(--or); }
 .fi-tir .q small { display: block; color: var(--doux); font-size: 12px; line-height: 1.15; }
 .fi-tir.marche .q small { color: var(--doux, #aab); font-size: 12px; line-height: 1.15; } .fi-tir.marche:disabled { opacity: .45; } .fi-tir.marche.pris { opacity: 1; outline: 2px solid var(--or); }
@@ -1948,8 +1949,8 @@ function composerEquipe() {
     const utilises = [...e.o, 5].reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 0), 0), plein = e.j.every(Boolean);
     const ligne = (q, k) => {
       const x = e.j[q], t = x && typeDe(x[10]), titre = q === 5 ? L('Gardien', 'Keeper') : k < 5 ? role(k) : L('Remplaçant', 'Substitute');
-      return `<button class="fi-tir${x ? '' : ' vide'}${q === 5 ? ' gk' : ''}" data-place="${q}"><span class="no">${q === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>
-        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>`;
+      return `<div class="draft-l"><button class="fi-tir${x ? '' : ' vide'}${q === 5 ? ' gk' : ''}" data-place="${q}"><span class="no">${q === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>
+        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
     };
     return `<div class="compo"><div class="fi-ban"><b>${L('Compose ton équipe', 'Build your team')}</b><small>${L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
       <p class="co-budget">${L('Crédits des 6 alignés', 'Credits of the 6 in the line-up')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par étoile ; les remplaçants ne comptent que s\'ils jouent', '1 credit per star; substitutes only count when they play')}</small></p>
@@ -1959,6 +1960,7 @@ function composerEquipe() {
       <div class="fi-bas"><button class="second" data-d="retour" aria-label="${L('Retour', 'Back')}" style="flex:0 0 52px">◂</button><button class="second" data-d="hasard">🎲 ${plein ? L('Tout au hasard', 'All at random') : L('Compléter au hasard', 'Fill at random')}</button><button data-d="ok"${plein ? '' : ' disabled'}>${L('C\'est mon équipe ✓', 'That\'s my team ✓')}</button></div></div>`;
   };
   const ouvrir = () => ouvrirFicheSeule(dessiner(), null, L('Compose ton équipe', 'Build your team'), (b, fermer, el) => {
+    if (b.dataset.retirer !== undefined) { e.j[Number(b.dataset.retirer)] = null; el.innerHTML = dessiner(); return; }
     if (b.dataset.place !== undefined) { fermer(); ouvrirMarche(Number(b.dataset.place), e, moi.m, ouvrir); return; }
     if (b.dataset.d === 'hasard') {
       if (e.j.every(Boolean)) e.j = Array(8).fill(null);
