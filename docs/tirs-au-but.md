@@ -560,6 +560,24 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   épaules et sautent ensemble en tournant. La caméra recule et monte. Le gardien héros se relève d'abord. Pas de
   célébration collective si l'appareil demande moins d'animations.
 
+## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
+- Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
+  monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
+- **Premium = personnalisation seulement, jamais d'avantage pour gagner** (le bluff reste à armes égales) : cérémonie
+  d'entrée des joueurs (tunnel, chanson d'entrée), chants de supporters, banderoles et tifos au nom de l'équipe, avec son
+  logo. Points d'attention : chants et musiques 100 % inventés (droits) ; logo **à composer** (emblèmes, formes, couleurs,
+  comme le blason des cercles), pas d'image envoyée par le joueur (modération, logos de vrais clubs) ; sur le Play Store,
+  achats obligatoirement par le paiement de Google (à ajouter à l'appli Android) ; démarches et statut : de son côté.
+- **Pub dans le décor, sans rien couper** : panneaux derrière les buts, nom du stade (naming), encart sur la fiche
+  d'avant-match ou d'après-match, encart dans la Une (elle se partage). Les régies automatiques rapportent très peu à
+  petite échelle et ne remplissent pas des panneaux dans une scène 3D ; le plus réaliste : des **sponsors en direct**.
+  Le jour où il y a de vraies pubs : cocher « contient des annonces » sur la fiche du Play Store.
+- **Validé le 17 décembre : des fausses marques inventées (drôles) sur les panneaux**, pour l'ambiance et pour préparer
+  les emplacements à de vraies pubs. Et **de la pub pour HandSlam** (son autre appli) sur les panneaux et dans un encart.
+  Noms des fausses marques à proposer en français et en anglais, à valider avant de coder.
+- Ordre conseillé : d'abord un jeu gratuit qui plaît et des joueurs, puis le premium (personnalisation), puis les sponsors.
+  La cérémonie, les tifos et les panneaux peuvent être construits en version gratuite de base ; le premium ajoute des choix.
+
 ## Idées pour plus tard (rien de décidé)
 - Le gardien qui « bluffe » (se déplace avant le tir), le tireur qui hésite dans l'élan.
 - Une 4e et 5e zone (haut / bas) pour les joueurs confirmés, ou une jauge de puissance (trop fort = au-dessus).
