@@ -813,6 +813,16 @@ const maillotSur = (m) => ({
 /* Short et chaussettes (demande du 16 décembre) : couleur choisie, ou automatique (short foncé, blanc sous un maillot noir ;
    chaussettes de la 2e couleur avec une bande de la 1re). Liseré et bande changent de couleur s'ils se confondraient. */
 const SHORT_AUTO = (m) => (m.c1 === '#111827' ? '#f1f3f6' : '#151b26');
+/* Le maillot du gardien (demande du 17 décembre) : automatique, d'une couleur vive bien différente de celles de l'équipe
+   (la 1re de la liste assez loin du maillot), uni, avec des chaussettes de la même couleur. */
+const GARDIEN_COULEURS = ['#2bb673', '#f26b21', '#ff7eb6', '#ffc83d', '#9aa5b1', '#6b2fa8', '#111827'];
+const ecartCouleur = (a, b) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return Math.hypot((x >> 16) - (y >> 16), ((x >> 8) & 255) - ((y >> 8) & 255), (x & 255) - (y & 255)); };
+function maillotGardien(m0) {
+  const m = maillotSur(m0), loin = (c) => Math.min(ecartCouleur(c, m.c1), ecartCouleur(c, m.c2));
+  const c1 = GARDIEN_COULEURS.find((c) => loin(c) > 160) || [...GARDIEN_COULEURS].sort((a, b) => loin(b) - loin(a))[0];
+  const n = parseInt(c1.slice(1), 16), clair = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150;
+  return { ...m, c1, c2: c1 === '#111827' ? '#ffffff' : '#111827', c3: clair ? '#111827' : '#ffffff', motif: 'uni', sh: '', ch: c1 };
+}
 function tenue(m) {
   const short = m.sh || SHORT_AUTO(m), chaussette = m.ch || m.c2;
   return { short, lisere: short === m.c2 ? m.c1 : m.c2, chaussette, bande: chaussette === m.c1 ? m.c2 : m.c1 };
@@ -983,7 +993,7 @@ function equipier(j, n) {
   // un coéquipier sans nom n'a que son numéro dans le dos
   const m = maillotSur(j.m), id = (j.u || j.nom || 'x'), nom = perso?.[0], qui = { coequipier: !nom, nom: nom || j.nom, perso };
   const choix = numeroSur(perso?.[9]); // numéro choisi (16 décembre), sinon un numéro tiré de l'identifiant
-  if (q === 'g' || q === 5) return { ...j, ...qui, u: id + '·g', m: { ...m, num: choix || 1 } };
+  if (q === 'g' || q === 5) return { ...j, ...qui, u: id + '·g', m: { ...maillotGardien(m), num: choix || 1 } };
   const libres = NUMEROS.filter((x) => x !== m.num).sort((a, b) => graine(id + a) - graine(id + b));
   return { ...j, ...qui, u: id + '·' + q, m: { ...m, num: choix || libres[q < 5 ? q - 1 : q - 2] } };
 }
@@ -1918,7 +1928,7 @@ function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessiner
   const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => b[2] - a[2]);
   const ligne = (t) => {
     const ici = x[10] === t[0], pris = !ici && deja.has(t[0]), cher = aligne && t[2] > libres;
-    const m = { ...maillotSur(m0), num: x[9] ?? (gardien ? 1 : place + 2) };
+    const m = { ...(gardien ? maillotGardien(m0) : maillotSur(m0)), num: x[9] ?? (gardien ? 1 : place + 2) };
     return `<button class="fi-tir marche${ici ? ' pris' : ''}" data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>
       ${svgMaillot(m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
       <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}</small>${gardien ? '' : `<i>${'★'.repeat(t[2])}</i>`}</span>
