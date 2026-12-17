@@ -589,6 +589,13 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - Pas de vente de crédits contre de l'argent (jamais payer pour gagner). Plus tard peut-être : une particularité de jeu
   par joueur type, et le marché dans la carrière (phase 2).
 
+## Accueil, Vestiaire et Options (17 décembre, demande du porteur du projet, version de test)
+- Le bouton « Mon équipe » de l'accueil est enlevé (doublon avec le Vestiaire) : l'accueil garde les 4 façons de jouer.
+- Vestiaire rangé : en haut, la **carte de l'équipe** (maillot, nom d'équipe, nom d'entraîneur ; la toucher ouvre
+  « Mon équipe ») ; puis 🧍 Mes joueurs (ouvert, avec « Ma compo »), 📊 Mes statistiques, 🏆 Trophées.
+- **Options** : un écran à part, ouvert par une **roue ⚙️ à droite du menu du haut**, comme dans HandSlam (langue, mon
+  compte) ; « Retour » ramène là où on était.
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).

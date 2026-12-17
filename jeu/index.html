@@ -130,12 +130,18 @@ h3 { font: 800 22px/1.1 var(--titre); margin: 6px 0 0; }
 .tiroir[open] > summary { padding-bottom: 8px; }
 .tiroir > :not(summary) { margin: 0 12px 12px; }
 .tiroir > button { width: calc(100% - 24px); }
-.tiroir .vitrine figure { width: 38%; }
+.carte-equipe { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--panneau); color: inherit; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+.carte-equipe #v-face { width: 64px; flex: none; } .carte-equipe #v-face svg { width: 100%; height: auto; display: block; }
+.carte-equipe .ce-txt { flex: 1; min-width: 0; } .carte-equipe b { display: block; font: 700 21px/1.1 var(--titre); overflow-wrap: anywhere; }
+.carte-equipe small { display: block; color: var(--doux); font-size: 14px; margin-top: 3px; } .carte-equipe .modif { font-size: 20px; flex: none; }
 /* menu du haut (comme HandSlam) */
 .onglets-haut { display: flex; gap: 6px; max-width: 520px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top, 0px)) 16px 0; }
 .onglets-haut button { flex: 1; min-height: 46px; padding: 8px 4px; font-size: 17px; color: var(--doux); background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); border-radius: 12px; position: relative; }
 .onglets-haut button[aria-pressed=true] { color: var(--nuit); background: var(--or); box-shadow: none; }
 .onglets-haut .pastille { position: absolute; top: -6px; right: -4px; margin: 0; }
+.onglets-haut button { white-space: nowrap; flex: 1 1 auto; width: auto; }
+@media (max-width: 420px) { .onglets-haut { gap: 5px; padding-left: 12px; padding-right: 12px; } .onglets-haut button { font-size: 15.5px; padding: 8px 2px; } }
+.onglets-haut .roue { flex: 0 0 42px; font-size: 19px; padding: 0; }
 /* stats */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat { background: var(--panneau); border-radius: 14px; padding: 10px 8px; text-align: center; }
@@ -459,6 +465,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <button data-vue="accueil" aria-pressed="true">🎮 Jouer</button>
   <button data-vue="encours" aria-pressed="false">👥 Amis<span class="pastille" id="pastille-nav" hidden></span></button>
   <button data-vue="vestiaire" aria-pressed="false">👕 Vestiaire</button>
+  <button class="roue" id="b-options" aria-label="Options" title="Options">⚙️</button>
 </nav>
 <section class="ecran" id="accueil">
   <div class="haut">
@@ -472,7 +479,6 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <button class="hub" id="b-defier"><span class="hub-i" aria-hidden="true">🤝</span><span><b>Défier un ami</b><small>Chacun son tour, 24 h pour jouer : envoie-lui un lien</small></span></button>
     <button class="hub" id="b-carriere"><span class="hub-i" aria-hidden="true">🏆</span><span><b>Carrière</b><small id="carriere-resume"></small></span></button>
     <button class="hub" id="b-encours"><span class="hub-i" aria-hidden="true">📋</span><span><b>Matchs en cours<span class="pastille" id="pastille-encours" hidden></span></b><small id="encours-resume">Tes duels entre amis, et les codes reçus</small></span></button>
-    <button class="hub" id="b-maillot"><span class="hub-i" aria-hidden="true">👕</span><span><b>Mon équipe</b><small>Maillot, nom d'équipe et tes joueurs</small></span></button>
   </nav>
 </section>
 
@@ -499,22 +505,25 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <div id="ce-corps"></div>
 </section>
 
-<!-- VESTIAIRE : les stats générales, puis celles de chaque joueur, et l'équipe -->
+<!-- VESTIAIRE (rangé le 17 décembre) : la carte de l'équipe, puis les joueurs, les stats et les trophées ;
+     les options (langue, compte) ont leur écran, ouvert par la roue ⚙️ du menu du haut, comme dans HandSlam -->
 <section class="ecran" id="vestiaire" hidden>
-  <div class="haut"><h2>Vestiaire</h2><small class="doux" id="v-equipe-nom"></small></div>
-  <details class="tiroir" data-tiroir="stats" open><summary>📊 Mes statistiques</summary><div class="stats" id="v-general"></div></details>
-  <details class="tiroir" data-tiroir="joueurs"><summary>🧍 Mes joueurs</summary>
+  <div class="haut"><h2>Vestiaire</h2></div>
+  <button class="carte-equipe" id="v-equipe"><span id="v-face"></span><span class="ce-txt"><b id="v-equipe-nom"></b><small id="v-coach"></small></span><span class="modif">✏️</span></button>
+  <details class="tiroir" data-tiroir="joueurs" open><summary>🧍 Mes joueurs</summary>
     <p class="doux">Leurs stats ; touche un joueur pour changer son apparence.</p>
     <button class="large" id="v-compo">📋 Ma compo : l'ordre des tireurs et les remplaçants</button>
     <div class="liste" id="v-joueurs"></div></details>
-  <details class="tiroir" data-tiroir="equipe"><summary>👕 Maillot et équipe</summary>
-    <div class="vitrine"><figure><div id="v-face"></div><figcaption>Devant</figcaption></figure><figure><div id="v-dos"></div><figcaption>Dos</figcaption></figure></div>
-    <button class="second" id="v-equipe">Modifier le maillot et l'équipe</button></details>
+  <details class="tiroir" data-tiroir="stats"><summary>📊 Mes statistiques</summary><div class="stats" id="v-general"></div></details>
   <details class="tiroir" data-tiroir="trophees"><summary>🏆 Trophées</summary><div id="v-trophees"></div></details>
-  <details class="tiroir" data-tiroir="options"><summary>⚙️ Options</summary>
-    <fieldset class="options"><legend>Langue</legend><div class="choix mots" id="v-langue">
-      <button data-langue="fr">🇫🇷 Français</button><button data-langue="en">🇬🇧 English</button></div></fieldset>
-    <fieldset class="options compte-v" id="v-compte"></fieldset></details>
+</section>
+
+<!-- OPTIONS -->
+<section class="ecran" id="options" hidden>
+  <div class="haut"><h2>⚙️ Options</h2><button class="second petit" id="o-retour">‹ Retour</button></div>
+  <fieldset class="options"><legend>Langue</legend><div class="choix mots" id="v-langue">
+    <button data-langue="fr">🇫🇷 Français</button><button data-langue="en">🇬🇧 English</button></div></fieldset>
+  <fieldset class="options compte-v" id="v-compte"></fieldset>
 </section>
 
 <!-- MAILLOT -->
@@ -1551,7 +1560,7 @@ $('cercles-bloc').addEventListener('click', async (e) => {
 $('ce-retour').addEventListener('click', () => { audio(); amis(); });
 function dessinerCompte() {
   $('v-compte').innerHTML = `<legend>${L('Mon compte', 'My account')}</legend>` + (compte
-    ? `<p>✅ ${L(`Compte sauvegardé : <b>${echap(compte.email)}</b>`, `Account saved: <b>${echap(compte.email)}</b>`)}</p><p class="doux">${L('Ton équipe, tes stats et ta carrière sont sauvegardées. Sur un autre téléphone : Vestiaire › Options › « J\'ai déjà un compte », avec cette adresse.', 'Your team, stats and career are saved. On another phone: Locker room › Options › “I already have an account”, with this address.')}</p>`
+    ? `<p>✅ ${L(`Compte sauvegardé : <b>${echap(compte.email)}</b>`, `Account saved: <b>${echap(compte.email)}</b>`)}</p><p class="doux">${L('Ton équipe, tes stats et ta carrière sont sauvegardées. Sur un autre téléphone : Options (la roue ⚙️) › « J\'ai déjà un compte », avec cette adresse.', 'Your team, stats and career are saved. On another phone: Options (the ⚙️ wheel) › “I already have an account”, with this address.')}</p>`
     : `<p class="doux">${L('Ton compte n\'est pas sauvegardé : si tu changes de téléphone, tu perds ton équipe et tes matchs.', 'Your account is not saved: if you change phones, you lose your team and your matches.')}</p>
       <button data-compte="lier">💾 ${L('Sauvegarder mon compte', 'Save my account')}</button>`)
     + `<button class="second" data-compte="connexion">${L('J\'ai déjà un compte (autre téléphone)', 'I already have an account (other phone)')}</button>`;
@@ -1563,10 +1572,10 @@ $('v-compte').addEventListener('click', async (e) => {
 
 /* ---------- Écrans ---------- */
 function montrer(id) {
-  for (const e of ['accueil', 'atelier', 'match', 'encours', 'vestiaire', 'carriere', 'cercle']) $(e).hidden = e !== id;
+  for (const e of ['accueil', 'atelier', 'match', 'encours', 'vestiaire', 'carriere', 'cercle', 'options']) $(e).hidden = e !== id;
   const menu = ['accueil', 'encours', 'vestiaire'].includes(id);
   $('nav').hidden = !menu;
-  if (menu) for (const b of $('nav').children) b.setAttribute('aria-pressed', String(b.dataset.vue === id));
+  if (menu) for (const b of $('nav').querySelectorAll('[data-vue]')) b.setAttribute('aria-pressed', String(b.dataset.vue === id));
   window.scrollTo(0, 0);
 }
 
@@ -1611,8 +1620,10 @@ const role = (r) => (r < 0 ? L('Remplaçant', 'Substitute') : L(`${r + 1}${r ? '
 const pc = (a, b) => (b ? Math.round((100 * a) / b) + ' %' : '–');
 function dessinerVestiaire() {
   const st = stats, e = moi.e || effectifSur(equipeParDefaut(moi), moi), arrets = st.arrets;
-  $('v-equipe-nom').textContent = e.n || ''; dessinerCompte();
-  $('v-face').innerHTML = svgMaillot(moi.m); const vd = dosDe(moi.e, moi.nom, moi.m); $('v-dos').innerHTML = svgMaillot({ ...moi.m, num: vd.num }, { dos: true, nom: vd.nom || L('TON NOM', 'YOUR NAME') });
+  // la carte de l'équipe : maillot, nom d'équipe et nom d'entraîneur ; la toucher ouvre « Mon équipe »
+  $('v-face').innerHTML = svgMaillot(moi.m);
+  $('v-equipe-nom').textContent = e.n || L('Mon équipe', 'My team');
+  $('v-coach').textContent = moi.nom ? L(`Entraîneur : ${moi.nom} · touche pour modifier`, `Coach: ${moi.nom} · tap to edit`) : L('Touche pour choisir ton maillot et ton nom d\'entraîneur', 'Tap to pick your kit and coach name');
   const tuile = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`;
   $('v-general').innerHTML = (st.m ? '' : `<p class="doux large">${L('Pas encore de match fini : tes statistiques apparaîtront ici.', 'No finished match yet: your stats will show up here.')}</p>`)
     + tuile(st.m, L('matchs', 'matches')) + tuile(st.v, `${L('victoires', 'wins')}<br>${pc(st.v, st.m)}`, 'or') + tuile(st.m - st.v, L('défaites', 'losses'))
@@ -1638,6 +1649,14 @@ document.querySelectorAll('.tiroir').forEach((d) => {
   if (tiroirs[d.dataset.tiroir] !== undefined) d.open = tiroirs[d.dataset.tiroir];
   d.addEventListener('toggle', () => { tiroirs[d.dataset.tiroir] = d.open; ecrire('tiroirs', tiroirs); });
 });
+// les options : un écran à part, ouvert par la roue ⚙️ ; « Retour » ramène là où on était
+let avantOptions = 'accueil';
+function options() {
+  avantOptions = ['encours', 'vestiaire'].find((v) => !$(v).hidden) || 'accueil';
+  montrer('options'); dessinerCompte();
+}
+$('b-options').addEventListener('click', () => { audio(); options(); });
+$('o-retour').addEventListener('click', () => { audio(); if (avantOptions === 'vestiaire') vestiaire(); else if (avantOptions === 'encours') amis(); else accueil(); });
 $('nav').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-vue]'); if (!b) return; audio();
   if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else amis();
@@ -2851,7 +2870,6 @@ $('b-ordi').addEventListener('click', () => { audio(); partieOrdi(); }); // le m
 $('b-carriere').addEventListener('click', () => { audio(); carriere(); });
 $('c-retour').addEventListener('click', () => accueil());
 $('b-defier').addEventListener('click', () => { audio(); nouveauDuel(); });
-$('b-maillot').addEventListener('click', () => atelier());
 $('b-encours').addEventListener('click', () => { audio(); amis(); });
 $('b-defier2').addEventListener('click', () => { audio(); nouveauDuel(); });
 $('egal').checked = lire('egal', false);
