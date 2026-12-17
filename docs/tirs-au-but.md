@@ -57,7 +57,12 @@ de HandSlam n'y renvoie que par un lien.
    hiver). Pas de coût prévu.
 11. **En plusieurs fois** : 2a ligue en un bloc + clubs de l'ordi ; 2b tir par tir jusqu'à 20 h ; 3 le direct. Tests avec
    une fausse horloge pour simuler une semaine entière.
-Questions ouvertes : score du forfait ; entrée en cours de semaine ; noms des trophées.
+**Réponses du porteur du projet (17 décembre)** : forfait **0–3** ; on peut **entrer en cours de semaine en remplaçant un
+club de l'ordi, mais en partant de 0 point** ; trophées « Champion de la semaine » et « Champion de la Ligue » validés.
+**Beaucoup de joueurs (question du 17 décembre, 1 000 joueurs = 125 divisions)** : proposé une pyramide à niveaux,
+comme les vrais championnats : niveau 1 = 1 division, niveau 2 = 2, niveau 3 = 4… chaque niveau a deux fois plus de
+divisions (7 niveaux = 127 divisions = 1 016 places). Le 1er de chaque division monte, les 2 derniers descendent (cela
+s'équilibre). Du bas vers le haut : 6 semaines au mieux. À valider.
 
 ## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
 - **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
