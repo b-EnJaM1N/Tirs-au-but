@@ -64,8 +64,8 @@ comme les vrais championnats : niveau 1 = 1 division, niveau 2 = 2, niveau 3 = 4
 divisions (7 niveaux = 127 divisions = 1 016 places). Le 1er de chaque division monte, les 2 derniers descendent (cela
 s'équilibre). Du bas vers le haut : 6 semaines au mieux. **Pyramide validée le 17 décembre.** Plan de la ligue complet ;
 le code attend son signal (il teste d'abord la carrière et le bloc).
-**Idée du 17 décembre : un championnat Élite d'un mois**, plus prestigieux : 14 équipes, matchs aller-retour, puis
-playoffs. Proposition (à valider) : saison Élite de 4 semaines = 28 jours : 26 journées (aller-retour), jour 27
+**Championnat Élite d'un mois (idée et validation du 17 décembre)**, plus prestigieux : 14 équipes, matchs aller-retour, puis
+playoffs. **Validé** : saison Élite de 4 semaines = 28 jours : 26 journées (aller-retour), jour 27
 demi-finales (1er–4e, 2e–3e), jour 28 finale → « Champion de la Ligue ». Les 3 derniers descendent au niveau 2. En dessous,
 la pyramide de la semaine continue (divisions de 8) ; le niveau 2 (2 divisions) ne monte pas chaque semaine : ses
 équipes cumulent les points gagnés au niveau 2 pendant le mois (« course à l'Élite »), et les 3 meilleures montent en
