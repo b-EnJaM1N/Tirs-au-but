@@ -34,6 +34,31 @@ de HandSlam n'y renvoie que par un lien.
   (`tab_bloc_creer`, `tab_bloc_jouer`, `tab_finir_bloc` qui sait aussi finir un match commencé), tests `tests-etape-13.sql`.
   Étape 13 collée dans Supabase le 17 décembre.
 
+## Plan de la ligue de la semaine (proposé le 17 décembre, à valider ; code plus tard, il veut d'abord tout tester)
+1. **Inscription** : carte « 🏅 Ligue » à l'accueil ; on entre le lundi suivant, dans la division la plus basse (en
+   attendant : matchs amicaux, carrière). Son équipe, son maillot et sa compo (18 étoiles) comme d'habitude.
+2. **Divisions de 8**, numérotées depuis la Division 1 ; on en ouvre une nouvelle en bas quand il y a assez de joueurs.
+   Places vides : les clubs de l'ordi de la carrière (ils jouent tout seuls, avec leurs habitudes).
+3. **La semaine** : 7 journées, du lundi au dimanche, un match par jour contre chaque autre équipe. Journée : de minuit à
+   minuit, heure de Paris.
+4. **Le match du jour** : en ouvrant son match, on prépare d'abord son plan « en un bloc » (le plan de secours), puis on
+   peut jouer tir par tir ou en direct jusqu'à 20 h. À 20 h : plus de tir par tir ; tout match dont les deux plans sont
+   prêts se termine avec les plans. Après 20 h, un plan manquant peut encore être donné (le match se joue aussitôt) ou le
+   match joué en direct, jusqu'à minuit. Contre un club de l'ordi : on joue quand on veut, tout de suite.
+5. **À minuit, sans plan** : défaite par forfait (score proposé 0–3) ; si aucun des deux n'a de plan, défaite pour les deux.
+6. **Classement** : 3 points la victoire, puis la différence de buts, puis les buts marqués.
+7. **Dimanche à minuit** : les 2 premiers montent, les 2 derniers descendent ; le 1er de chaque division gagne un trophée
+   (« Champion de la semaine », et « Champion de la Ligue » en Division 1). Une spéciale.
+8. **Inactif** : une semaine entière sans jouer (7 forfaits) → sorti de la ligue ; on peut se réinscrire.
+9. **Prévenir les joueurs** : d'abord une pastille « Match du jour à jouer » dans le jeu ; des notifications sur le
+   téléphone plus tard (plus de travail).
+10. **Serveur** : nouvelles tables (semaines, divisions, matchs de ligue reliés aux duels), une tâche automatique chaque
+   heure (Supabase gratuit : pg_cron) qui fait 20 h, minuit et le changement de semaine (heure de Paris, été comme
+   hiver). Pas de coût prévu.
+11. **En plusieurs fois** : 2a ligue en un bloc + clubs de l'ordi ; 2b tir par tir jusqu'à 20 h ; 3 le direct. Tests avec
+   une fausse horloge pour simuler une semaine entière.
+Questions ouvertes : score du forfait ; entrée en cours de semaine ; noms des trophées.
+
 ## Règle de travail : toujours en français ET en anglais (décision du 17 décembre)
 - **Chaque changement du jeu se fait dans les deux langues, en même temps.** Tout nouveau texte visible passe par
   `L('français', 'english')` (textes écrits par le script) ou par la table `TEXTES_EN` (textes fixes de la page).
