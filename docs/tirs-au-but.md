@@ -566,17 +566,26 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   épaules et sautent ensemble en tournant. La caméra recule et monte. Le gardien héros se relève d'abord. Pas de
   célébration collective si l'appareil demande moins d'animations.
 
-## Marché des joueurs (17 décembre, décidé, liste des joueurs à valider, rien de codé)
-- Demande du porteur du projet : un nouveau joueur joue **tout de suite** avec une équipe par défaut (tous à 3★), puis
-  peut composer son équipe en **recrutant** des joueurs types (20 à 30, avec des noms prédéfinis) dans un budget, en
-  équilibrant 5★, 4★, 2★, 1★… Chaque joueur recruté reste **personnalisable** (nom, apparence, tout).
-- Choix laissé à Claude (« le plus simple ») : on garde la règle actuelle, **18 crédits pour les 6 alignés** (5 tireurs +
-  gardien ; 1★ = 1 crédit), les 2 remplaçants ne comptent que s'ils sont alignés. Rien ne change au serveur ni à la compo.
-- Le joueur lui-même reste le 1er de l'effectif (son nom, ses étoiles choisies dans le budget) ; les 7 autres places se
-  remplissent au marché (un joueur type une seule fois par équipe). Les étoiles viennent du joueur recruté (plus de
-  réglage d'étoiles pour eux) ; nom, apparence, numéro et célébration se changent ensuite.
-- Premier lancement : plus de passage obligé par « Mon équipe » pour jouer contre l'ordi ou en carrière ; le nom et le
-  maillot sont demandés au premier défi entre amis. Il n'y a encore aucun utilisateur : pas de transition à prévoir.
+## Marché des joueurs (17 décembre, décidé et codé, version de test)
+- Demande du porteur du projet : un nouveau joueur joue **tout de suite** avec une équipe par défaut, puis compose son
+  équipe en **recrutant** des joueurs types aux noms prédéfinis, dans un budget. Chaque recrue reste **personnalisable**.
+- **18 crédits pour les 6 alignés** (5 tireurs + gardien ; 1★ = 1 crédit) ; les 2 remplaçants ne comptent que s'ils sont
+  alignés. Rien ne change au serveur ni à la compo.
+- **Le joueur est l'entraîneur, pas un joueur** (validé le 17 décembre) : son pseudo (« Ton nom d'entraîneur », en haut de
+  « Mon équipe ») est le nom que voient ses amis ; ses **8 joueurs viennent tous du marché**. Le 1er de l'effectif est un
+  joueur comme les autres (son nom, ses étoiles) ; l'affiche de l'accueil montre le 1er tireur.
+- **27 joueurs types validés** (liste `MARCHE` dans `jeu/index.html`, avec une phrase de présentation FR/EN) :
+  5★ Teo Varga, Ilyes Barka, Nuno Ferraz ; 4★ Malik Ndour, Sven Holm, Luca Ferrand, Yuki Tanabe ; 3★ Bram Visser,
+  Omar Haddad, Dani Ortega, Jonas Lind, Kenji Mori, Samy Belkir, Noah Kessler ; 2★ Ruben Costa, Milo Krantz, Ivo Petric,
+  Elio Marchi ; 1★ Gus Bidault, Hugo Lapin, Paddy Moon ; gardiens Anton Brask 5★, Oscar Lund 4★, Félix Morel 3★,
+  Tomas Reyes 3★, Jules Potier 2★, Barney Tuck 1★. Les noms pourront changer plus tard (simple réglage du jeu).
+- **Équipe de départ** : les 7 joueurs de champ à 3★ + Félix Morel (18 crédits pile).
+- Dans « Mon équipe », chaque joueur montre ses étoiles (fixes), sa présentation et **« 🔄 Recruter un autre joueur »** :
+  la liste des joueurs types (gardiens pour le gardien), triés par étoiles ; grisés : celui déjà en place, ceux déjà
+  recrutés (un joueur type une seule fois par équipe) et, pour un aligné, ceux qui font dépasser les 18 crédits. Le joueur
+  recruté garde son numéro ; nom, apparence, numéro et célébration se changent ensuite.
+- Contre l'ordi et en carrière : on joue directement. Le nom d'entraîneur et le maillot sont demandés au premier défi entre
+  amis (ou en ouvrant un lien de duel). Aucun utilisateur encore : pas de transition.
 - Pas de vente de crédits contre de l'argent (jamais payer pour gagner). Plus tard peut-être : une particularité de jeu
   par joueur type, et le marché dans la carrière (phase 2).
 
