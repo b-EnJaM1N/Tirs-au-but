@@ -10,6 +10,16 @@ de HandSlam n'y renvoie que par un lien.
   par le porteur du projet ; il peut la partager depuis son menu « Partager »). À republier à chaque changement du prototype.
   On l'essaie là, pas sur https://handslam.fr/preview/.
 
+## Idée : cercles d'amis et tournois (17 décembre, plan proposé, à valider, rien de codé)
+- Demande : des cercles (clubs d'amis) sur le principe de HandSlam, avec la possibilité de créer des tournois.
+- Ce qui manque aujourd'hui : un compte qu'on garde en changeant de téléphone (identifiant anonyme seulement), une liste de
+  membres à défier sans lien, et les notifications (une appli Play Store en WebView n'en aura pas : pastilles dans le jeu).
+- Plan proposé : A) le cercle (nom, blason, responsable, invitation par lien, membres avec leur maillot, défier un membre
+  en un geste, classement interne) + sauvegarde du compte par e-mail ; B) le fil du cercle (résultats, Une publiée,
+  réactions) ; C) les tournois de cercle (coupe à élimination directe et championnat, date limite par tour, plan
+  « en un bloc » préparé à l'inscription qui joue si le match n'est pas fini à temps ; trophée et marque du tenant du
+  titre). Le championnat de cercle servirait de base à la ligue de la semaine.
+
 ## Objectif Play Store (17 décembre, souhait du porteur du projet)
 - Après le tour d'horizon des applis de tirs au but existantes (beaucoup d'applis d'adresse en temps réel, pleines de pub ;
   aucune avec duels à son rythme + championnat entre vrais joueurs + journal), il veut **construire l'appli pour le Play Store**.
