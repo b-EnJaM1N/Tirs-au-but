@@ -19,6 +19,9 @@ de HandSlam n'y renvoie que par un lien.
   (12 testeurs pendant 14 jours) ; page de confidentialité et de suppression des données ; fiche en français et en anglais.
 - **À décider d'abord** (difficile à changer) : le **nom définitif**, puis l'**identifiant** de l'appli (définitif), et le
   **moment** (avant ou après la sortie de HandSlam, qui est en examen chez Google). Rien n'est commencé.
+- **Décision du 17 décembre** : on prend le temps. **HandSlam d'abord** (réussir son lancement), pas de date pour celle-ci.
+  Mais **le but reste de sortir l'appli** : garder en tête le Play Store dans chaque choix. Le nom sera **plutôt
+  international** (qui marche en français et en anglais), à choisir plus tard. Rien de commencé côté Android.
 
 ## Idée : ligue entre vrais joueurs (réflexion du 17 décembre, rien de décidé)
 - Demande : une carrière entre joueurs réels, une saison en 1 semaine, 1 match par jour, montée et descente.
