@@ -519,6 +519,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   <details class="tiroir" data-tiroir="joueurs" open><summary>🧍 Mes joueurs</summary>
     <p class="doux">Leurs stats ; touche un joueur pour changer son apparence.</p>
     <button class="large" id="v-compo">📋 Ma compo : l'ordre des tireurs et les remplaçants</button>
+    <button class="second large" id="v-transferts">🔄 Transferts : changer un joueur</button>
     <button class="second large" id="v-recomposer">🧩 Recomposer toute l'équipe</button>
     <div class="liste" id="v-joueurs"></div></details>
   <details class="tiroir" data-tiroir="stats"><summary>📊 Mes statistiques</summary><div class="stats" id="v-general"></div></details>
@@ -646,7 +647,7 @@ const TEXTES_EN = {
   Amis: 'Friends', '🤝 Défier un ami': '🤝 Challenge a friend',
   'À armes égales : tous les joueurs au niveau 3 dans mes prochains défis': 'Level playing field: every player at level 3 in my next challenges',
   "📩 J'ai reçu un code": '📩 I got a code', Vestiaire: 'Locker room', '📊 Mes statistiques': '📊 My stats', '🧍 Mes joueurs': '🧍 My players',
-  'Leurs stats ; touche un joueur pour changer son apparence.': 'Their stats; tap a player to change their look.', "🧩 Recomposer toute l'équipe": '🧩 Rebuild the whole team',
+  'Leurs stats ; touche un joueur pour changer son apparence.': 'Their stats; tap a player to change their look.', "🧩 Recomposer toute l'équipe": '🧩 Rebuild the whole team', '🔄 Transferts : changer un joueur': '🔄 Transfers: swap a player',
   "📋 Ma compo : l'ordre des tireurs et les remplaçants": '📋 My line-up: kick order and substitutes',
   '👕 Maillot et équipe': '👕 Kit and team', Devant: 'Front', Dos: 'Back', "Modifier le maillot et l'équipe": 'Edit kit and team',
   '⚙️ Options': '⚙️ Options', Langue: 'Language',
@@ -1703,6 +1704,7 @@ $('nav').addEventListener('click', (e) => {
   if (b.dataset.vue === 'accueil') accueil(); else if (b.dataset.vue === 'vestiaire') vestiaire(); else amis();
 });
 $('v-recomposer').addEventListener('click', () => { audio(); composerEquipe(); });
+$('v-transferts').addEventListener('click', () => { audio(); composerEquipe(true); });
 $('v-compo').addEventListener('click', async () => { audio(); await choisirCompo(false); vestiaire(); });
 $('v-joueurs').addEventListener('click', (e) => { const b = e.target.closest('button[data-perso]'); if (b) atelier(vestiaire, Number(b.dataset.perso)); });
 $('v-equipe').addEventListener('click', () => atelier(vestiaire));
@@ -1961,8 +1963,9 @@ function equipeAuHasard(e) {
   }
   return { ...e, j: equipeDeDepart().j.map((x, q) => e.j[q] || x) };
 }
-function composerEquipe() {
-  const e = { n: moi.e?.n || '', j: Array(8).fill(null), o: [0, 1, 2, 3, 4] };
+/* transferts (demande du 17 décembre) : la même fiche, remplie avec l'équipe actuelle ; on remplace un joueur à la fois. */
+function composerEquipe(transferts = false) {
+  const e = transferts && moi.e ? { n: moi.e.n, j: moi.e.j.map((x) => [...x]), o: [...moi.e.o] } : { n: moi.e?.n || '', j: Array(8).fill(null), o: [0, 1, 2, 3, 4] };
   const dessiner = () => {
     const utilises = e.o.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 0), 0), plein = e.j.every(Boolean);
     const ligne = (q, k) => {
@@ -1970,14 +1973,14 @@ function composerEquipe() {
       return `<div class="draft-l"><button class="fi-tir${x ? '' : ' vide'}${q === 5 ? ' gk' : ''}" data-place="${q}"><span class="no">${q === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>
         <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x && q !== 5 ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
     };
-    return `<div class="compo"><div class="fi-ban"><b>${L('Compose ton équipe', 'Build your team')}</b><small>${L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
+    return `<div class="compo"><div class="fi-ban"><b>${transferts ? L('Transferts', 'Transfers') : L('Compose ton équipe', 'Build your team')}</b><small>${transferts ? L('Touche un joueur pour le remplacer par un autre du marché', 'Tap a player to replace them with another from the market') : L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
       <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par étoile ; les remplaçants ne comptent que s\'ils jouent', '1 credit per star; substitutes only count when they play')}</small></p>
-      <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${[0, 1, 2, 3, 4].map((q, k) => ligne(q, k)).join('')}
+      <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${e.o.map((q, k) => ligne(q, k)).join('')}
       <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5, 5)}
-      <h4>${L('Les remplaçants', 'The substitutes')}</h4>${[6, 7].map((q) => ligne(q, 6)).join('')}
-      <div class="fi-bas"><button class="second" data-d="retour" aria-label="${L('Retour', 'Back')}" style="flex:0 0 52px">◂</button><button class="second" data-d="hasard">🎲 ${plein ? L('Tout au hasard', 'All at random') : L('Compléter au hasard', 'Fill at random')}</button><button data-d="ok"${plein ? '' : ' disabled'}>${L('C\'est mon équipe ✓', 'That\'s my team ✓')}</button></div></div>`;
+      <h4>${L('Les remplaçants', 'The substitutes')}</h4>${banc(e).map((q) => ligne(q, 6)).join('')}
+      <div class="fi-bas"><button class="second" data-d="retour" aria-label="${L('Retour', 'Back')}" style="flex:0 0 52px">◂</button>${transferts && plein ? '' : `<button class="second" data-d="hasard">🎲 ${plein ? L('Tout au hasard', 'All at random') : L('Compléter au hasard', 'Fill at random')}</button>`}<button data-d="ok"${plein ? '' : ' disabled'}>${transferts ? L('Valider ✓', 'Done ✓') : L('C\'est mon équipe ✓', 'That\'s my team ✓')}</button></div></div>`;
   };
-  const ouvrir = () => ouvrirFicheSeule(dessiner(), null, L('Compose ton équipe', 'Build your team'), (b, fermer, el) => {
+  const ouvrir = () => ouvrirFicheSeule(dessiner(), null, transferts ? L('Transferts', 'Transfers') : L('Compose ton équipe', 'Build your team'), (b, fermer, el) => {
     if (b.dataset.retirer !== undefined) { e.j[Number(b.dataset.retirer)] = null; el.innerHTML = dessiner(); return; }
     if (b.dataset.place !== undefined) { fermer(); ouvrirMarche(Number(b.dataset.place), e, moi.m, ouvrir); return; }
     if (b.dataset.d === 'hasard') {
