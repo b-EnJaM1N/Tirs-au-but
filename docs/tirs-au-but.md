@@ -629,7 +629,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   66 % (1★), 70, 75, 78, 82 % (5★). L'ordi joue ce mélange.
 - Carrière : étoiles des 5 tireurs des clubs 18, 15, 12, 9 de la 1re à la 4e division ; « tireurs vedettes » : étoiles
   concentrées sur les premiers (5-4-3-2-1 pour 15) ; sang-froid : leurs tireurs +1★ en mort subite. Les deux clubs
-  « gardien vedette » (Grand-Givre, Aurore-Cité) n'ont plus d'avantage : nouveaux textes à lui proposer.
+  « gardien vedette » (Grand-Givre, Aurore-Cité) n'ont plus d'avantage : nouveaux textes validés le 17 décembre, « Un gardien impossible à lire. » et « Point fort : un
+  gardien impossible à lire. » (leur gardien plonge sans habitude).
 - Fiche mémo à jour (intro sur les tirs risqués, % par étoiles, tableau par zone) : page privée Claude
   https://claude.ai/artifact/6zga6Vs7ixtjwRU84rHQGX.
 
