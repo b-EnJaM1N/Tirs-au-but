@@ -24,10 +24,9 @@ de HandSlam n'y renvoie que par un lien.
   des habitudes, rapport d'avant-match, ordi qui retient tes zones, Une qui suit la carrière, vitrine de trophées. Tout
   sur le téléphone, sans changement dans Supabase.
 - **Choix du porteur du projet : le mélange, en version longue** (saisons qui s'enchaînent).
-- Il évoque des joueurs réels aux noms déformés, comme dans les anciens jeux de foot sans licence. Point à trancher :
-  contraire à la décision du 14 décembre (univers original) et risqué (droit à l'image, magasins d'applications) ;
-  alternative proposée : joueurs inventés, renommables par chacun sur son téléphone. Une partie de son message
-  (dicté) reste à éclaircir.
+- Il a évoqué des joueurs réels aux noms déformés, puis y a renoncé : **joueurs et équipes inventés** (univers original,
+  décision du 14 décembre maintenue), avec des personnalités. Carrière avec **montée et descente**. Feu vert pour
+  préparer la phase 1 (17 décembre) : plan détaillé proposé, à valider avant de coder.
 
 ## Décisions du porteur du projet (14 décembre)
 - **Une séance de tirs au but en duel.** 3 zones, **gauche, milieu, droite**, pour le tireur comme pour le gardien : même
