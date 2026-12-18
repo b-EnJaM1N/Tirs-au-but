@@ -674,6 +674,17 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   précis » (+2 en précision, −3 en puissance) pour les anciens spécialistes de la lucarne ; gardien vedette à 17 ; habitudes
   revues pour 3 zones. Tant que l'étape 4 n'est pas faite, sang-froid, condition et présence ne jouent pas encore.
 
+- **Décisions du 18 décembre (suite)** : **3 zones partout** (plus de 5 zones, même entre amis) et **2 modes** :
+  **Normal** (le gardien part du bon côté : arrêt ; sinon : but ; pas de niveaux) et **Cartes** (notes des joueurs, 3 zones).
+  Le mode se **choisit avant chaque match contre l'ordi** (le dernier choix est retenu) ; la **carrière** se joue toujours en
+  Cartes ; les **duels entre amis** sont en mode Normal (le mode Cartes entre amis viendra avec l'étape du serveur). L'option
+  « à armes égales » disparaît (le mode Normal la remplace). **Noms de famille seulement** pour les joueurs du marché
+  (« Varga », « Parpaing »…) ; les joueurs déjà recrutés sont renommés. **Parpaing est droitier** : précision 15/17,
+  puissance 15/17, « Son pied droit fait mal ».
+- **Serveur, étape 17** ([`serveur/etape-17-trois-zones.sql`](../serveur/etape-17-trois-zones.sql), tests
+  `tests-etape-17.sql`) : les nouveaux duels ont 3 zones (mode Normal), y compris « en un bloc » ; les duels déjà commencés
+  à 5 zones finissent avec leurs règles. Tant qu'elle n'est pas collée dans Supabase, les duels en ligne restent à 5 zones.
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
