@@ -775,8 +775,12 @@ const carteClair = (c) => (c.length === 4
   : L(`Précision ${moy(c[0], c[1])} (gauche ${c[0]}, droite ${c[1]}) · puissance ${moy(c[2], c[3])} (gauche ${c[2]}, droite ${c[3]}) · sang-froid ${c[4]} · condition ${c[5]} · note globale ${noteGlobale(c)}.`, `Accuracy ${moy(c[0], c[1])} (left ${c[0]}, right ${c[1]}) · power ${moy(c[2], c[3])} (left ${c[2]}, right ${c[3]}) · composure ${c[4]} · fitness ${c[5]} · overall ${noteGlobale(c)}.`));
 // mes 5 tireurs alignés (dans l'ordre de passage) puis mon gardien
 const mesCartes = () => (moi?.e ? [...moi.e.o, 5].map((i) => carteDe(moi.e.j[i], i === 5)) : [...Array(5).fill(carteNiveau(3)), GARDIEN_MOYEN]);
+// les 6 cartes d'un profil de match (duels) : joueurs du marché (k), sinon tirées des étoiles
+const cartesProfil = (j) => [0, 1, 2, 3, 4, 5].map((i) => { const x = j?.e?.j?.[i]; return carteDe(x ? [...x.slice(0, 10), j.e.k?.[i]] : null, i === 5); });
 // [carte du tireur, carte du gardien] pour le tir n° k
-const cartesDuTir = (p, k) => [p.cartes[k % 2][Math.floor(k / 2) % 5], p.cartes[1 - (k % 2)][5]];
+const cartesDuTir = (p, k) => { const c = p.cartes || p.joueurs.map(cartesProfil); return [c[k % 2][Math.floor(k / 2) % 5], c[1 - (k % 2)][5]]; };
+// le résultat d'un tir de duel à 3 zones (mode Avancé : tiré du numéro du duel, le même sur les deux téléphones)
+const issueDuel3 = (p, k, s, d) => (p.avance ? issue3(s, d, ...jetsFixes(p.id, k), ...cartesDuTir(p, k)) : s !== d ? 'b' : 'a');
 // niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales ») ;
 // le gardien est toujours à 3 (décision du 17 décembre) ; 15 crédits pour les 5 tireurs alignés
 const BUDGET = 15;
@@ -981,7 +985,10 @@ function equipeSure(e) {
   const places = e.j.slice(0, 6).map((x) => (Array.isArray(x) ? entier(x[8], 7, -1) : -1));
   const ok = places.every((q, i) => q >= 0 && (i === 5) === (q === 5)) && new Set(places).size === 6;
   j.forEach((x, i) => { const num = numeroSur(e.j[i]?.[9]); if (ok || num) x.push(ok ? places[i] : null); if (num) x.push(num); });
-  return { n: texteSur(e.n, 16), j };
+  // joueurs du marché (mode Avancé) : un id connu, à la bonne place (gardien en 6e) ; il apporte ses étoiles
+  const k = Array.isArray(e.k) ? [0, 1, 2, 3, 4, 5].map((i) => { const t = typeDe(e.k[i]); return t && !t[3] === (i !== 5) ? t[0] : null; }) : null;
+  if (k) { k.forEach((id, i) => { if (id && i < 5) j[i][7] = typeDe(id)[2]; }); if (j.slice(0, 5).reduce((t, x) => t + x[7], 0) > BUDGET) { j.forEach((x, i) => { if (i < 5) { x[7] = 3; k[i] = null; } }); } }
+  return { n: texteSur(e.n, 16), j, ...(k ? { k } : {}) };
 }
 /* L'effectif (sur le téléphone, décision du 16 décembre) : 8 joueurs, 7 de champ (places 0 à 4, 6 et 7) et le gardien
    (place 5) ; o = les 5 tireurs alignés, dans l'ordre de passage ; les 2 autres sont remplaçants. */
@@ -1007,7 +1014,8 @@ function effectifSur(e, qui) {
   j[5][7] = 3;
   return { n: texteSur(e.n, 16), j, o };
 }
-const alignee = (e) => ({ n: e.n, j: [...e.o, 5].map((i) => [...e.j[i].slice(0, 8), i, e.j[i][9]]) });
+// k : le joueur du marché de chacun des 6 (sa carte, pour le mode Avancé ; le serveur vérifie)
+const alignee = (e) => ({ n: e.n, j: [...e.o, 5].map((i) => [...e.j[i].slice(0, 8), i, e.j[i][9]]), k: [...e.o, 5].map((i) => e.j[i][10] || null) });
 const banc = (e) => TERRAIN.filter((i) => !e.o.includes(i));
 const etoilesAlignees = (e, o = e.o) => o.reduce((t, i) => t + e.j[i][7], 0);
 // le joueur choisi pour ce rôle (tireur 1 à 5 ou gardien), s'il a une équipe personnalisée
@@ -1252,7 +1260,7 @@ function brouiller(octets) { return octets.map((o, i) => o ^ CLE.charCodeAt(i % 
 function versCode(duel) {
   // v 1 : anciens duels à 3 zones ; v 2 : 5 zones (résultat recalculé à l'arrivée) ; v 3 : 5 zones, résultat gardé dans
   // chaque tir (fixé au plongeon, avec les niveaux du moment) et option « à armes égales »
-  const brut = JSON.stringify({ v: duel.zones === 5 ? 3 : 1, ...(duel.egal ? { eg: 1 } : {}), id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}), ...(x.s ? { s: x.s } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [-1, -1]), ...(t.r ? [t.r] : [])]) });
+  const brut = JSON.stringify({ v: duel.zones === 5 ? 3 : duel.avance ? 4 : 1, ...(duel.egal ? { eg: 1 } : {}), id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}), ...(x.s ? { s: x.s } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [-1, -1]), ...(t.r ? [t.r] : [])]) });
   const octets = brouiller([...new TextEncoder().encode(brut)]);
   let bin = ''; octets.forEach((o) => { bin += String.fromCharCode(o); });
   return PREFIXE + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1265,14 +1273,15 @@ function depuisCode(texte) {
     const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
     const octets = brouiller([...bin].map((c) => c.charCodeAt(0)));
     const o = JSON.parse(new TextDecoder().decode(new Uint8Array(octets)));
-    if (![1, 2, 3].includes(o.v) || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
-    const zones = o.v >= 2 ? 5 : 3, zoneOk = (z) => Number.isInteger(z) && z >= 0 && z < zones;
+    if (![1, 2, 3, 4].includes(o.v) || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
+    const zones = o.v === 2 || o.v === 3 ? 5 : 3, zoneOk = (z) => Number.isInteger(z) && z >= 0 && z < zones;
     const centieme = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
-    const tirs = o.t.map(([s, d, px, py, r]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null, ...(o.v === 3 && ['b', 'a', 'p', 'h'].includes(r) ? { r } : {}) }));
+    const tirs = o.t.map(([s, d, px, py, r]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null, ...(o.v >= 3 && ['b', 'a', 'p', 'h'].includes(r) ? { r } : {}) }));
     if (!tirs.every((t, i) => zoneOk(t.s) && (zoneOk(t.d) || (t.d === null && i === tirs.length - 1)))) return null;
     const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) });
     while (joueurs.length < 2) joueurs.push(null);
-    const q = { id: o.id.slice(0, 16), zones, joueurs, tirs, egal: o.eg === 1 };
+    const q = { id: o.id.slice(0, 16), zones, joueurs, tirs, egal: o.eg === 1, avance: o.v === 4 }; // v 4 : 3 zones, mode Avancé
+    if (q.avance) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issueDuel3(q, k, t.s, t.d); });
     if (zones === 5) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issue(t.s, t.d, ...jetsFixes(q.id, k), ...niveaux(q, k)); });
     return q;
   } catch { return null; }
@@ -1327,7 +1336,7 @@ const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: al
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
-  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, bloc: !!v.bloc, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, avance: !!v.avance, bloc: !!v.bloc, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, pour: v.pour ? { nom: v.pour.nom, m: maillotSur(v.pour.m) } : null, pourMoi: !!v.pour_moi, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
@@ -2239,26 +2248,27 @@ async function messageMortSubite() {
   if (p.tirs.length === 10 && !bilan(p.tirs).fini) { consigne(L('Mort subite !', 'Sudden death!'), L('Un tir chacun : le premier qui fait la différence gagne.', 'One kick each: the first to make the difference wins.')); await annonce(L('MORT SUBITE', 'SUDDEN DEATH'), 'o', 1400); }
 }
 
-/* Deux modes (décision du 18 décembre), choisis avant chaque match contre l'ordi (la carrière : toujours Cartes) :
-   Normal (le gardien plonge du bon côté : arrêt ; sinon : but) et Cartes (les notes des joueurs comptent). */
-function choisirMode() {
+/* Deux modes (décisions du 18 décembre), choisis avant chaque match contre l'ordi et chaque défi (la carrière : toujours
+   Avancé) : Normal (le gardien plonge du bon côté : arrêt ; sinon : but) et Avancé (les cartes des joueurs comptent). */
+function choisirMode(titre) {
   return new Promise((fini) => {
-    const dernier = lire('mode', 'normal');
-    ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Contre l\'ordi', 'Against the computer')}</b><small>${L('Choisis le mode', 'Pick the mode')}</small></div>
+    const dernier = lire('mode', 'normal') === 'normal' ? 'normal' : 'avance';
+    ouvrirFicheSeule(`<div><div class="fi-ban"><b>${titre}</b><small>${L('Choisis le mode', 'Pick the mode')}</small></div>
       <div class="menu format">
         <button class="hub${dernier === 'normal' ? ' choisi' : ''}" data-mode="normal"><span class="hub-i" aria-hidden="true">⚽</span><span><b>${L('Normal', 'Normal')}</b><small>${L('Le gardien part du bon côté : arrêt. Sinon : but.', 'The keeper goes the right way: saved. Otherwise: goal.')}</small></span></button>
-        <button class="hub${dernier === 'cartes' ? ' choisi' : ''}" data-mode="cartes"><span class="hub-i" aria-hidden="true">🃏</span><span><b>${L('Cartes', 'Cards')}</b><small>${L('Les notes des joueurs comptent : un tir peut être raté, ou passer même si le gardien a deviné.', 'Player ratings count: a kick can miss, or go in even when the keeper guessed right.')}</small></span></button>
+        <button class="hub${dernier === 'avance' ? ' choisi' : ''}" data-mode="avance"><span class="hub-i" aria-hidden="true">🃏</span><span><b>${L('Avancé', 'Advanced')}</b><small>${L('Les notes des joueurs comptent : un tir peut être raté, ou passer même si le gardien a deviné.', 'Player ratings count: a kick can miss, or go in even when the keeper guessed right.')}</small></span></button>
       </div>
       <div class="fi-bas"><button class="second" data-mode="">◂ ${L('Annuler', 'Cancel')}</button></div></div>`, null, L('Mode', 'Mode'),
     (b, fermer) => { if (b.dataset.mode === undefined) return; fermer(); if (b.dataset.mode) ecrire('mode', b.dataset.mode); fini(b.dataset.mode || null); });
   });
 }
+const nomMode = (p) => (p.cartes || p.avance ? L('Mode Avancé', 'Advanced mode') : L('Mode Normal', 'Normal mode'));
 async function partieOrdi(club) { // club : un match de carrière (voir plus bas)
-  const mode = club ? 'cartes' : await choisirMode();
+  const mode = club ? 'avance' : await choisirMode(L('Contre l\'ordi', 'Against the computer'));
   if (!mode || !(await choisirCompo(true))) { if (club) carriere(); else accueil(); return; }
   const riv = club ? clubJoueur(club.id, club.d) : RIVAUX[hasard(RIVAUX.length)];
   partie = { mode: 'ordi', club: club || null, zones: 3, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), club ? riv : { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [],
-    cartes: mode === 'cartes' ? [mesCartes(), club ? cartesClub(club.id, club.d) : [...Array(5).fill(carteNiveau(3)), GARDIEN_MOYEN]] : null };
+    cartes: mode === 'avance' ? [mesCartes(), club ? cartesClub(club.id, club.d) : [...Array(5).fill(carteNiveau(3)), GARDIEN_MOYEN]] : null };
   ouvrirMatch(club ? L(`Carrière · ${riv.e.n}`, `Career · ${riv.e.n}`) : L(`Contre l'ordi · ${riv.nom}`, `Against the computer · ${riv.nom}`));
   const p = partie; await presenterMatch(p); if (partie !== p) return;
   sifflet();
@@ -2665,8 +2675,8 @@ function presenterMatch(p) {
   return new Promise((fini) => {
     const el = $('fiche'), cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]), sts = cotes.map((i) => statsDe(p, i));
     const coul = js.map((j) => couleurEquipe(maillotSur(j.m))), f = stats.adv[cleAdversaire(p)] || [0, 0];
-    const bandeau = p.club ? [L('Carrière', 'Career'), `${divNom(p.club.d)} · ${quoiNom(p.club.quoi, p.club.tour)}`] : p.mode === 'ordi' ? [L('Contre l\'ordi', 'Against the computer'), `${p.cartes ? L('Mode Cartes', 'Cards mode') : L('Mode Normal', 'Normal mode')} · ${L('5 tirs chacun, puis mort subite', '5 kicks each, then sudden death')}`]
-      : [L('Duel entre amis', 'Duel between friends'), `${p.enLigne ? L('En ligne', 'Online') : L('Par codes', 'With codes')} · ${L('5 tirs chacun', '5 kicks each')}${p.egal ? L(' · à armes égales', ' · level playing field') : ''}`];
+    const bandeau = p.club ? [L('Carrière', 'Career'), `${divNom(p.club.d)} · ${quoiNom(p.club.quoi, p.club.tour)}`] : p.mode === 'ordi' ? [L('Contre l\'ordi', 'Against the computer'), `${nomMode(p)} · ${L('5 tirs chacun, puis mort subite', '5 kicks each, then sudden death')}`]
+      : [L('Duel entre amis', 'Duel between friends'), `${p.enLigne ? L('En ligne', 'Online') : L('Par codes', 'With codes')} · ${L('5 tirs chacun', '5 kicks each')}${p.zones === 3 ? ' · ' + nomMode(p) : p.egal ? L(' · à armes égales', ' · level playing field') : ''}`];
     const bilanTxt = (s) => (s && s.m ? L(`${s.v} V – ${s.m - s.v} D · ${pcNum(s.v, s.m)} % de victoires`, `${s.v} W – ${s.m - s.v} L · ${pcNum(s.v, s.m)}% wins`) : L('Premier match', 'First match'));
     const equipe = (j, s, c) => `<div class="fi-eq" style="--c:${c}"><div class="fi-rond">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' })}</div>
       <div class="fi-nom">${echap(nomEquipe(j))}</div><div class="fi-sous">${j.u === 'ordi' ? L('L\'ordi', 'The computer') : /^club\d+$/.test(j.u) ? echap((surnomClub(+j.u.slice(4)) || L('L\'ordi', 'The computer')).replace(/^./, (x) => x.toUpperCase())) : echap(j.nom || '')}</div><div class="fi-bilan">${bilanTxt(s)}</div></div>`;
@@ -2681,7 +2691,7 @@ function presenterMatch(p) {
         <div class="fi-bas"><button class="second" data-f="passer">${L('Passer', 'Skip')} ⏭</button><button data-f="compos">${L('Les compos', 'Line-ups')} ▸</button></div></div>`;
     };
     const compo = (j, s, c, i0) => {
-      const e = j.e || equipeParDefaut(j), etoiles = (n) => (n === 5 || (p.zones === 3 && !p.cartes) ? '' : '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3)); // mode Normal : pas de niveaux
+      const e = j.e || equipeParDefaut(j), etoiles = (n) => (n === 5 || (p.zones === 3 && !p.cartes && !p.avance) ? '' : '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3)); // mode Normal : pas de niveaux
       const ligne = (n, i) => {
         const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || L('Gardien', 'Keeper') : (j.u !== 'ordi' && nomDe(q)) || L(`Tireur ${n + 1}`, `Taker ${n + 1}`);
         const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
@@ -2871,10 +2881,13 @@ function nouveauDuel(pourUnMembre) {
   if (!pourUnMembre) defiPour = null;
   avecMaillot(async () => {
     if (!(await choisirCompo(true))) { accueil(); return; }
+    const mode = await choisirMode(defiPour ? L(`Défier ${echap(defiPour.nom)}`, `Challenge ${echap(defiPour.nom)}`) : L('Défier un ami', 'Challenge a friend'));
+    if (!mode) { accueil(); return; }
+    const avance = mode === 'avance';
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
-    if (enLigne) { const f = await choisirFormat(); if (!f) { accueil(); return; } if (f === 'bloc') { nouveauBloc(); return; } }
-    partie = { mode: 'ami', enLigne, zones: 3, egal: false, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
+    if (enLigne) { const f = await choisirFormat(); if (!f) { accueil(); return; } if (f === 'bloc') { nouveauBloc(avance); return; } }
+    partie = { mode: 'ami', enLigne, zones: 3, egal: false, avance, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
     tourAmi();
   });
 }
@@ -2898,7 +2911,7 @@ function ouvrirCode(texte) {
 async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
   if (p.bloc) { regarderBloc(p); return; }
-  ouvrirMatch(L(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.egal ? ' · à armes égales' : ''}`, `Duel against ${p.joueurs[1 - p.moi] ? adv() : 'a friend'}${p.egal ? ' · level playing field' : ''}`));
+  ouvrirMatch(L(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.avance ? ' · mode Avancé' : p.egal ? ' · à armes égales' : ''}`, `Duel against ${p.joueurs[1 - p.moi] ? adv() : 'a friend'}${p.avance ? ' · Advanced mode' : p.egal ? ' · level playing field' : ''}`));
   if (p.joueurs[1 - p.moi] && p.id && !bilan(p.tirs).fini && !p.fini && !dejaPresente(p)) { marquerPresente(p); await presenterMatch(p); if (partie !== p) return; }
   const k = p.tirs.length, dernier = p.tirs[k - 1];
   if (p.enLigne && p.fini && !bilan(p.tirs).fini) { // délai de 24 h dépassé
@@ -2926,7 +2939,7 @@ async function tourAmi() {
     consigne(L(`${adv()} a tiré !`, `${adv()} has shot!`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
     const d = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
     if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d }))) return; } // le serveur révèle son tir
-    else { const k = p.tirs.length - 1; enAttente.d = d; if (p.zones === 5) enAttente.r = issue(enAttente.s, d, ...jetsFixes(p.id, k), ...niveaux(p, k)); }
+    else { const k = p.tirs.length - 1; enAttente.d = d; if (p.zones === 5) enAttente.r = issue(enAttente.s, d, ...jetsFixes(p.id, k), ...niveaux(p, k)); else if (p.avance) enAttente.r = issueDuel3(p, k, enAttente.s, d); }
     consigne(''); await jouerTir(p.tirs.length - 1); if (partie !== p) return;
     marquerVu(p, p.tirs.length - 1); rangerDuel(p);
     if (bilan(p.tirs).fini) { finDeMatch(); return; }
@@ -2939,7 +2952,7 @@ async function tourAmi() {
   if (p.enLigne) {
     const [px, py] = enCentiemes(pointChoisi);
     const nouveau = !p.id;
-    if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: { ...monProfil(), ...(p.egal ? { egal: true } : {}) }, s, px, py })))) return;
+    if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: { ...monProfil(), ...(p.avance ? { avance: true } : {}) }, s, px, py })))) return;
     if (nouveau) await reserverDefi(p);
     if (partie !== p) return;
   } else p.tirs.push({ s, d: null, p: pointChoisi });
@@ -2997,10 +3010,10 @@ function preparerPlan() {
     dessiner($('fiche'));
   });
 }
-async function nouveauBloc() {
+async function nouveauBloc(avance) {
   const plan = await preparerPlan(); if (!plan) { accueil(); return; }
   try {
-    const v = await serveur('tab_bloc_creer', { profil: monProfil(), plan });
+    const v = await serveur('tab_bloc_creer', { profil: { ...monProfil(), ...(avance ? { avance: true } : {}) }, plan });
     partie = depuisServeur(v); await reserverDefi(partie); regarderBloc(partie);
   } catch { accueil(L('Le défi n\'a pas pu être envoyé (pas de connexion ?). Réessaie dans un moment.', 'The challenge could not be sent (no connection?). Try again in a moment.')); }
 }

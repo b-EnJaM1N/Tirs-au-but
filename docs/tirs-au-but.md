@@ -681,9 +681,14 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   « à armes égales » disparaît (le mode Normal la remplace). **Noms de famille seulement** pour les joueurs du marché
   (« Varga », « Parpaing »…) ; les joueurs déjà recrutés sont renommés. **Parpaing est droitier** : précision 15/17,
   puissance 15/17, « Son pied droit fait mal ».
+- **Suite du 18 décembre** : le mode s'appelle **« Avancé »** (et non « Cartes ») ; il se choisit aussi **pour les duels
+  entre amis** (avant chaque défi, tir par tir, en un bloc ou par codes).
 - **Serveur, étape 17** ([`serveur/etape-17-trois-zones.sql`](../serveur/etape-17-trois-zones.sql), tests
-  `tests-etape-17.sql`) : les nouveaux duels ont 3 zones (mode Normal), y compris « en un bloc » ; les duels déjà commencés
-  à 5 zones finissent avec leurs règles. Tant qu'elle n'est pas collée dans Supabase, les duels en ligne restent à 5 zones.
+  `tests-etape-17.sql`) : les nouveaux duels ont 3 zones ; colonne `avance` (mode choisi par celui qui lance le défi) ;
+  `tab_marche` (les cartes du marché, même liste que `MARCHE` dans le jeu : à tenir à jour ensemble), `tab_equipe` garde
+  le joueur du marché de chacun (`k`) et lui donne ses étoiles du marché, `tab_carte`, `tab_issue3` (mêmes résultats que
+  `issue3` du jeu, vérifié sur 1 036 cas), `tab_resultat` ; les duels déjà commencés à 5 zones finissent avec leurs règles.
+  Duels par codes en mode Avancé : code de version 4, résultat tiré du numéro du duel (le même sur les deux téléphones).
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
