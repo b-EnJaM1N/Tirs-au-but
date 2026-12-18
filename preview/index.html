@@ -390,7 +390,13 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir { display: flex; min-height: 66px; align-items: center; gap: 6px; background: var(--panneau); border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
 .fi-tir .no { font: 800 21px var(--titre); width: 26px; text-align: center; flex: none; }
 .fi-tir .q { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; } .fi-tir .q b { display: block; font: 700 16px/1.05 var(--titre); overflow-wrap: anywhere; }
-.draft-l { display: flex; gap: 6px; align-items: stretch; } .draft-l .fi-tir { flex: 1; min-width: 0; } .draft-l .retirer { flex: 0 0 48px; margin-bottom: 6px; padding: 0; font-size: 18px; }
+.draft-l { display: flex; gap: 6px; align-items: stretch; } .draft-l .fi-tir { flex: 1; min-width: 0; } .draft-l .retirer, .draft-l .voir { flex: 0 0 48px; margin-bottom: 6px; padding: 0; font-size: 18px; }
+/* la carte d'un joueur, ouverte à tout moment (18 décembre) */
+.carte-pop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4,10,18,.78); padding: 16px; }
+.carte-pop .mc { width: min(320px, 88vw); flex: none; background-color: var(--nuit2); padding: 18px 16px; } .carte-pop .mc-mai svg { width: 110px; }
+.carte-pop .mc-pc { color: var(--doux); font-size: 13px; }
+.js-l { display: flex; gap: 6px; align-items: stretch; } .js-l > button.joueur-stats { flex: 1; min-width: 0; } .js-l .voir { flex: 0 0 48px; padding: 0; font-size: 18px; }
+[data-voir]:not(button) { cursor: pointer; }
 .fi-tir.vide { box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); background: transparent; } .fi-tir.vide .q b { color: var(--or); }
 .fi-tir .q small { display: block; color: var(--doux); font-size: 12px; line-height: 1.15; }
 .mc-cat { background: var(--panneau); border-radius: 14px; margin-bottom: 8px; overflow: hidden; } .mc-cat.abordable { box-shadow: inset 0 0 0 2px var(--or); }
@@ -807,6 +813,34 @@ const avecCartes = (p) => !!(p && (p.cartes || p.avance));
 const cartesEquipe = (p, i) => (p.cartes ? p.cartes[i] : cartesProfil(p.joueurs[i]));
 // sous le nom d'un joueur : ses notes (précision et puissance, gauche et droite)
 const ligneCarte = (c) => `<small class="bref">${carteBref(c).replace(' — ', '<br>')}</small>`;
+/* La carte d'un joueur, ouverte à tout moment (demande du 18 décembre) : un bouton 🃏 (ou la ligne du joueur) porte
+   data-voir, le numéro d'une fiche gardée ici ; un toucher ouvre la carte par-dessus tout, sans rien changer d'autre. */
+const CARTES_VUES = new Map(); let carteVueN = 0;
+function attrCarte(o) { CARTES_VUES.set(++carteVueN, o); if (CARTES_VUES.size > 400) CARTES_VUES.delete(CARTES_VUES.keys().next().value); return ` data-voir="${carteVueN}"`; }
+// la fiche d'un joueur de l'effectif e (place n, 5 = gardien), avec son maillot m
+function ficheJoueur(e, n, m, avecK) {
+  const x = e?.j?.[n], gardien = n === 5, k = avecK ?? x?.[10], t = typeDe(k);
+  return { nom: x?.[0] || (gardien ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + (m?.num ?? '')), m, etoiles: gardien ? null : x?.[7] ?? 3,
+    phrase: t ? L(t[4], t[5]) : '', carte: carteDe(x ? [...x.slice(0, 10), k] : null, gardien) };
+}
+const boutonCarte = (o) => `<button class="second voir"${attrCarte(o)} aria-label="${L(`Voir la carte de ${echap(o.nom)}`, `See ${echap(o.nom)}'s card`)}">🃏</button>`;
+function voirCarte(o) {
+  document.querySelector('.carte-pop')?.remove();
+  const d = document.createElement('div'); d.className = 'carte-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', o.nom);
+  const gk = o.carte.length === 4;
+  d.innerHTML = `<div class="mc${gk ? ' gk' : ''}"><div class="mc-mai">${o.m ? svgMaillot(o.m, { dos: true, nom: '' }) : ''}</div><b class="mc-nom">${echap(o.nom)}</b>
+    ${o.etoiles ? `<i class="mc-et">${'★'.repeat(o.etoiles)}<span>${'★'.repeat(5 - o.etoiles)}</span></i>` : ''}${o.phrase ? `<small class="mc-txt">${echap(o.phrase)}</small>` : ''}
+    <div class="mc-notes">${carteBref(o.carte).split(' — ').map((n) => `<span>${n}</span>`).join('')}</div><small class="mc-pc">${carteClair(o.carte)}</small>
+    <button data-fermer>${L('Fermer', 'Close')}</button></div>`;
+  d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-fermer]')) { audio(); d.remove(); } });
+  document.body.appendChild(d); d.querySelector('[data-fermer]').focus();
+}
+// un toucher sur [data-voir] ouvre la carte, avant tout autre geste (échange de place, réglages…)
+document.addEventListener('click', (ev) => {
+  const v = ev.target.closest('[data-voir]'); if (!v || !CARTES_VUES.has(Number(v.dataset.voir))) return;
+  ev.stopPropagation(); ev.preventDefault(); audio(); voirCarte(CARTES_VUES.get(Number(v.dataset.voir)));
+}, true);
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') document.querySelector('.carte-pop')?.remove(); });
 /* Pendant le match (mode Avancé, 18 décembre) : dans chaque case de la cage, les chances du tireur de ce côté-là :
    « cadré » (ni poteau, ni au-dessus) et « passe » (le ballon rentre même si le gardien a deviné), détente du gardien comprise. */
 function carteTir(p, k) {
@@ -1776,7 +1810,7 @@ function dessinerVestiaire() {
     const [t, b] = n === 5 ? [st.subis, arrets] : st.j[n];
     const detail = n === 5 ? L(`Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs`, `Keeper · ${arrets} save${arrets !== 1 ? 's' : ''} from ${st.subis} kicks`)
       : `${role(r)} · ${L(`${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`, `${b} goal${b !== 1 ? 's' : ''} from ${t} kick${t !== 1 ? 's' : ''}`)}`;
-    return `<button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} ${n === 5 ? '' : `<span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span>`}</b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? L('arrêts', 'saves') : L('réussite', 'scored')}</small></span></button>`;
+    return `<div class="js-l"><button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} ${n === 5 ? '' : `<span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span>`}</b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? L('arrêts', 'saves') : L('réussite', 'scored')}</small></span></button>${boutonCarte({ ...ficheJoueur(e, n, j.m), nom })}</div>`;
   }).join('');
 }
 /* La photo d'équipe : faite en 3D une fois, gardée sur le téléphone tant que l'équipe (joueurs, maillot) ne change pas. */
@@ -1930,7 +1964,7 @@ function dessinerJoueurs() {
   $('j-niv').innerHTML = gardien ? '' : `<span class="niv-fixe">${'★'.repeat(x[7])}<span>${'★'.repeat(5 - x[7])}</span></span>`;
   $('j-recrue').innerHTML = (t ? `<small class="doux recrue">${L(`Recruté : ${echap(t[1])} · « ${echap(t[4])} »`, `Signed: ${echap(t[1])} · “${echap(t[5])}”`)}</small>` : '')
     + `<button class="second large" data-marche="${choisi}">🔄 ${L('Recruter un autre joueur', 'Sign another player')}</button>`;
-  $('j-niv-effet').textContent = carteClair(carteDe(x, gardien)); // la carte du joueur (18 décembre)
+  $('j-niv-effet').innerHTML = `${carteClair(carteDe(x, gardien))} ${boutonCarte({ ...ficheJoueur({ j: { [choisi]: x } }, choisi, joueurDuBrouillon(choisi).m), nom: x[0] || (gardien ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + joueurDuBrouillon(choisi).m.num) }).replace('class="second voir"', 'class="second voir petit"').replace('>🃏<', `>🃏 ${L('Voir sa carte', 'See their card')}<`)}`; // la carte du joueur (18 décembre)
   $('j-num').value = choisi === 0 ? brouillon.m.num : x[9];
   $('j-num-msg').textContent = messageNumero; $('j-num-msg').hidden = !messageNumero;
   $('j-t').value = x[1]; $('j-po').value = x[2]; afficherMesures();
@@ -2101,7 +2135,7 @@ function composerEquipe(transferts = false) {
     const ligne = (q, k) => {
       const x = e.j[q], t = x && typeDe(x[10]), titre = q === 5 ? L('Gardien', 'Keeper') : k < 5 ? role(k) : L('Remplaçant', 'Substitute');
       return `<div class="draft-l"><button class="fi-tir${x ? '' : ' vide'}${q === 5 ? ' gk' : ''}" data-place="${q}"><span class="no">${q === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>
-        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x && q !== 5 ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
+        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x && q !== 5 ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>${x ? boutonCarte(ficheJoueur(e, q, { ...(q === 5 ? maillotGardien(moi.m) : maillotSur(moi.m)), num: x[9] ?? (q === 5 ? 1 : q + 2) })) : ''}${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
     };
     return `<div class="compo"><div class="fi-ban"><b>${transferts ? L('Transferts', 'Transfers') : L('Compose ton équipe', 'Build your team')}</b><small>${transferts ? L('Touche un joueur pour le remplacer par un autre du marché', 'Tap a player to replace them with another from the market') : L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
       <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par étoile ; les remplaçants ne comptent que s\'ils jouent', '1 credit per star; substitutes only count when they play')}</small></p>
@@ -2701,14 +2735,14 @@ function choisirCompo(avantMatch) {
     const ligne = (n, k) => {
       const q = equipier({ ...moi, e }, n === 5 ? 'g' : n), nom = n === 5 ? nomDe(q) || L('Gardien', 'Keeper') : nomDe(q) || L('N° ', 'No. ') + q.m.num;
       const [t, b] = n === 5 ? [stats.subis, stats.arrets] : stats.j[n];
-      return `<button class="fi-tir${n === 5 ? ' gk' : ''}${pris === k ? ' pris' : ''}"${n === 5 ? ' disabled' : ` data-k="${k}"`}>
+      return `<div class="draft-l"><button class="fi-tir${n === 5 ? ' gk' : ''}${pris === k ? ' pris' : ''}"${n === 5 ? ' disabled' : ` data-k="${k}"`}>
         <span class="no">${n === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>${svgMaillot(q.m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
         <span class="q"><b>${echap(nom)}</b><i>${n === 5 ? '' : '★'.repeat(e.j[n][7])}</i></span>
-        <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></button>`;
+        <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></button>${boutonCarte({ ...ficheJoueur(e, n, q.m), nom })}</div>`;
     };
     const dessiner = () => {
       const total = etoilesAlignees(e, P.slice(0, 5));
-      el.innerHTML = `<div class="compo"><div class="fi-ban"><b>${L('Ma compo', 'My line-up')}</b><small>${pris === null ? L('Touche deux joueurs pour les échanger', 'Tap two players to swap them') : L('Touche le joueur à mettre à sa place', 'Tap the player to put in their place')}</small></div>
+      el.innerHTML = `<div class="compo"><div class="fi-ban"><b>${L('Ma compo', 'My line-up')}</b><small>${pris === null ? L('Touche deux joueurs pour les échanger · 🃏 : sa carte', 'Tap two players to swap them · 🃏: their card') : L('Touche le joueur à mettre à sa place', 'Tap the player to put in their place')}</small></div>
         <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${P.slice(0, 5).map((n, k) => ligne(n, k)).join('')}
         <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5)}
         <h4>${L('Les remplaçants', 'The substitutes')}</h4>${P.slice(5).map((n, k) => ligne(n, k + 5)).join('')}
@@ -2760,14 +2794,14 @@ function presenterMatch(p) {
       const ligne = (n, i) => {
         const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || L('Gardien', 'Keeper') : (j.u !== 'ordi' && nomDe(q)) || L(`Tireur ${n + 1}`, `Taker ${n + 1}`);
         const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
-        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${cartes ? ligneCarte(cartes[n]) : `<i>${etoiles(n)}</i>`}</span>
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"${cartes ? attrCarte({ nom, m: q.m, etoiles: n === 5 ? null : e.j[n]?.[7] ?? 3, phrase: typeDe(j.e?.k?.[n] ?? e.j[n]?.[10]) ? L(typeDe(j.e?.k?.[n] ?? e.j[n]?.[10])[4], typeDe(j.e?.k?.[n] ?? e.j[n]?.[10])[5]) : '', carte: cartes[n] }) : ''}><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${cartes ? ligneCarte(cartes[n]) : `<i>${etoiles(n)}</i>`}</span>
           <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></div>`;
       };
       return `<div style="--c:${c}">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' }).replace('<svg', '<svg class="fi-mini"')}<h3>${echap(nomEquipe(j))}</h3>${[0, 1, 2, 3, 4, 5].map((n, k) => ligne(n, i0 + k)).join('')}</div>`;
     };
     const compos = () => {
       el.classList.add('compos');
-      el.innerHTML = `<div><div class="fi-ban"><b>${L('Feuille de match', 'Team sheet')}</b><small>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</small></div>
+      el.innerHTML = `<div><div class="fi-ban"><b>${L('Feuille de match', 'Team sheet')}</b><small>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}${avecCartes(p) ? L(' · touche un joueur pour voir sa carte', ' · tap a player to see their card') : ''}</small></div>
         <div class="fi-compos">${compo(js[0], sts[0], coul[0], 0)}${compo(js[1], sts[1], coul[1], 1)}</div>${chronoTxt()}
         <div class="fi-bas"><button class="second" data-f="retour">◂ ${L('Retour', 'Back')}</button><button data-f="go">${L('C\'est parti !', 'Let\'s go!')}</button></div></div>`;
     };
@@ -2829,10 +2863,11 @@ function ficheFin(p) {
     <h2>${gagne ? L('Victoire !', 'Victory!') : L('Défaite…', 'Defeat…')}</h2>
     <p class="ff-sous">${noms[0]} – ${noms[1]}${pris > 5 ? L(' · mort subite', ' · sudden death') : ''}</p>
     <div class="score">${b.buts[p.moi]} – ${b.buts[1 - p.moi]}${pris > 5 ? `<small>${L(`après ${pris} tirs chacun`, `after ${pris} kicks each`)}</small>` : ''}</div>
-    ${avecCartes(p) ? `<div class="ff-carte ff-cartes"><h3>${L('Les cartes', 'Player cards')}</h3>${cotes.map((i, c) => {
+    ${avecCartes(p) ? `<div class="ff-carte ff-cartes"><h3>${L('Les cartes', 'Player cards')}</h3><p class="doux" style="margin:0;font-size:12px">${L('Touche un joueur pour voir sa carte.', 'Tap a player to see their card.')}</p>${cotes.map((i, c) => {
       const cs = cartesEquipe(p, i), j = p.joueurs[i];
       return `<h4>${noms[c]}</h4>${[0, 1, 2, 3, 4, 5].map((n) => { const q = equipier(j, n === 5 ? 'g' : n), nom = (j.u !== 'ordi' && nomDe(q)) || (n === 5 ? L('Gardien', 'Keeper') : L(`Tireur ${n + 1}`, `Taker ${n + 1}`));
-        return `<div class="fi-tir${n === 5 ? ' gk' : ''}"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${ligneCarte(cs[n])}</span></div>`; }).join('')}`;
+        const k = j.e?.k?.[n] ?? j.e?.j?.[n]?.[10], t = typeDe(k);
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}"${attrCarte({ nom, m: q.m, etoiles: n === 5 ? null : j.e?.j?.[n]?.[7] ?? 3, phrase: t ? L(t[4], t[5]) : '', carte: cs[n] })}><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${ligneCarte(cs[n])}</span></div>`; }).join('')}`;
     }).join('')}</div>` : ''}
     <div class="ff-carte"><h3>${L('Tir par tir', 'Kick by kick')}</h3><div class="ff-tirs">${cotes.map((i, c) => `<b>${noms[c]}</b><div>${ch[c].mes.map(({ t }) => pastille(t)).join('')}</div>`).join('')}</div>
       <div class="ff-leg">${L('<span>✓ but</span><span>✕ arrêté</span><span>P poteau</span><span>↑ au-dessus</span>', '<span>✓ goal</span><span>✕ saved</span><span>P post</span><span>↑ over</span>')}</div></div>
