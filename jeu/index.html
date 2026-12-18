@@ -308,6 +308,10 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .zones .z-ld { grid-area: 1 / 3; } .zones .z-bd { grid-area: 2 / 3; }
 .zones .z-bg, .zones .z-bd { align-items: flex-end !important; }
 .zones .z-m { align-items: center !important; }
+/* 3 zones (cartes, 18 décembre) : gauche, milieu, droite, toute la hauteur */
+.zones .l3, .zones.trois .l5, .zones.trois .z-lg, .zones.trois .z-ld { display: none; }
+.zones.trois .l3 { display: inline; }
+.zones.trois .z-bg { grid-area: 1 / 1 / 3 / 2; align-items: center !important; } .zones.trois .z-bd { grid-area: 1 / 3 / 3 / 4; align-items: center !important; }
 .zones button {
   height: 100%; min-height: 0; border-radius: 6px; background: transparent; color: var(--blanc); padding: 4px;
   display: flex; align-items: flex-start; justify-content: center; font-size: 14px; opacity: 0; transition: opacity .2s, background .2s;
@@ -591,10 +595,10 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     </div>
     <div class="zones" id="zones">
       <button data-z="3" class="z-lg"><span>Lucarne</span></button>
-      <button data-z="0" class="z-bg"><span>Bas</span></button>
+      <button data-z="0" class="z-bg"><span class="l5">Bas</span><span class="l3">Gauche</span></button>
       <button data-z="1" class="z-m"><span>Milieu</span></button>
       <button data-z="4" class="z-ld"><span>Lucarne</span></button>
-      <button data-z="2" class="z-bd"><span>Bas</span></button>
+      <button data-z="2" class="z-bd"><span class="l5">Bas</span><span class="l3">Droite</span></button>
     </div>
     <div class="gardien" id="gardien"></div>
     <div class="tireur" id="tireur"></div>
@@ -658,7 +662,7 @@ const TEXTES_EN = {
   'Sans nom : juste son numéro': 'No name: just their number', Niveau: 'Level', Taille: 'Height', 'Taille en centimètres': 'Height in centimetres',
   Poids: 'Weight', 'Poids en kilos': 'Weight in kilos', Coiffure: 'Hairstyle', 'Couleur des cheveux': 'Hair colour',
   'Couleur de peau': 'Skin colour', 'Célébration après un but': 'Goal celebration', "C'est mon équipe": "That's my team",
-  '‹ Accueil': '‹ Home', Lucarne: 'Top corner', Bas: 'Low', Milieu: 'Middle', 'Avant le match': 'Before the match',
+  '‹ Accueil': '‹ Home', Lucarne: 'Top corner', Bas: 'Low', Milieu: 'Middle', Gauche: 'Left', Droite: 'Right', 'Avant le match': 'Before the match',
   'Coller le code reçu': 'Paste the code you received', "Colle ici le message ou le code que ton ami t'a envoyé.": 'Paste the message or code your friend sent you here.',
   Annuler: 'Cancel', Jouer: 'Play',
 };
@@ -692,6 +696,7 @@ const MOTIFS = [
 const ZONES = L(['en bas à gauche', 'au milieu', 'en bas à droite', 'dans la lucarne gauche', 'dans la lucarne droite'],
   ['low left', 'down the middle', 'low right', 'in the top left corner', 'in the top right corner']);
 const ZONES_COURT = L(['Bas gauche', 'Milieu', 'Bas droite', 'Lucarne gauche', 'Lucarne droite'], ['Low left', 'Middle', 'Low right', 'Top left', 'Top right']);
+const ZONES3_COURT = L(['Gauche', 'Milieu', 'Droite'], ['Left', 'Middle', 'Right']); // matchs à 3 zones (cartes)
 const COTE = [-1, 0, 1, -1, 1], LUCARNE = [false, false, false, true, true];
 /* Règles (choix du 17 décembre) ; seul le tireur a un niveau, de 1 à 5 étoiles (nt) ; tous les gardiens se valent.
    1) Lucarne ratée (poteau ou au-dessus) 30 % du temps (1★), 25, 20, 15, 10 % (5★) : c'est le tir risqué.
@@ -720,6 +725,59 @@ function melangeOptimal(nt = 3) {
   const v = (y.reduce((a, b) => a + 1 / b, 0) - 1) / W;
   return { tir: w.map((u) => u / W), plongeon: x.map((c, z) => (1 - v / c) / y[z]), v };
 }
+/* ---------- Les cartes de joueur (décision du 18 décembre) : 3 zones et des notes sur 20 ----------
+   Matchs contre l'ordi et carrière (les duels entre amis gardent les 5 zones jusqu'à l'étape du serveur).
+   Zones : 0 gauche, 1 milieu, 2 droite (vues du tireur). Carte d'un tireur : [précision gauche, précision droite,
+   puissance gauche, puissance droite, sang-froid, condition physique] ; carte d'un gardien : [détente à sa gauche,
+   détente à sa droite, présence, condition physique]. Notes de 10 à 20.
+   1) Tir sur un côté : cadré (50 + 2,5 × précision de ce côté) % du temps ; raté, il finit sur le poteau ou au-dessus.
+      Tir au milieu : presque toujours cadré (on ne rate qu'un tiers de ce qu'on rate sur les côtés), au-dessus sinon.
+   2) Tir cadré mais deviné : sur un côté, il passe quand même (10 + 5 × (puissance − 10)) % du temps, moins 3 points par
+      point de détente du gardien au-dessus de 15 (plus, au-dessous) ; au milieu, seule une puissance au-dessus de 15 le
+      fait passer (2,4 % par point). Tout le reste est but.
+   Sang-froid, condition et présence comptent dans la note globale, mais n'agiront qu'avec la pression et la forme du
+   moment (étape 4). Note globale d'un tireur = (3 × précision + 2 × puissance + sang-froid + condition) ÷ 7, arrondie ;
+   un tireur de note globale 12 + n vaut n étoiles (même budget qu'avant, 15 pour les 5 tireurs) ; gardien gratuit, 15. */
+const pctNote = (n) => 50 + 2.5 * n;
+const passeNote = (n) => 10 + 5 * (n - 10);
+// gardien : (2 × détente + présence + condition) ÷ 4, la détente étant la moyenne des deux côtés
+const noteGlobale = (c) => Math.round(c.length === 4 ? (c[0] + c[1] + c[2] + c[3]) / 4 : (1.5 * (c[0] + c[1]) + c[2] + c[3] + c[4] + c[5]) / 7);
+const carteNiveau = (nt) => Array(6).fill(12 + nt); // un joueur sans carte : sa note globale partout
+const GARDIEN_MOYEN = [15, 15, 15, 15];
+function chancesZones(c, g = GARDIEN_MOYEN) {
+  const cadre = (n) => Math.min(.99, pctNote(n) / 100), pm = (pctNote(c[0]) + pctNote(c[1])) / 2, pu = (c[2] + c[3]) / 2;
+  const passe = (n, det) => Math.max(0, Math.min(95, passeNote(n) - 3 * (det - 15))) / 100;
+  // zone 0 (gauche du tireur) = à droite du gardien
+  return { x: [cadre(c[0]), Math.min(.995, 1 - (100 - pm) / 300), cadre(c[1])], pass: [passe(c[2], g[1]), Math.max(0, pu - 15) * .024, passe(c[3], g[0])] };
+}
+function issue3(s, d, r1, r2, c, g) {
+  const { x, pass } = chancesZones(c, g);
+  if (r1 >= x[s]) return s === 1 || r2 < .5 ? 'h' : 'p';
+  return d === s && r2 >= pass[s] ? 'a' : 'b';
+}
+/* Le mélange optimal à 3 zones, pour une carte de tireur et une de gardien : on cherche les zones où l'on tire vraiment
+   (une zone trop souvent ratée peut ne jamais valoir le coup), puis l'équilibre sur celles-ci. */
+function melange3(c, g) {
+  const { x, pass } = chancesZones(c, g), y = pass.map((p) => 1 - p);
+  for (const S of [[0, 1, 2], [0, 1], [1, 2], [0, 2], [0], [1], [2]]) {
+    const W = S.reduce((a, i) => a + 1 / (x[i] * y[i]), 0), v = (S.reduce((a, i) => a + 1 / y[i], 0) - 1) / W;
+    if (S.some((i) => (1 - v / x[i]) / y[i] < -1e-9) || [0, 1, 2].some((i) => !S.includes(i) && x[i] > v + 1e-9)) continue;
+    return { tir: [0, 1, 2].map((i) => (S.includes(i) ? 1 / (x[i] * y[i]) / W : 0)), plongeon: [0, 1, 2].map((i) => (S.includes(i) ? Math.max(0, (1 - v / x[i]) / y[i]) : 0)), v };
+  }
+  return { tir: [0, 1, 0], plongeon: [0, 1, 0], v: x[1] };
+}
+// la carte d'un joueur de l'effectif : celle du joueur recruté au marché, sinon une carte tirée de ses étoiles
+const carteDe = (x, gardien) => typeDe(x?.[10])?.[12] || (gardien ? GARDIEN_MOYEN : carteNiveau(x?.[7] ?? 3));
+// une carte en bref (marché) et en clair (vestiaire), notes arrondies
+const moy = (a, b) => Math.round((a + b) / 2);
+const carteBref = (c) => (c.length === 4 ? `🧤 ${moy(c[0], c[1])} · 👁️ ${c[2]} · 🔋 ${c[3]}` : `🎯 ${moy(c[0], c[1])} · 💥 ${moy(c[2], c[3])} · 🧊 ${c[4]} · 🔋 ${c[5]}`);
+const carteClair = (c) => (c.length === 4
+  ? L(`Détente ${moy(c[0], c[1])} (à sa gauche ${c[0]}, à sa droite ${c[1]}) · présence ${c[2]} · condition ${c[3]} · note globale ${noteGlobale(c)}.`, `Reach ${moy(c[0], c[1])} (keeper's left ${c[0]}, keeper's right ${c[1]}) · presence ${c[2]} · fitness ${c[3]} · overall ${noteGlobale(c)}.`)
+  : L(`Précision ${moy(c[0], c[1])} (gauche ${c[0]}, droite ${c[1]}) · puissance ${moy(c[2], c[3])} (gauche ${c[2]}, droite ${c[3]}) · sang-froid ${c[4]} · condition ${c[5]} · note globale ${noteGlobale(c)}.`, `Accuracy ${moy(c[0], c[1])} (left ${c[0]}, right ${c[1]}) · power ${moy(c[2], c[3])} (left ${c[2]}, right ${c[3]}) · composure ${c[4]} · fitness ${c[5]} · overall ${noteGlobale(c)}.`));
+// mes 5 tireurs alignés (dans l'ordre de passage) puis mon gardien
+const mesCartes = () => (moi?.e ? [...moi.e.o, 5].map((i) => carteDe(moi.e.j[i], i === 5)) : [...Array(5).fill(carteNiveau(3)), GARDIEN_MOYEN]);
+// [carte du tireur, carte du gardien] pour le tir n° k
+const cartesDuTir = (p, k) => [p.cartes[k % 2][Math.floor(k / 2) % 5], p.cartes[1 - (k % 2)][5]];
 // niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales ») ;
 // le gardien est toujours à 3 (décision du 17 décembre) ; 15 crédits pour les 5 tireurs alignés
 const BUDGET = 15;
@@ -746,39 +804,45 @@ const RIVAUX = [
 /* Le marché des joueurs (17 décembre) : des joueurs types inventés, à recruter pour composer son équipe. L'entraîneur
    (le joueur) n'est pas sur le terrain ; ses 8 joueurs viennent du marché, puis se personnalisent (nom, apparence…).
    Les étoiles viennent du joueur recruté ; 18 crédits (1 par étoile) pour les 6 alignés.
-   [id, nom, étoiles, gardien, présentation FR, EN, taille, poids, coiffure, cheveux, peau, célébration] */
+   [id, nom, étoiles, gardien, présentation FR, EN, taille, poids, coiffure, cheveux, peau, célébration, carte]
+   Carte (18 décembre) : voir « Les cartes de joueur » ; pour un tireur, note globale = 12 + étoiles ; gardiens tous à 15. */
 const MARCHE = [
-  ['varga', 'Teo Varga', 5, 0, 'Le métronome : ne tremble jamais', 'The metronome: never flinches', 178, 72, 1, 1, 1, 2],
-  ['barka', 'Ilyes Barka', 5, 0, 'La frappe la plus pure du championnat', 'The purest strike in the league', 175, 70, 2, 0, 2, 4],
-  ['ferraz', 'Nuno Ferraz', 5, 0, 'Le capitaine : il tire toujours en dernier', 'The captain: always takes the last kick', 183, 79, 0, 0, 1, 7],
-  ['ndour', 'Malik Ndour', 4, 0, 'Le sang-froid fait homme', 'Cool as ice', 186, 80, 6, 0, 4, 1],
-  ['holm', 'Sven Holm', 4, 0, 'Grand, calme, précis', 'Tall, calm, precise', 192, 84, 0, 4, 0, 1],
-  ['ferrand', 'Luca Ferrand', 4, 0, 'Le chouchou du public', 'The crowd\'s favourite', 176, 71, 3, 2, 0, 5],
-  ['tanabe', 'Yuki Tanabe', 4, 0, 'Tout dans le placement', 'All about placement', 170, 64, 1, 0, 1, 2],
-  ['visser', 'Bram Visser', 3, 0, 'Solide, sans surprise', 'Solid, no surprises', 185, 82, 2, 3, 0, 1],
-  ['haddad', 'Omar Haddad', 3, 0, 'Le travailleur de l\'ombre', 'The unsung worker', 177, 74, 0, 1, 2, 6],
-  ['ortega', 'Dani Ortega', 3, 0, 'Toujours le sourire', 'Always smiling', 172, 68, 3, 1, 2, 4],
-  ['lind', 'Jonas Lind', 3, 0, 'Ne lâche jamais rien', 'Never gives up', 181, 76, 4, 4, 0, 3],
-  ['mori', 'Kenji Mori', 3, 0, 'Il aime les gros matchs', 'He loves big games', 174, 69, 1, 5, 1, 7],
-  ['belkir', 'Samy Belkir', 3, 0, 'Le gamin du quartier', 'The kid from the block', 171, 66, 2, 0, 3, 5],
-  ['kessler', 'Noah Kessler', 3, 0, 'Toujours prêt quand on l\'appelle', 'Always ready when called', 180, 75, 0, 2, 0, 2],
-  ['costa', 'Ruben Costa', 2, 0, 'Puissant mais brouillon', 'Powerful but messy', 184, 88, 5, 0, 3, 3],
-  ['krantz', 'Milo Krantz', 2, 0, 'Plein d\'envie, encore un peu tendre', 'Eager, still a bit raw', 169, 60, 1, 4, 0, 6],
-  ['petric', 'Ivo Petric', 2, 0, 'Le revenant : de retour de blessure', 'The comeback: back from injury', 182, 80, 2, 1, 0, 1],
-  ['marchi', 'Elio Marchi', 2, 0, 'Le gamin du centre de formation', 'The academy kid', 167, 59, 1, 2, 1, 4],
-  ['bidault', 'Gus Bidault', 1, 0, 'Le remplaçant éternel', 'The eternal sub', 173, 78, 0, 3, 0, 0],
-  ['lapin', 'Hugo Lapin', 1, 0, 'Tire les yeux fermés', 'Shoots with his eyes closed', 166, 62, 3, 6, 0, 5],
-  ['moon', 'Paddy Moon', 1, 0, 'Vient du foot à 7 du dimanche', 'Straight from Sunday 7-a-side', 179, 92, 6, 6, 0, 6],
-  ['brask', 'Anton Brask', 5, 1, 'Le mur', 'The wall', 198, 92, 2, 4, 0, 0],
-  ['lund', 'Oscar Lund', 4, 1, 'Plonge toujours au bon moment', 'Always dives at the right time', 194, 88, 0, 3, 0, 0],
-  ['morel', 'Félix Morel', 3, 1, 'Fiable', 'Reliable', 190, 85, 0, 1, 1, 0],
-  ['reyes', 'Tomas Reyes', 3, 1, 'Grand gabarit', 'Big frame', 201, 98, 6, 0, 2, 0],
-  ['potier', 'Jules Potier', 2, 1, 'Bon sur sa ligne, perdu ailleurs', 'Good on his line, lost elsewhere', 187, 80, 1, 2, 0, 0],
-  ['tuck', 'Barney Tuck', 1, 1, 'L\'ancien gardien de handball', 'The ex-handball keeper', 185, 95, 4, 6, 0, 0],
+  ['varga', 'Teo Varga', 5, 0, 'Le métronome : ne tremble jamais', 'The metronome: never flinches', 178, 72, 1, 1, 1, 2, [17, 17, 15, 15, 20, 17]],
+  ['barka', 'Ilyes Barka', 5, 0, 'La frappe la plus pure du championnat', 'The purest strike in the league', 175, 70, 2, 0, 2, 4, [18, 17, 19, 17, 15, 15]],
+  ['ferraz', 'Nuno Ferraz', 5, 0, 'Le capitaine : il tire toujours en dernier', 'The captain: always takes the last kick', 183, 79, 0, 0, 1, 7, [17, 17, 17, 16, 18, 16]],
+  ['ndour', 'Malik Ndour', 4, 0, 'Le sang-froid fait homme', 'Cool as ice', 186, 80, 6, 0, 4, 1, [16, 16, 14, 14, 20, 15]],
+  ['holm', 'Sven Holm', 4, 0, 'Grand, calme, précis', 'Tall, calm, precise', 192, 84, 0, 4, 0, 1, [17, 17, 14, 14, 17, 15]],
+  ['ferrand', 'Luca Ferrand', 4, 0, 'Le chouchou du public', 'The crowd\'s favourite', 176, 71, 3, 2, 0, 5, [16, 15, 17, 16, 14, 16]],
+  ['tanabe', 'Yuki Tanabe', 4, 0, 'Tout dans le placement', 'All about placement', 170, 64, 1, 0, 1, 2, [18, 18, 12, 12, 16, 16]],
+  ['visser', 'Bram Visser', 3, 0, 'Solide, sans surprise', 'Solid, no surprises', 185, 82, 2, 3, 0, 1, [15, 15, 15, 15, 15, 15]],
+  ['haddad', 'Omar Haddad', 3, 0, 'Le travailleur de l\'ombre', 'The unsung worker', 177, 74, 0, 1, 2, 6, [15, 15, 14, 14, 15, 18]],
+  ['ortega', 'Dani Ortega', 3, 0, 'Toujours le sourire', 'Always smiling', 172, 68, 3, 1, 2, 4, [15, 14, 15, 15, 16, 15]],
+  ['lind', 'Jonas Lind', 3, 0, 'Ne lâche jamais rien', 'Never gives up', 181, 76, 4, 4, 0, 3, [14, 15, 15, 15, 15, 17]],
+  ['mori', 'Kenji Mori', 3, 0, 'Il aime les gros matchs', 'He loves big games', 174, 69, 1, 5, 1, 7, [14, 14, 15, 15, 19, 15]],
+  ['belkir', 'Samy Belkir', 3, 0, 'Le gamin du quartier', 'The kid from the block', 171, 66, 2, 0, 3, 5, [16, 14, 15, 13, 13, 16]],
+  ['kessler', 'Noah Kessler', 3, 0, 'Toujours prêt quand on l\'appelle', 'Always ready when called', 180, 75, 0, 2, 0, 2, [15, 15, 15, 14, 14, 18]],
+  ['costa', 'Ruben Costa', 2, 0, 'Puissant mais brouillon', 'Powerful but messy', 184, 88, 5, 0, 3, 3, [12, 12, 18, 17, 13, 15]],
+  ['krantz', 'Milo Krantz', 2, 0, 'Plein d\'envie, encore un peu tendre', 'Eager, still a bit raw', 169, 60, 1, 4, 0, 6, [14, 14, 13, 13, 12, 18]],
+  ['petric', 'Ivo Petric', 2, 0, 'Le revenant : de retour de blessure', 'The comeback: back from injury', 182, 80, 2, 1, 0, 1, [15, 15, 14, 14, 15, 10]],
+  ['marchi', 'Elio Marchi', 2, 0, 'Le gamin du centre de formation', 'The academy kid', 167, 59, 1, 2, 1, 4, [15, 14, 13, 12, 12, 17]],
+  ['bidault', 'Gus Bidault', 1, 0, 'Le remplaçant éternel', 'The eternal sub', 173, 78, 0, 3, 0, 0, [13, 13, 13, 13, 13, 13]],
+  ['lapin', 'Hugo Lapin', 1, 0, 'Tire les yeux fermés', 'Shoots with his eyes closed', 166, 62, 3, 6, 0, 5, [11, 11, 16, 16, 15, 12]],
+  ['moon', 'Paddy Moon', 1, 0, 'Vient du foot à 7 du dimanche', 'Straight from Sunday 7-a-side', 179, 92, 6, 6, 0, 6, [13, 12, 16, 14, 14, 10]],
+  ['chiffon', 'Enzo Chiffon', 4, 0, 'Élégant et technique', 'Elegant and technical', 178, 70, 1, 2, 0, 2, [18, 17, 13, 12, 17, 15]],
+  ['parpaing', 'Jean-Pierre Parpaing', 4, 0, 'Son pied gauche fait mal', 'His left foot hurts', 173, 67, 6, 3, 0, 3, [17, 15, 17, 15, 16, 16]],
+  ['lukolis', 'Safet Lukolis', 2, 0, 'Frappe fort, mais rate souvent la cible', 'Hits it hard, but often misses the target', 190, 86, 2, 0, 4, 3, [11, 12, 18, 19, 13, 16]],
+  ['brask', 'Anton Brask', 5, 1, 'Le mur', 'The wall', 198, 92, 2, 4, 0, 0, [16, 16, 15, 13]],
+  ['lund', 'Oscar Lund', 4, 1, 'Plonge toujours au bon moment', 'Always dives at the right time', 194, 88, 0, 3, 0, 0, [15, 16, 14, 15]],
+  ['morel', 'Félix Morel', 3, 1, 'Fiable', 'Reliable', 190, 85, 0, 1, 1, 0, [15, 15, 15, 15]],
+  ['reyes', 'Tomas Reyes', 3, 1, 'Grand gabarit', 'Big frame', 201, 98, 6, 0, 2, 0, [14, 14, 18, 14]],
+  ['potier', 'Jules Potier', 2, 1, 'Bon sur sa ligne, perdu ailleurs', 'Good on his line, lost elsewhere', 187, 80, 1, 2, 0, 0, [14, 17, 13, 16]],
+  ['tuck', 'Barney Tuck', 1, 1, 'L\'ancien gardien de handball', 'The ex-handball keeper', 185, 95, 4, 6, 0, 0, [13, 13, 17, 17]],
 ];
 const typeDe = (id) => MARCHE.find((t) => t[0] === id);
 // un joueur recruté : [nom, taille, poids, coiffure, cheveux, peau, célébration, étoiles, place, numéro, type]
-const recrue = (t, place, num) => [t[1], t[6], t[7], t[8], t[9], t[10], t[11], t[3] ? 3 : t[2], place, num, t[0]]; // gardien : toujours 3
+// nom au dos : 12 caractères au plus (« Safet Lukolis » devient « S. Lukolis », « Jean-Pierre Parpaing » « J-P Parpaing »)
+const nomCourt = (n) => (n.length <= 12 ? n : n.replace(/^(\S+)\s+/, (x, p) => p.split('-').map((m) => m[0]).join('-') + (p.includes('-') ? ' ' : '. ')));
+const recrue = (t, place, num) => [nomCourt(t[1]), t[6], t[7], t[8], t[9], t[10], t[11], t[3] ? 3 : t[2], place, num, t[0]]; // gardien : toujours 3
 // l'équipe d'un nouveau joueur : les 7 joueurs de champ à 3★ et Félix Morel dans les buts (15 crédits pile pour les 5 tireurs)
 function equipeDeDepart() {
   const champ = ['visser', 'haddad', 'ortega', 'lind', 'mori', 'belkir', 'kessler'], places = [0, 1, 2, 3, 4, 6, 7], j = [];
@@ -1819,11 +1883,7 @@ function dessinerJoueurs() {
   $('j-niv').innerHTML = gardien ? '' : `<span class="niv-fixe">${'★'.repeat(x[7])}<span>${'★'.repeat(5 - x[7])}</span></span>`;
   $('j-recrue').innerHTML = (t ? `<small class="doux recrue">${L(`Recruté : ${echap(t[1])} · « ${echap(t[4])} »`, `Signed: ${echap(t[1])} · “${echap(t[5])}”`)}</small>` : '')
     + `<button class="second large" data-marche="${choisi}">🔄 ${L('Recruter un autre joueur', 'Sign another player')}</button>`;
-  const nv = x[7], passe = PASSE_BANAL(nv) * 10;
-  $('j-niv-effet').textContent = gardien
-    ? L('Tous les gardiens ont le même niveau : une lucarne devinée est arrêtée 55 % du temps.', 'All keepers have the same level: a guessed top-corner kick is saved 55% of the time.')
-    : L(`Lucarne ratée ${Math.round(RATE_LUCARNE[nv - 1] * 100)} % du temps.${nv <= 2 ? ` Tir en bas ou au milieu raté 1 fois sur ${nv === 1 ? 10 : 20}.` : ''}${passe ? ` Tir en bas ou au milieu deviné : il passe quand même ${passe} fois sur 10.` : ''}`,
-      `Top corner missed ${Math.round(RATE_LUCARNE[nv - 1] * 100)}% of the time.${nv <= 2 ? ` Low or middle kick missed 1 time in ${nv === 1 ? 10 : 20}.` : ''}${passe ? ` Low or middle kick guessed: it still goes in ${passe} times in 10.` : ''}`);
+  $('j-niv-effet').textContent = carteClair(carteDe(x, gardien)); // la carte du joueur (18 décembre)
   $('j-num').value = choisi === 0 ? brouillon.m.num : x[9];
   $('j-num-msg').textContent = messageNumero; $('j-num-msg').hidden = !messageNumero;
   $('j-t').value = x[1]; $('j-po').value = x[2]; afficherMesures();
@@ -1933,11 +1993,11 @@ function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessiner
     const m = { ...(gardien ? maillotGardien(m0) : maillotSur(m0)), num: x[9] ?? (gardien ? 1 : place + 2) };
     return `<button class="fi-tir marche${ici ? ' pris' : ''}" data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>
       ${svgMaillot(m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
-      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}</small>${gardien ? '' : `<i>${'★'.repeat(t[2])}</i>`}</span>
+      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}<br>${carteBref(t[12])}</small>${gardien ? '' : `<i>${'★'.repeat(t[2])}</i>`}</span>
       <span class="pc2"><small>${ici ? L('dans l\'équipe', 'in the team') : pris ? L('déjà recruté', 'already signed') : cher ? L('trop cher', 'too expensive') : gardien ? L('gratuit', 'free') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`)}</small></span></button>`;
   };
   ouvrirFicheSeule(`<div class="compo"><div class="fi-ban"><b>${gardien ? L('Recruter un gardien', 'Sign a keeper') : L('Recruter un joueur', 'Sign a player')}</b>
-    <small>${gardien ? L('Tous les gardiens ont le même niveau : choisis ton look', 'All keepers have the same level: pick your look') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
+    <small>${gardien ? L('Gardiens gratuits : tous ont 15 de note globale, avec leurs points forts', 'Free keepers: all rated 15 overall, each with their strengths') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
     ${liste.map(ligne).join('')}<div class="fi-bas"><button class="second" data-t="">◂ ${L('Retour', 'Back')}</button></div></div>`,
   null, L('Le marché', 'The market'), (b, fermer) => {
     const t = typeDe(b.dataset.t); fermer();
@@ -2070,7 +2130,7 @@ function secousse(force) {
   if (calme) return;
   anime($('camera'), [0, 1, 2, 3, 4, 5].map((i) => ({ transform: `scale(1.06) translate(${i % 2 ? force : -force}px, ${i % 3 ? -force / 2 : force / 2}px)` })).concat([{ transform: 'scale(1.06)' }]), { duration: 320, fill: 'forwards' });
 }
-function zonesActives(oui) { $('zones').classList.toggle('actives', oui); $('zones').classList.toggle('attention', oui); }
+function zonesActives(oui) { $('zones').classList.toggle('trois', partie?.zones === 3); $('zones').classList.toggle('actives', oui); $('zones').classList.toggle('attention', oui); }
 let choixEnAttente = null;
 /* Compte à rebours : 5 secondes pour choisir ; trop tard = zone tirée au hasard. */
 const DELAI = 5;
@@ -2093,7 +2153,7 @@ const choisirZone = () => new Promise((r) => {
     reste--;
     if (reste > 0) { chiffre.textContent = reste; c.classList.toggle('urgent', reste === 1); tic(reste === 1); if (reste === 1) vibrer(40); return; }
     if (choixEnAttente !== r) return;
-    choisir(hasard(5));
+    choisir(hasard(partie?.zones === 3 ? 3 : 5));
   }, 1000);
 });
 $('zones').addEventListener('click', (e) => {
@@ -2184,26 +2244,27 @@ async function messageMortSubite() {
 async function partieOrdi(club) { // club : un match de carrière (voir plus bas)
   if (!(await choisirCompo(true))) { if (club) carriere(); else accueil(); return; }
   const riv = club ? clubJoueur(club.id, club.d) : RIVAUX[hasard(RIVAUX.length)];
-  partie = { mode: 'ordi', club: club || null, zones: 5, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), club ? riv : { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [] };
+  partie = { mode: 'ordi', club: club || null, zones: 3, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), club ? riv : { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [],
+    cartes: [mesCartes(), club ? cartesClub(club.id, club.d) : [...Array(5).fill(carteNiveau(3)), GARDIEN_MOYEN]] };
   ouvrirMatch(club ? L(`Carrière · ${riv.e.n}`, `Career · ${riv.e.n}`) : L(`Contre l'ordi · ${riv.nom}`, `Against the computer · ${riv.nom}`));
   const p = partie; await presenterMatch(p); if (partie !== p) return;
   sifflet();
   while (!bilan(partie.tirs).fini && partie) {
     const k = partie.tirs.length, jeTire = k % 2 === 0;
     placer(...acteurs(partie, k));
-    let [nt] = niveaux(partie, k);
-    if (club && CLUBS[club.id][3] === 'sangFroid' && k >= 10 && !jeTire) nt = Math.min(5, nt + 1); // sang-froid en mort subite (leurs tireurs)
-    const m = club ? penchant(partie, k, melangeOptimal(nt)) : melangeOptimal(nt);
+    let [c, g] = cartesDuTir(partie, k);
+    if (club && CLUBS[club.id][3] === 'sangFroid' && k >= 10 && !jeTire) c = c.map((n) => Math.min(20, n + 1)); // sang-froid en mort subite (leurs tireurs)
+    const m = club ? penchant(partie, k, melange3(c, g)) : melange3(c, g);
     if (jeTire) {
       consigne(L('À toi de tirer', 'Your kick'), L('Touche la cage là où tu veux tirer, vite !', 'Tap the goal where you want to shoot, quick!'));
       const s = await choisirZone(); if (!partie) return;
       const d = auPoids(m.plongeon);
-      partie.tirs.push({ s, d, p: pointChoisi, r: issue(s, d, Math.random(), Math.random(), nt) });
+      partie.tirs.push({ s, d, p: pointChoisi, r: issue3(s, d, Math.random(), Math.random(), c, g) });
     } else {
       consigne(L(`${partie.joueurs[1].nom} va tirer`, `${partie.joueurs[1].nom} is about to shoot`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
       const d = await choisirZone(); if (!partie) return;
       const s = auPoids(m.tir);
-      partie.tirs.push({ s, d, r: issue(s, d, Math.random(), Math.random(), nt) });
+      partie.tirs.push({ s, d, r: issue3(s, d, Math.random(), Math.random(), c, g) });
     }
     consigne(''); await jouerTir(k); if (!partie) return;
     await messageMortSubite();
@@ -2222,32 +2283,32 @@ async function partieOrdi(club) { // club : un match de carrière (voir plus bas
 const CLUBS = [ // [nom, surnom, surnom anglais, habitude, division de départ, rapport, rapport anglais, nom au dos]
   ['FC Port-Brume', 'les Mouettes', 'the Gulls', 'gG', 4, 'Le gardien plonge presque toujours à gauche.', 'The keeper almost always dives left.'],
   ['Olympique de Clocher-sur-Lune', '', '', 'tM', 4, 'Ils tirent presque toujours au milieu.', 'They almost always shoot down the middle.', 'CLOCHER'],
-  ['Union Val-Sapin', 'les Bûcherons', 'the Lumberjacks', 'tBD', 4, 'Ils frappent surtout en bas à droite.', 'They mostly shoot low to the right.'],
+  ['Union Val-Sapin', 'les Bûcherons', 'the Lumberjacks', 'tBD', 4, 'Ils frappent surtout à droite.', 'They mostly shoot to the right.'],
   ['Sporting Trois-Moulins', '', '', 'gC', 4, 'Le gardien reste souvent au centre.', 'The keeper often stays in the middle.', 'MOULINS'],
   ['Stade Bourg-Lent', 'les Escargots', 'the Snails', 'gAlt', 4, 'Le gardien plonge à gauche, puis à droite, en alternance.', 'The keeper dives left, then right, in turn.'],
   ['Racing Marais-Doux', '', '', 'tCopie', 4, 'Ils tirent là où tu viens de tirer.', 'They shoot where you just shot.', 'MARAIS-DOUX'],
   ['AS Toit-Rouge', 'les Cigognes', 'the Storks', 'gDernier', 4, 'Le gardien plonge du côté de ton dernier tir.', 'The keeper dives towards where you last shot.'],
   ['Spartak Bois-Fendu', 'les Renards', 'the Foxes', 'tG', 3, 'Leurs tireurs préfèrent la gauche.', 'Their takers prefer the left.'],
   ['Étoile rouge de Cap-Sablé', 'les Corsaires', 'the Corsairs', 'gD', 3, 'Le gardien plonge à droite 6 fois sur 10.', 'The keeper dives right 6 times out of 10.'],
-  ['Torpedo Haute-Combe', '', '', 'tSansLuc', 3, 'Ils ne tentent presque jamais la lucarne.', 'They almost never go for the top corner.', 'HAUTE-COMBE'],
+  ['Torpedo Haute-Combe', '', '', 'tSansLuc', 3, 'Ils ne tirent presque jamais à droite.', 'They almost never shoot to the right.', 'HAUTE-COMBE'],
   ['Dynamo Col-Blanc', 'les Marmottes', 'the Marmots', 'gC', 3, 'Le gardien reste souvent au centre.', 'The keeper often stays in the middle.'],
-  ['Atlético Ferville', 'les Forgerons', 'the Smiths', 'tBas', 3, 'Ils tirent en bas, jamais au milieu.', 'They shoot low, never down the middle.'],
+  ['Atlético Ferville', 'les Forgerons', 'the Smiths', 'tBas', 3, 'Ils tirent sur les côtés, jamais au milieu.', 'They shoot to the sides, never down the middle.'],
   ['Real Miel-sur-Mer', 'les Abeilles', 'the Bees', 'tAlt', 3, 'Ils changent de côté à chaque tir.', 'They switch sides with every kick.'],
   ['Lokomotiv Nuit-Close', 'les Hiboux', 'the Owls', 'gMemo', 3, 'Le gardien repère ta zone préférée.', 'The keeper spots your favourite spot.'],
-  ['Athletic Lanternes', '', '', 'tLucPD', 3, 'Lucarne au premier et au dernier tir.', 'Top corner on the first and last kicks.', 'LANTERNES'],
+  ['Athletic Lanternes', '', '', 'tLucPD', 3, 'Plein centre au premier et au dernier tir.', 'Straight down the middle on the first and last kicks.', 'LANTERNES'],
   ['Inter Grand-Givre', 'les Loups', 'the Wolves', 'gVedette', 2, 'Un gardien impossible à lire.', 'A keeper you can never read.'],
-  ['Sporting Roche-Haute', 'les Faucons', 'the Falcons', 'tLuc', 2, 'Des spécialistes de la lucarne.', 'Top-corner specialists.'],
+  ['Sporting Roche-Haute', 'les Faucons', 'the Falcons', 'tLuc', 2, 'Des tireurs très précis.', 'Very accurate takers.'],
   ['Rapid Baie-Lointaine', 'les Albatros', 'the Albatrosses', 'aucune', 2, 'Imprévisibles.', 'Unpredictable.'],
-  ['Olympique de Plaine-Rousse', 'les Taureaux', 'the Bulls', 'tBas', 2, 'Ils frappent fort en bas.', 'They strike hard and low.'],
+  ['Olympique de Plaine-Rousse', 'les Taureaux', 'the Bulls', 'tBas', 2, 'Ils frappent fort sur les côtés.', 'They strike hard to the sides.'],
   ['Union Chênaie', 'les Cerfs', 'the Stags', 'memo', 2, 'Ils retiennent tes habitudes.', 'They remember your habits.'],
   ['Standard Rive-Salée', 'les Pélicans', 'the Pelicans', 'aucune', 2, 'Très réguliers.', 'Very consistent.'],
   ['Académica Ciel-Clair', 'les Comètes', 'the Comets', 'tVedettes', 2, 'Des tireurs vedettes.', 'Star penalty takers.'],
   ['Slavia Fil-d\'Or', 'les Tisserands', 'the Weavers', 'piege', 2, 'Ils te tendent des pièges : une habitude, puis l\'inverse.', 'They set traps: one habit, then the opposite.'],
   ['Real Aurore-Cité', 'les Lions', 'the Lions', 'gVedette', 1, 'Point fort : un gardien impossible à lire.', 'Strength: a keeper you can\'t read.'],
-  ['Dynamo Brasier', 'les Dragons', 'the Dragons', 'tLuc', 1, 'Point fort : la lucarne.', 'Strength: the top corner.'],
+  ['Dynamo Brasier', 'les Dragons', 'the Dragons', 'tLuc', 1, 'Point fort : la précision.', 'Strength: accuracy.'],
   ['AC Granitville', 'les Titans', 'the Titans', 'tVedettes', 1, 'Point fort : les tireurs.', 'Strength: the takers.'],
   ['Olympique de Mer-Profonde', 'les Requins', 'the Sharks', 'memo', 1, 'Point fort : ils lisent ton jeu.', 'Strength: they read your game.'],
-  ['Sporting Altaïr', 'les Aigles', 'the Eagles', 'tLuc', 1, 'Point fort : la lucarne.', 'Strength: the top corner.'],
+  ['Sporting Altaïr', 'les Aigles', 'the Eagles', 'tLuc', 1, 'Point fort : la précision.', 'Strength: accuracy.'],
   ['Étoile de Cendrebourg', 'les Phénix', 'the Phoenixes', 'sangFroid', 1, 'Point fort : le sang-froid en mort subite.', 'Strength: nerves of steel in sudden death.'],
   ['Racing Tour-Sombre', 'les Corbeaux', 'the Ravens', 'memo', 1, 'Point fort : ils lisent ton jeu.', 'Strength: they read your game.'],
   ['Royal Couronne-Haute', 'les Rois', 'the Kings', 'aucune', 1, 'Point fort : aucun point faible.', 'Strength: no weak spot.'],
@@ -2265,6 +2326,13 @@ function etoilesClub(id, d) {
   if (h === 'tVedettes') [[0, 4, 2], [1, 3, 1]].forEach(([i, j, n]) => { const m = Math.min(n, 5 - t[i], t[j] - 1); t[i] += m; t[j] -= m; });
   return [...t, 3];
 }
+// les cartes d'un club (18 décembre) : tirées de ses étoiles ; « précis » (tLuc) : +2 en précision, −3 en puissance (même
+// note globale) ; gardien vedette (gVedette) : 17 partout, les autres 15
+function cartesClub(id, d) {
+  const h = CLUBS[id][3], et = etoilesClub(id, d);
+  const t = et.slice(0, 5).map((n) => { const c = carteNiveau(n); return h === 'tLuc' ? c.map((v, i) => (i < 2 ? Math.min(20, v + 2) : i < 4 ? v - 3 : v)) : c; });
+  return [...t, h === 'gVedette' ? [17, 17, 17, 17] : GARDIEN_MOYEN];
+}
 function maillotClub(id) {
   const h = graine('club' + id + CLUBS[id][0]), c1 = COULEURS[h % COULEURS.length];
   let c2 = COULEURS[(h >>> 5) % COULEURS.length]; if (c2 === c1) c2 = c1 === '#ffffff' ? '#111827' : '#ffffff';
@@ -2279,26 +2347,27 @@ function clubJoueur(id, d) {
   [0, 1, 2, 3, 4].forEach((i) => { e.j[i][7] = et[i]; }); e.j[5][7] = 3;
   return { u, nom, m, e, coequipier: true }; // aucun nom au dos : seulement les numéros
 }
-/* Les choix de l'ordi en carrière : le mélange optimal, tiré vers l'habitude de l'équipe (plus ou moins selon la division). */
+/* Les choix de l'ordi en carrière : le mélange optimal, tiré vers l'habitude de l'équipe (plus ou moins selon la division).
+   3 zones (18 décembre) : 0 gauche, 1 milieu, 2 droite. */
 function penchant(p, k, m) {
   const c = CLUBS[p.club.id], h = c[3], d = p.club.d, f = FORCE[d], n = Math.floor(k / 2);
   const mesTirs = p.tirs.filter((t, i) => i % 2 === 0).map((t) => t.s), mesPlongeons = p.tirs.filter((t, i) => i % 2 === 1).map((t) => t.d);
-  const un = (z) => [0, 1, 2, 3, 4].map((i) => (i === z ? 1 : 0));
-  const freq = (l) => [0, 1, 2, 3, 4].map((i) => l.filter((x) => x === i).length);
+  const un = (z) => [0, 1, 2].map((i) => (i === z ? 1 : 0));
+  const freq = (l) => [0, 1, 2].map((i) => l.filter((x) => x === i).length);
   const mix = (opt, hab, x) => { const s = hab.reduce((a, b) => a + b, 0), so = opt.reduce((a, b) => a + b, 0); return s ? opt.map((v, i) => (1 - x) * v / so + x * hab[i] / s) : opt; };
   const retient = h === 'memo' || h === 'gMemo';
   let { tir, plongeon } = m;
   if (k % 2 === 0) { // je tire, l'ordi plonge
-    const hab = h === 'gG' ? [.55, 0, 0, .45, 0] : h === 'gC' ? un(1) : h === 'gAlt' ? un(n % 2 ? 2 : 0)
+    const hab = h === 'gG' ? un(0) : h === 'gC' ? un(1) : h === 'gAlt' ? un(n % 2 ? 2 : 0)
       : h === 'gDernier' && mesTirs.length ? un(mesTirs.at(-1)) : retient && mesTirs.length >= 2 ? freq(mesTirs)
-        : h === 'piege' ? (n < 3 ? [.6, 0, 0, .4, 0] : [0, 0, .6, 0, .4]) : null;
+        : h === 'piege' ? un(n < 3 ? 0 : 2) : null;
     if (hab) plongeon = mix(plongeon, hab, f);
-    if (h === 'gD') { const s = plongeon.reduce((a, b) => a + b, 0), dr = plongeon[2] + plongeon[4]; plongeon = plongeon.map((v, i) => (i === 2 || i === 4 ? v * .6 / dr : v * .4 / (s - dr))); }
+    if (h === 'gD') { const g = plongeon[0] + plongeon[1]; plongeon = g ? [.4 * plongeon[0] / g, .4 * plongeon[1] / g, .6] : [.2, .2, .6]; } // à droite 6 fois sur 10
     if (d === 0 && !retient && mesTirs.length >= 2) plongeon = mix(plongeon, freq(mesTirs), .3);
   } else { // l'ordi tire, je plonge
-    if (h === 'tLucPD' && (n === 0 || n === 4)) return { tir: [0, 0, 0, 1, 1], plongeon };
-    const hab = h === 'tM' ? un(1) : h === 'tBD' ? un(2) : h === 'tG' ? [.6, 0, 0, .4, 0] : h === 'tBas' ? [1, 0, 1, 0, 0]
-      : h === 'tSansLuc' ? [1, 1, 1, 0, 0] : h === 'tLuc' ? [.1, 0, .1, .4, .4] : h === 'tAlt' ? (n % 2 ? [0, 0, .6, 0, .4] : [.6, 0, 0, .4, 0])
+    if (h === 'tLucPD' && (n === 0 || n === 4)) return { tir: un(1), plongeon };
+    const hab = h === 'tM' ? un(1) : h === 'tBD' ? un(2) : h === 'tG' ? un(0) : h === 'tBas' ? [1, 0, 1]
+      : h === 'tSansLuc' ? [1, 1, 0] : h === 'tAlt' ? un(n % 2 ? 2 : 0)
         : h === 'tCopie' && mesTirs.length ? un(mesTirs.at(-1)) : h === 'piege' ? un(n < 3 ? 0 : 2) : null;
     if (hab) tir = mix(tir, hab, h === 'tSansLuc' ? Math.max(f, .9) : f);
     if (h === 'tBas') tir = tir.map((v, i) => (i === 1 ? 0 : v));
@@ -2309,11 +2378,11 @@ function penchant(p, k, m) {
 }
 // un match simulé entre deux équipes de l'ordi : renvoie les buts [a, b]
 function simulerMatch(a, b, d) {
-  const et = [etoilesClub(a, d), etoilesClub(b, d)], tirs = [];
+  const p = { cartes: [cartesClub(a, d), cartesClub(b, d)] }, tirs = [];
   while (!bilan(tirs).fini) {
-    const k = tirs.length, cote = k % 2, nt = et[cote][Math.floor(k / 2) % 5], m = melangeOptimal(nt);
+    const [c, g] = cartesDuTir(p, tirs.length), m = melange3(c, g);
     const s = auPoids(m.tir), dd = auPoids(m.plongeon);
-    tirs.push({ s, d: dd, r: issue(s, dd, Math.random(), Math.random(), nt) });
+    tirs.push({ s, d: dd, r: issue3(s, dd, Math.random(), Math.random(), c, g) });
   }
   return bilan(tirs).buts;
 }
@@ -2636,7 +2705,7 @@ function chiffresMatch(p, i) {
   return {
     tirs: mes.length, buts: mes.filter(({ t }) => estBut(t)).length, lucarnes: mes.filter(({ t }) => LUCARNE[t.s]).length,
     lucBut: mes.filter(({ t }) => LUCARNE[t.s] && estBut(t)).length, arrets: subis.filter((t) => resultat(t) === 'a').length,
-    rates: mes.filter(({ t }) => ['p', 'h'].includes(resultat(t))).length, zone: mes.length && pref > 1 && zones.filter((x) => x === pref).length === 1 ? ZONES_COURT[z] : L('Variée', 'Varied'), mes,
+    rates: mes.filter(({ t }) => ['p', 'h'].includes(resultat(t))).length, zone: mes.length && pref > 1 && zones.filter((x) => x === pref).length === 1 ? (p.zones === 3 ? ZONES3_COURT : ZONES_COURT)[z] : L('Variée', 'Varied'), mes,
   };
 }
 function hommeDuMatch(p, g) {
@@ -2670,7 +2739,7 @@ function ficheFin(p) {
       <div class="ff-leg">${L('<span>✓ but</span><span>✕ arrêté</span><span>P poteau</span><span>↑ au-dessus</span>', '<span>✓ goal</span><span>✕ saved</span><span>P post</span><span>↑ over</span>')}</div></div>
     <div class="ff-carte"><h3>${L('Les chiffres du match', 'Match stats')}</h3><div class="ff-chiffres">
       ${ligne(L('Tirs marqués %', 'Kicks scored %'), pcNum(ch[0].buts, ch[0].tirs) ?? 0, pcNum(ch[1].buts, ch[1].tirs) ?? 0)}
-      <span>${ch[0].lucBut} / ${ch[0].lucarnes}</span><span>${L('Lucarnes réussies', 'Top corners scored')}</span><span>${ch[1].lucBut} / ${ch[1].lucarnes}</span>
+      ${p.zones === 3 ? '' : `<span>${ch[0].lucBut} / ${ch[0].lucarnes}</span><span>${L('Lucarnes réussies', 'Top corners scored')}</span><span>${ch[1].lucBut} / ${ch[1].lucarnes}</span>`}
       ${ligne(L('Arrêts', 'Saves'), ch[0].arrets, ch[1].arrets)}${ligne(L('Tirs à côté', 'Kicks missed'), ch[0].rates, ch[1].rates, false)}
       <span>${ch[0].zone}</span><span>${L('Zone préférée', 'Favourite spot')}</span><span>${ch[1].zone}</span></div></div>
     ${h ? `<div class="ff-carte"><h3>${L('Homme du match', 'Player of the match')}</h3><div class="ff-hdm">${svgMaillot(maillotSur(h.j.m), { dos: true, nom: '' })}<div><b>${echap(h.nom)}</b><small>${echap(nomEquipe(p.joueurs[g]))} · ${h.texte}</small></div></div></div>` : ''}

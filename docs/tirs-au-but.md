@@ -645,6 +645,35 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   l'équipe actuelle (ordre de passage gardé) ; on touche un joueur pour ouvrir le marché et le remplacer, les autres gardent
   leur nom et leur apparence ; « Valider ✓ ». « Recomposer toute l'équipe » reste à côté.
 
+## Cartes de joueur (18 décembre, décision du porteur du projet ; étape 1 codée, version de test)
+- Idée du porteur du projet : remplacer les étoiles par des **cartes** avec des **notes sur 20 (de 10 à 20, sans demi-point,
+  on arrondit)**. Tireur : **précision** (gauche, droite), **puissance** (gauche, droite), **sang-froid**, **condition
+  physique** ; 3 points d'écart au plus entre la gauche et la droite. Gardien : **détente** (à sa gauche, à sa droite),
+  **présence**, **condition physique**. Mémos et cartes d'exemple sur des pages privées Claude (mémo « carte de joueur »,
+  cartes de Jean-Pierre Parpaing, Enzo Chiffon, Safet Lukolis, et la carte gardien d'Anton Brask).
+- Règles retenues :
+  - **précision** : tir sur un côté cadré (50 + 2,5 × note) % du temps (15 = 87,5 %) ; au milieu, presque toujours cadré ;
+  - **puissance** : tir deviné qui passe quand même : **10 % à 10, puis 5 % par point (16 = 40 %, 20 = 60 %)** (choix du
+    porteur du projet : « ta recommandation ») ; au milieu, seulement au-dessus de 15 (12 % au plus) ;
+  - **détente** du gardien : 3 points de moins (ou de plus) sur ce pourcentage par point au-dessus (ou au-dessous) de 15 ;
+  - **sang-froid** (sous la pression, garde ses moyens (50 + 2,5 × note) % du temps), **condition** (en forme
+    (50 + 2,5 × note) % des matchs ; pas en forme : −25 points en précision et en puissance), **présence** du gardien
+    (sang-froid du tireur −2,5 points par point au-dessus de 15) : pour l'étape 4 ;
+  - **note globale** : tireur (3 × précision + 2 × puissance + sang-froid + condition) ÷ 7 ; gardien (2 × détente +
+    présence + condition) ÷ 4 ; arrondie.
+- **Décisions du 18 décembre** : **tout le système de cartes dans le jeu** ; **3 zones** (gauche, milieu, droite : les
+  lucarnes disparaissent) ; **gardien gratuit**, tous à 15 de note globale. Plan en 4 étapes, son test entre chaque :
+  1) règles et marché (matchs contre l'ordi et carrière) ; 2) affichage des cartes partout (marché, vestiaire,
+  avant-match, stats) ; 3) serveur (duels entre amis, nouvelle étape SQL, passage à 3 zones) ; 4) forme du moment,
+  pression (naturelle et pouvoir du gardien), armes secrètes, adversaires en cartes dans la carrière.
+- **Étape 1 (codée le 18 décembre)** : matchs contre l'ordi et carrière à 3 zones avec les cartes (`issue3`, `melange3`,
+  `cartesDuTir` dans `jeu/index.html`) ; chaque joueur du marché a sa carte ; une note globale de 12 + n vaut n étoiles,
+  donc le budget (15 crédits pour les 5 tireurs) ne change pas et les duels entre amis (5 zones, étoiles, serveur)
+  continuent comme avant jusqu'à l'étape 3. Nouveaux au marché : Enzo Chiffon (4★), Jean-Pierre Parpaing (4★, « J-P
+  Parpaing » au dos), Safet Lukolis (2★, « S. Lukolis » au dos). Carrière : cartes tirées des étoiles du club ; « tireurs
+  précis » (+2 en précision, −3 en puissance) pour les anciens spécialistes de la lucarne ; gardien vedette à 17 ; habitudes
+  revues pour 3 zones. Tant que l'étape 4 n'est pas faite, sang-froid, condition et présence ne jouent pas encore.
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
