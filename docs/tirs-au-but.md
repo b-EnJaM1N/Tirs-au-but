@@ -718,6 +718,10 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   les joueurs en grandes cartes qu'on fait défiler du doigt (maillot, nom, étoiles, phrase, 🎯 et 💥, bouton « Recruter
   (x crédits) », « Trop cher », « Déjà recruté » ou « Dans l'équipe »), avec des points pour se repérer. Gardiens : leurs
   cartes à faire défiler, sans catégories.
+- **Ouvrir la carte d'un joueur à tout moment (18 décembre)** : un bouton 🃏 à côté de chaque joueur (ma compo, compose ton
+  équipe / transferts, liste des joueurs du vestiaire), « 🃏 Voir sa carte » dans les réglages d'un joueur, et un toucher sur
+  la ligne d'un joueur dans la feuille de match et la fiche de fin (mode Avancé). La carte s'ouvre par-dessus, sans rien
+  changer (l'échange de place reste sur la ligne elle-même).
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
