@@ -697,6 +697,14 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   - pendant le match, sous la consigne : côté gauche et côté droit, précision 🎯 et puissance 💥 du tireur, détente 🧤 du
     gardien de ce côté-là ; touchée, la ligne montre les deux cartes en entier ;
   - fiche d'après-match : « Les cartes » en haut (touchables), les vrais chiffres du match restent en dessous.
+- **Suite du 18 décembre (le porteur du projet trouvait les notes peu claires pendant le tir)** :
+  - pendant le tir, plus de ligne de notes : **les chances s'affichent dans chaque case de la cage** (Gauche, Milieu,
+    Droite) : « cadré x % » (ni poteau, ni au-dessus) et « passe x % » (le ballon rentre même si le gardien a deviné),
+    détente du gardien comprise ; pas de pause ajoutée (une « marche vers le point de penalty » a été écartée) ;
+  - en mode Avancé, **7 secondes** pour choisir au lieu de 5 ;
+  - **le gardien ne change pas de niveau pour l'instant** : en mode Avancé, tous les gardiens comptent pour 15 partout
+    (le choix au marché ne change que l'apparence) ; serveur : étape 18 (`serveur/etape-18-gardien-15.sql`).
+    Exception gardée : le « gardien vedette » des clubs de carrière (17 partout), à confirmer avec lui.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
