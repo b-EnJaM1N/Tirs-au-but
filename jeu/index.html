@@ -399,9 +399,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir .pc2 { text-align: right; line-height: 1; flex: none; } .fi-tir .pc2 b { display: block; font: 800 19px var(--titre); color: var(--but); }
 .fi-tir .pc2 small { font-size: 11px; color: var(--doux); }
 .fi-tir.gk { background: rgba(47,143,70,.25); outline: 1px solid #2f8f46; }
-/* cartes des joueurs en mode Avancé : touchées, elles s'ouvrent en entier */
-.fi-tir[data-carte] { cursor: pointer; flex-wrap: wrap; } .fi-tir .carte-l { flex-basis: 100%; display: none; font-size: 12px; line-height: 1.3; color: var(--texte, #fff); padding: 4px 2px 0 32px; }
-.fi-tir.ouverte .carte-l { display: block; } .fi-tir .q .bref { color: var(--doux); font-size: 12px; letter-spacing: 0; }
+.fi-tir .q .bref { color: var(--doux); font-size: 12px; letter-spacing: 0; }
 .fi-chrono { text-align: center; margin: 4px 0 0; color: var(--doux); font-size: 14px; } .fi-chrono b { color: var(--or); font-variant-numeric: tabular-nums; }
 .zones .pz { display: block; font: 600 11px/1.2 var(--texte); font-style: normal; color: #ffe9a8; margin-top: 2px; } .zones .pz[hidden] { display: none; }
 .ff-cartes h4 { margin: 6px 0 4px; font: 700 14px var(--titre); } .ff-cartes .fi-tir { min-height: 0; margin-bottom: 4px; }
@@ -774,12 +772,14 @@ function melange3(c, g) {
 // la carte d'un joueur de l'effectif : celle du joueur recruté au marché, sinon une carte tirée de ses étoiles ;
 // pour l'instant, tous les gardiens ont 15 partout (décision du 18 décembre : le gardien ne change pas de niveau)
 const carteDe = (x, gardien) => (gardien ? GARDIEN_MOYEN : typeDe(x?.[10])?.[12] || carteNiveau(x?.[7] ?? 3));
-// une carte en bref (marché) et en clair (vestiaire), notes arrondies
+// une carte en bref (marché) et en clair (vestiaire) : seulement ce qui compte pour l'instant (décision du 18 décembre),
+// précision et puissance de chaque côté pour un tireur, détente pour un gardien (15 pour tous) ; sang-froid, condition et
+// présence restent dans les cartes, mais ne s'affichent qu'à l'étape 4, quand ils agiront
 const moy = (a, b) => Math.round((a + b) / 2);
-const carteBref = (c) => (c.length === 4 ? `🧤 ${moy(c[0], c[1])} · 👁️ ${c[2]} · 🔋 ${c[3]}` : `🎯 ${moy(c[0], c[1])} · 💥 ${moy(c[2], c[3])} · 🧊 ${c[4]} · 🔋 ${c[5]}`);
+const carteBref = (c) => (c.length === 4 ? `🧤 ${moy(c[0], c[1])}` : L(`🎯 G ${c[0]} · D ${c[1]} — 💥 G ${c[2]} · D ${c[3]}`, `🎯 L ${c[0]} · R ${c[1]} — 💥 L ${c[2]} · R ${c[3]}`));
 const carteClair = (c) => (c.length === 4
-  ? L(`Détente ${moy(c[0], c[1])} (à sa gauche ${c[0]}, à sa droite ${c[1]}) · présence ${c[2]} · condition ${c[3]} · note globale ${noteGlobale(c)}.`, `Reach ${moy(c[0], c[1])} (keeper's left ${c[0]}, keeper's right ${c[1]}) · presence ${c[2]} · fitness ${c[3]} · overall ${noteGlobale(c)}.`)
-  : L(`Précision ${moy(c[0], c[1])} (gauche ${c[0]}, droite ${c[1]}) · puissance ${moy(c[2], c[3])} (gauche ${c[2]}, droite ${c[3]}) · sang-froid ${c[4]} · condition ${c[5]} · note globale ${noteGlobale(c)}.`, `Accuracy ${moy(c[0], c[1])} (left ${c[0]}, right ${c[1]}) · power ${moy(c[2], c[3])} (left ${c[2]}, right ${c[3]}) · composure ${c[4]} · fitness ${c[5]} · overall ${noteGlobale(c)}.`));
+  ? L(`Détente ${moy(c[0], c[1])}, comme tous les gardiens pour l'instant.`, `Reach ${moy(c[0], c[1])}, like every keeper for now.`)
+  : L(`Précision : gauche ${c[0]}, droite ${c[1]} · puissance : gauche ${c[2]}, droite ${c[3]}.`, `Accuracy: left ${c[0]}, right ${c[1]} · power: left ${c[2]}, right ${c[3]}.`));
 // mes 5 tireurs alignés (dans l'ordre de passage) puis mon gardien
 const mesCartes = () => (moi?.e ? [...moi.e.o, 5].map((i) => carteDe(moi.e.j[i], i === 5)) : [...Array(5).fill(carteNiveau(3)), GARDIEN_MOYEN]);
 // les 6 cartes d'un profil de match (duels) : joueurs du marché (k), sinon tirées des étoiles
@@ -792,9 +792,8 @@ const issueDuel3 = (p, k, s, d) => (p.avance ? issue3(s, d, ...jetsFixes(p.id, k
 const avecCartes = (p) => !!(p && (p.cartes || p.avance));
 // les 6 cartes de l'équipe i (0 ou 1, place dans le duel)
 const cartesEquipe = (p, i) => (p.cartes ? p.cartes[i] : cartesProfil(p.joueurs[i]));
-// une ligne de joueur touchable : sa carte en bref, et en entier quand on la touche
-const ligneCarte = (c) => `<small class="bref">${carteBref(c)}</small>`, detailCarte = (c) => `<span class="carte-l">${carteClair(c)}</span>`;
-function ouvrirCarte(e) { const l = e.target.closest('[data-carte]'); if (!l) return false; l.classList.toggle('ouverte'); l.setAttribute('aria-expanded', l.classList.contains('ouverte')); return true; }
+// sous le nom d'un joueur : ses notes (précision et puissance, gauche et droite)
+const ligneCarte = (c) => `<small class="bref">${carteBref(c).replace(' — ', '<br>')}</small>`;
 /* Pendant le match (mode Avancé, 18 décembre) : dans chaque case de la cage, les chances du tireur de ce côté-là :
    « cadré » (ni poteau, ni au-dessus) et « passe » (le ballon rentre même si le gardien a deviné), détente du gardien comprise. */
 function carteTir(p, k) {
@@ -2725,25 +2724,24 @@ function presenterMatch(p) {
       const ligne = (n, i) => {
         const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || L('Gardien', 'Keeper') : (j.u !== 'ordi' && nomDe(q)) || L(`Tireur ${n + 1}`, `Taker ${n + 1}`);
         const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
-        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"${cartes ? ' data-carte role="button" tabindex="0" aria-expanded="false"' : ''}><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${cartes ? ligneCarte(cartes[n]) : `<i>${etoiles(n)}</i>`}</span>
-          <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span>${cartes ? detailCarte(cartes[n]) : ''}</div>`;
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${cartes ? ligneCarte(cartes[n]) : `<i>${etoiles(n)}</i>`}</span>
+          <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></div>`;
       };
       return `<div style="--c:${c}">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' }).replace('<svg', '<svg class="fi-mini"')}<h3>${echap(nomEquipe(j))}</h3>${[0, 1, 2, 3, 4, 5].map((n, k) => ligne(n, i0 + k)).join('')}</div>`;
     };
     const compos = () => {
       el.classList.add('compos');
-      el.innerHTML = `<div><div class="fi-ban"><b>${L('Feuille de match', 'Team sheet')}</b><small>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}${avecCartes(p) ? L(' · touche un joueur pour voir sa carte', ' · tap a player to see their card') : ''}</small></div>
+      el.innerHTML = `<div><div class="fi-ban"><b>${L('Feuille de match', 'Team sheet')}</b><small>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</small></div>
         <div class="fi-compos">${compo(js[0], sts[0], coul[0], 0)}${compo(js[1], sts[1], coul[1], 1)}</div>${chronoTxt()}
         <div class="fi-bas"><button class="second" data-f="retour">◂ ${L('Retour', 'Back')}</button><button data-f="go">${L('C\'est parti !', 'Let\'s go!')}</button></div></div>`;
     };
-    const fermer = () => { if (el.hidden) return; clearInterval(minuteur); el.hidden = true; el.innerHTML = ''; el.onclick = el.onkeydown = null; fini(); };
+    const fermer = () => { if (el.hidden) return; clearInterval(minuteur); el.hidden = true; el.innerHTML = ''; el.onclick = null; fini(); };
     // duel tir par tir entre amis : 1 min 30 pour se préparer, pour ne pas faire attendre l'autre en direct
     let reste = p.mode === 'ami' && !p.bloc ? 90 : 0, minuteur = null;
     function chronoTxt() { return reste ? `<p class="fi-chrono">${L('Préparation', 'Preparation')} <b id="fi-reste">${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}</b></p>` : ''; }
     if (reste) minuteur = setInterval(() => { reste--; const r = $('fi-reste'); if (r) r.textContent = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}`; if (reste <= 0) fermer(); }, 1000);
-    el.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-carte]')) { e.preventDefault(); ouvrirCarte(e); } };
     el.onclick = (e) => {
-      const b = e.target.closest('button[data-f]'); if (!b) { if (ouvrirCarte(e)) audio(); return; } audio();
+      const b = e.target.closest('button[data-f]'); if (!b) return; audio();
       ({ passer: fermer, go: fermer, compos, retour: face })[b.dataset.f]();
     };
     el.classList.toggle('anime', !calme); el.setAttribute('aria-label', L('Avant le match', 'Before the match'));
@@ -2795,10 +2793,10 @@ function ficheFin(p) {
     <h2>${gagne ? L('Victoire !', 'Victory!') : L('Défaite…', 'Defeat…')}</h2>
     <p class="ff-sous">${noms[0]} – ${noms[1]}${pris > 5 ? L(' · mort subite', ' · sudden death') : ''}</p>
     <div class="score">${b.buts[p.moi]} – ${b.buts[1 - p.moi]}${pris > 5 ? `<small>${L(`après ${pris} tirs chacun`, `after ${pris} kicks each`)}</small>` : ''}</div>
-    ${avecCartes(p) ? `<div class="ff-carte ff-cartes"><h3>${L('Les cartes', 'Player cards')}</h3><p class="doux" style="margin:0;font-size:12px">${L('Touche un joueur pour voir sa carte en entier.', 'Tap a player to see their full card.')}</p>${cotes.map((i, c) => {
+    ${avecCartes(p) ? `<div class="ff-carte ff-cartes"><h3>${L('Les cartes', 'Player cards')}</h3>${cotes.map((i, c) => {
       const cs = cartesEquipe(p, i), j = p.joueurs[i];
       return `<h4>${noms[c]}</h4>${[0, 1, 2, 3, 4, 5].map((n) => { const q = equipier(j, n === 5 ? 'g' : n), nom = (j.u !== 'ordi' && nomDe(q)) || (n === 5 ? L('Gardien', 'Keeper') : L(`Tireur ${n + 1}`, `Taker ${n + 1}`));
-        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" data-carte role="button" tabindex="0" aria-expanded="false"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${ligneCarte(cs[n])}</span>${detailCarte(cs[n])}</div>`; }).join('')}`;
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${ligneCarte(cs[n])}</span></div>`; }).join('')}`;
     }).join('')}</div>` : ''}
     <div class="ff-carte"><h3>${L('Tir par tir', 'Kick by kick')}</h3><div class="ff-tirs">${cotes.map((i, c) => `<b>${noms[c]}</b><div>${ch[c].mes.map(({ t }) => pastille(t)).join('')}</div>`).join('')}</div>
       <div class="ff-leg">${L('<span>✓ but</span><span>✕ arrêté</span><span>P poteau</span><span>↑ au-dessus</span>', '<span>✓ goal</span><span>✕ saved</span><span>P post</span><span>↑ over</span>')}</div></div>
@@ -2906,8 +2904,6 @@ function finDeMatch() {
     $('f-revanche').textContent = L('Suite de la carrière ▸', 'Back to my career ▸');
     if (p.evtCarriere) $('fin').querySelector('.score').insertAdjacentHTML('afterend', `<p class="c-evt">${p.evtCarriere}</p>`);
   }
-  $('fin').onclick = (e) => { if (ouvrirCarte(e)) audio(); };
-  $('fin').onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-carte]')) { e.preventDefault(); ouvrirCarte(e); } };
   $('f-accueil').addEventListener('click', () => accueil());
   $('f-une')?.addEventListener('click', () => voirUne(p));
   $('f-revanche').addEventListener('click', () => (p.club ? carriere() : p.mode === 'ordi' ? partieOrdi() : nouveauDuel()));

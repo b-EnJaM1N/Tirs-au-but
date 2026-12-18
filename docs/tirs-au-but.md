@@ -706,6 +706,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     (le choix au marché ne change que l'apparence) ; serveur : étape 18 (`serveur/etape-18-gardien-15.sql`),
     **collée dans Supabase le 18 décembre (« Success »)**.
     Exception gardée (il a répondu « oui ») : le « gardien vedette » des clubs de carrière (17 partout), côté ordi seulement.
+- **Cartes simplifiées (18 décembre, après un avis demandé : il garde 3 zones et les deux modes)** : on n'affiche que ce
+  qui compte aujourd'hui, **précision et puissance, gauche et droite** (« 🎯 G 16 · D 11 / 💥 G 15 · D 17 ») ; gardien :
+  « 🧤 15 » (« Détente 15, comme tous les gardiens pour l'instant ») ; plus de note globale affichée ni de carte « en
+  entier » à toucher. Sang-froid, condition et présence restent dans les données et reviendront à l'étape 4, quand ils
+  agiront. À revoir alors : le texte de Ndour (« Le sang-froid fait homme ») qui parle d'une note cachée pour l'instant.
+  Idée à tester avec lui : 5 matchs entre amis dans chaque mode pour voir lequel ils préfèrent rejouer.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
