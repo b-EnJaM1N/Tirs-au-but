@@ -645,6 +645,98 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   l'équipe actuelle (ordre de passage gardé) ; on touche un joueur pour ouvrir le marché et le remplacer, les autres gardent
   leur nom et leur apparence ; « Valider ✓ ». « Recomposer toute l'équipe » reste à côté.
 
+## Cartes de joueur (18 décembre, décision du porteur du projet ; étape 1 codée, version de test)
+- Idée du porteur du projet : remplacer les étoiles par des **cartes** avec des **notes sur 20 (de 10 à 20, sans demi-point,
+  on arrondit)**. Tireur : **précision** (gauche, droite), **puissance** (gauche, droite), **sang-froid**, **condition
+  physique** ; 3 points d'écart au plus entre la gauche et la droite. Gardien : **détente** (à sa gauche, à sa droite),
+  **présence**, **condition physique**. Mémos et cartes d'exemple sur des pages privées Claude (mémo « carte de joueur »,
+  cartes de Jean-Pierre Parpaing, Enzo Chiffon, Safet Lukolis, et la carte gardien d'Anton Brask).
+- Règles retenues :
+  - **précision** : tir sur un côté cadré (50 + 2,5 × note) % du temps (15 = 87,5 %) ; au milieu, presque toujours cadré ;
+  - **puissance** : tir deviné qui passe quand même : **10 % à 10, puis 5 % par point (16 = 40 %, 20 = 60 %)** (choix du
+    porteur du projet : « ta recommandation ») ; au milieu, seulement au-dessus de 15 (12 % au plus) ;
+  - **détente** du gardien : 3 points de moins (ou de plus) sur ce pourcentage par point au-dessus (ou au-dessous) de 15 ;
+  - **sang-froid** (sous la pression, garde ses moyens (50 + 2,5 × note) % du temps), **condition** (en forme
+    (50 + 2,5 × note) % des matchs ; pas en forme : −25 points en précision et en puissance), **présence** du gardien
+    (sang-froid du tireur −2,5 points par point au-dessus de 15) : pour l'étape 4 ;
+  - **note globale** : tireur (3 × précision + 2 × puissance + sang-froid + condition) ÷ 7 ; gardien (2 × détente +
+    présence + condition) ÷ 4 ; arrondie.
+- **Décisions du 18 décembre** : **tout le système de cartes dans le jeu** ; **3 zones** (gauche, milieu, droite : les
+  lucarnes disparaissent) ; **gardien gratuit**, tous à 15 de note globale. Plan en 4 étapes, son test entre chaque :
+  1) règles et marché (matchs contre l'ordi et carrière) ; 2) affichage des cartes partout (marché, vestiaire,
+  avant-match, stats) ; 3) serveur (duels entre amis, nouvelle étape SQL, passage à 3 zones) ; 4) forme du moment,
+  pression (naturelle et pouvoir du gardien), armes secrètes, adversaires en cartes dans la carrière.
+- **Étape 1 (codée le 18 décembre)** : matchs contre l'ordi et carrière à 3 zones avec les cartes (`issue3`, `melange3`,
+  `cartesDuTir` dans `jeu/index.html`) ; chaque joueur du marché a sa carte ; une note globale de 12 + n vaut n étoiles,
+  donc le budget (15 crédits pour les 5 tireurs) ne change pas et les duels entre amis (5 zones, étoiles, serveur)
+  continuent comme avant jusqu'à l'étape 3. Nouveaux au marché : Enzo Chiffon (4★), Jean-Pierre Parpaing (4★, « J-P
+  Parpaing » au dos), Safet Lukolis (2★, « S. Lukolis » au dos). Carrière : cartes tirées des étoiles du club ; « tireurs
+  précis » (+2 en précision, −3 en puissance) pour les anciens spécialistes de la lucarne ; gardien vedette à 17 ; habitudes
+  revues pour 3 zones. Tant que l'étape 4 n'est pas faite, sang-froid, condition et présence ne jouent pas encore.
+
+- **Décisions du 18 décembre (suite)** : **3 zones partout** (plus de 5 zones, même entre amis) et **2 modes** :
+  **Normal** (le gardien part du bon côté : arrêt ; sinon : but ; pas de niveaux) et **Cartes** (notes des joueurs, 3 zones).
+  Le mode se **choisit avant chaque match contre l'ordi** (le dernier choix est retenu) ; la **carrière** se joue toujours en
+  Cartes ; les **duels entre amis** sont en mode Normal (le mode Cartes entre amis viendra avec l'étape du serveur). L'option
+  « à armes égales » disparaît (le mode Normal la remplace). **Noms de famille seulement** pour les joueurs du marché
+  (« Varga », « Parpaing »…) ; les joueurs déjà recrutés sont renommés. **Parpaing est droitier** : précision 15/17,
+  puissance 15/17, « Son pied droit fait mal ».
+- **Suite du 18 décembre** : le mode s'appelle **« Avancé »** (et non « Cartes ») ; il se choisit aussi **pour les duels
+  entre amis** (avant chaque défi, tir par tir, en un bloc ou par codes).
+- **Serveur, étape 17** ([`serveur/etape-17-trois-zones.sql`](../serveur/etape-17-trois-zones.sql), tests
+  `tests-etape-17.sql`) : les nouveaux duels ont 3 zones ; colonne `avance` (mode choisi par celui qui lance le défi) ;
+  `tab_marche` (les cartes du marché, même liste que `MARCHE` dans le jeu : à tenir à jour ensemble), `tab_equipe` garde
+  le joueur du marché de chacun (`k`) et lui donne ses étoiles du marché, `tab_carte`, `tab_issue3` (mêmes résultats que
+  `issue3` du jeu, vérifié sur 1 036 cas), `tab_resultat` ; les duels déjà commencés à 5 zones finissent avec leurs règles.
+  Duels par codes en mode Avancé : code de version 4, résultat tiré du numéro du duel (le même sur les deux téléphones).
+  **Collée dans Supabase le 18 décembre (« Success »).** Reste : ses essais sur la version de test, puis la fusion quand il la demande.
+- **Voir les notes des joueurs (18 décembre, demande du porteur du projet, mode Avancé seulement)** :
+  - feuille de match (avant le match) : sous chaque joueur, ses notes en bref ; on le touche pour voir sa carte en entier ;
+  - **1 min 30 de préparation** au plus dans un duel tir par tir entre amis (pour ne pas faire partir l'autre en direct) :
+    le compte à rebours s'affiche, puis le match démarre tout seul ; pas de limite contre l'ordi ;
+  - pendant le match, sous la consigne : côté gauche et côté droit, précision 🎯 et puissance 💥 du tireur, détente 🧤 du
+    gardien de ce côté-là ; touchée, la ligne montre les deux cartes en entier ;
+  - fiche d'après-match : « Les cartes » en haut (touchables), les vrais chiffres du match restent en dessous.
+- **Suite du 18 décembre (le porteur du projet trouvait les notes peu claires pendant le tir)** :
+  - pendant le tir, plus de ligne de notes : **les chances s'affichent dans chaque case de la cage** (Gauche, Milieu,
+    Droite) : « cadré x % » (ni poteau, ni au-dessus) et « passe x % » (le ballon rentre même si le gardien a deviné),
+    détente du gardien comprise ; pas de pause ajoutée (une « marche vers le point de penalty » a été écartée) ;
+  - en mode Avancé, **7 secondes** pour choisir au lieu de 5 ;
+  - **le gardien ne change pas de niveau pour l'instant** : en mode Avancé, tous les gardiens comptent pour 15 partout
+    (le choix au marché ne change que l'apparence) ; serveur : étape 18 (`serveur/etape-18-gardien-15.sql`),
+    **collée dans Supabase le 18 décembre (« Success »)**.
+    Exception gardée (il a répondu « oui ») : le « gardien vedette » des clubs de carrière (17 partout), côté ordi seulement.
+- **Cartes simplifiées (18 décembre, après un avis demandé : il garde 3 zones et les deux modes)** : on n'affiche que ce
+  qui compte aujourd'hui, **précision et puissance, gauche et droite** (« 🎯 G 16 · D 11 / 💥 G 15 · D 17 ») ; gardien :
+  « 🧤 15 » (« Détente 15, comme tous les gardiens pour l'instant ») ; plus de note globale affichée ni de carte « en
+  entier » à toucher. Sang-froid, condition et présence restent dans les données et reviendront à l'étape 4, quand ils
+  agiront. À revoir alors : le texte de Ndour (« Le sang-froid fait homme ») qui parle d'une note cachée pour l'instant.
+  Idée à tester avec lui : 5 matchs entre amis dans chaque mode pour voir lequel ils préfèrent rejouer.
+- **Marché en catégories et en cartes (18 décembre, validé)** : tireurs triés par note, en 3 catégories repliables
+  (« Les stars » 4 et 5 ★, « Les confirmés » 3 ★, « Les espoirs » 1 et 2 ★ ; Stars / Regulars / Prospects), une seule
+  ouverte à la fois (d'office : celle du joueur actuel, sinon la meilleure qu'on peut se payer, entourée en or) ; dedans,
+  les joueurs en grandes cartes qu'on fait défiler du doigt (maillot, nom, étoiles, phrase, 🎯 et 💥, bouton « Recruter
+  (x crédits) », « Trop cher », « Déjà recruté » ou « Dans l'équipe »), avec des points pour se repérer. Gardiens : leurs
+  cartes à faire défiler, sans catégories.
+- **Ouvrir la carte d'un joueur à tout moment (18 décembre)** : un bouton 🃏 à côté de chaque joueur (ma compo, compose ton
+  équipe / transferts, liste des joueurs du vestiaire), « 🃏 Voir sa carte » dans les réglages d'un joueur, et un toucher sur
+  la ligne d'un joueur dans la feuille de match et la fiche de fin (mode Avancé). La carte s'ouvre par-dessus, sans rien
+  changer (l'échange de place reste sur la ligne elle-même).
+- **18 décembre, fin de journée** : il a demandé la fusion (version officielle) de tout le système cartes / 3 zones / modes
+  Normal et Avancé, mais **il reste en réflexion** sur le fait de garder ou non ce système de cartes et de niveaux. Ne rien
+  construire de plus dessus (étape 4, etc.) sans son accord ; lui redemander où il en est.
+- **18 décembre, décision suivante : nouveau mode Avancé (les cartes sont mises de côté, pas supprimées)** :
+  - le **mode Normal reste tel quel** (3 zones, bon côté = arrêt, sinon but) ;
+  - le **mode Avancé change** : le tireur a **5 choix** (bas gauche, milieu, bas droite, lucarne gauche, lucarne droite ;
+    la lucarne est le tir risqué) ; le **gardien a 3 choix** (gauche, milieu, droite ; plonger d'un côté couvre le bas et
+    la lucarne de ce côté) et il a **le même niveau pour tous** ;
+  - joueurs de **1 à 3 ★** : ★ ni précis ni puissant (rate le plus, surtout en lucarne) ; ★★ précis **ou** puissant
+    (**profil fixe**, écrit au marché) ; ★★★ précis et puissant ; **10 crédits** pour les 5 tireurs ; **plus de remplaçants** ;
+  - précision = risque de rater (peu en bas, beaucoup plus en lucarne) ; puissance = chance qu'une lucarne passe quand le
+    gardien a deviné le côté ; un tir en bas deviné est arrêté (proposition, chiffres à valider dans un mémo) ;
+  - il a demandé la **fusion** des cartes en attendant (la version officielle était cassée en ligne : le serveur, passé à
+    l'étape 17, crée les duels à 3 zones alors que l'ancienne version officielle tirait encore dans les lucarnes).
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).

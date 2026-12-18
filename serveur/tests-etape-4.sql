@@ -7,6 +7,9 @@ begin perform set_config('request.jwt.claim.sub', uid, false); execute format('s
 create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
 begin if not coalesce(c, false) then raise exception 'ÉCHEC : %', m; end if; raise notice 'ok : %', m; end $$;
 reset role;
+-- ces tests (et ceux des étapes 5 à 16) jouent des duels à 5 zones : depuis l'étape 17, les nouveaux duels en ont 3
+-- (remis par tests-etape-17.sql)
+alter table public.duels alter column zones set default 5;
 -- les règles, une par une (mêmes cas que dans le jeu)
 select pg_temp.ok(tab_issue(1, 1, .9, .9) = 'a' and tab_issue(1, 0, .5, .01) = 'b' and tab_issue(1, 3, .5, .01) = 'b', 'milieu');
 select pg_temp.ok(tab_issue(0, 0, .5, .9) = 'a' and tab_issue(0, 3, .5, .2) = 'b' and tab_issue(0, 3, .5, .5) = 'b'
