@@ -403,9 +403,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir[data-carte] { cursor: pointer; flex-wrap: wrap; } .fi-tir .carte-l { flex-basis: 100%; display: none; font-size: 12px; line-height: 1.3; color: var(--texte, #fff); padding: 4px 2px 0 32px; }
 .fi-tir.ouverte .carte-l { display: block; } .fi-tir .q .bref { color: var(--doux); font-size: 12px; letter-spacing: 0; }
 .fi-chrono { text-align: center; margin: 4px 0 0; color: var(--doux); font-size: 14px; } .fi-chrono b { color: var(--or); font-variant-numeric: tabular-nums; }
-.carte-tir { display: block; margin: -6px auto 0; max-width: 100%; background: rgba(255,255,255,.07); border: 0; border-radius: 10px; color: inherit; font: 14px var(--texte); padding: 5px 10px; text-align: center; }
-.carte-tir .ct-l { display: flex; justify-content: center; gap: 6px 16px; flex-wrap: wrap; } .carte-tir .ct-l span { white-space: nowrap; } .carte-tir .ct-l b { font-weight: 600; color: var(--doux); }
-.carte-tir small { display: block; color: var(--doux); font-size: 12px; line-height: 1.3; margin-top: 3px; text-align: left; }
+.zones .pz { display: block; font: 600 11px/1.2 var(--texte); font-style: normal; color: #ffe9a8; margin-top: 2px; } .zones .pz[hidden] { display: none; }
 .ff-cartes h4 { margin: 6px 0 4px; font: 700 14px var(--titre); } .ff-cartes .fi-tir { min-height: 0; margin-bottom: 4px; }
 .compo h4 { margin: 14px 0 6px; font: 600 12px var(--texte); color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
 .compo button.fi-tir { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -594,7 +592,6 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   </div>
   <div class="tableau" id="tableau"></div>
   <p class="consigne" id="consigne" aria-live="polite"></p>
-  <button class="carte-tir" id="carte-tir" hidden></button>
   <div class="scene" id="scene">
     <div class="camera" id="camera">
     <div class="decor" id="decor"></div>
@@ -774,8 +771,9 @@ function melange3(c, g) {
   }
   return { tir: [0, 1, 0], plongeon: [0, 1, 0], v: x[1] };
 }
-// la carte d'un joueur de l'effectif : celle du joueur recruté au marché, sinon une carte tirée de ses étoiles
-const carteDe = (x, gardien) => typeDe(x?.[10])?.[12] || (gardien ? GARDIEN_MOYEN : carteNiveau(x?.[7] ?? 3));
+// la carte d'un joueur de l'effectif : celle du joueur recruté au marché, sinon une carte tirée de ses étoiles ;
+// pour l'instant, tous les gardiens ont 15 partout (décision du 18 décembre : le gardien ne change pas de niveau)
+const carteDe = (x, gardien) => (gardien ? GARDIEN_MOYEN : typeDe(x?.[10])?.[12] || carteNiveau(x?.[7] ?? 3));
 // une carte en bref (marché) et en clair (vestiaire), notes arrondies
 const moy = (a, b) => Math.round((a + b) / 2);
 const carteBref = (c) => (c.length === 4 ? `🧤 ${moy(c[0], c[1])} · 👁️ ${c[2]} · 🔋 ${c[3]}` : `🎯 ${moy(c[0], c[1])} · 💥 ${moy(c[2], c[3])} · 🧊 ${c[4]} · 🔋 ${c[5]}`);
@@ -797,24 +795,17 @@ const cartesEquipe = (p, i) => (p.cartes ? p.cartes[i] : cartesProfil(p.joueurs[
 // une ligne de joueur touchable : sa carte en bref, et en entier quand on la touche
 const ligneCarte = (c) => `<small class="bref">${carteBref(c)}</small>`, detailCarte = (c) => `<span class="carte-l">${carteClair(c)}</span>`;
 function ouvrirCarte(e) { const l = e.target.closest('[data-carte]'); if (!l) return false; l.classList.toggle('ouverte'); l.setAttribute('aria-expanded', l.classList.contains('ouverte')); return true; }
-/* Pendant le match (mode Avancé) : sous la consigne, les notes utiles pour ce tir, côté par côté (précision et puissance
-   du tireur, détente du gardien de ce côté-là) ; touchées, les deux cartes en entier. */
+/* Pendant le match (mode Avancé, 18 décembre) : dans chaque case de la cage, les chances du tireur de ce côté-là :
+   « cadré » (ni poteau, ni au-dessus) et « passe » (le ballon rentre même si le gardien a deviné), détente du gardien comprise. */
 function carteTir(p, k) {
-  const b = $('carte-tir'); if (!b) return;
-  b.classList.remove('ouverte');
-  if (!avecCartes(p) || k == null || !p.joueurs[k % 2]) { b.hidden = true; return; }
-  const [c, g] = cartesDuTir(p, k), gk = !!p.joueurs[1 - (k % 2)];
-  const cote = (nom, pr, pu, det) => `<span><b>${nom}</b> 🎯${pr} 💥${pu}${gk ? ` 🧤${det}` : ''}</span>`;
-  const bref = `<span class="ct-l">${cote(L('Gauche', 'Left'), c[0], c[2], g[1])}${cote(L('Droite', 'Right'), c[1], c[3], g[0])}</span>`;
-  const [t, gd] = acteurs(p, k), nt = p.joueurs[k % 2].u === 'ordi' ? '' : nomDe(t), ng = gk && p.joueurs[1 - (k % 2)].u !== 'ordi' ? nomDe(gd) : '';
-  b.innerHTML = bref;
-  b.onclick = () => {
-    const ouvert = b.classList.toggle('ouverte'); audio();
-    b.innerHTML = bref + (ouvert ? `<small>🎯 ${L('précision', 'accuracy')} · 💥 ${L('puissance', 'power')}${gk ? ` · 🧤 ${L('détente du gardien de ce côté', 'keeper\'s reach on that side')}` : ''}</small>
-      <small><b>${echap(nt || L('Le tireur', 'The taker'))}</b>${L(' : ', ': ')}${carteClair(c)}</small>${gk ? `<small><b>${echap(ng || L('Le gardien', 'The keeper'))}</b>${L(' : ', ': ')}${carteClair(g)}</small>` : ''}` : '');
-  };
-  b.setAttribute('aria-label', L('Notes du tir : touche pour voir les cartes en entier', 'Kick ratings: tap to see the full cards'));
-  b.hidden = false;
+  const cases = [0, 1, 2].map((z) => $('zones').querySelector(`[data-z="${z}"] ${z === 1 ? 'span' : '.l3'}`));
+  const montrer = avecCartes(p) && k != null && p.joueurs[k % 2];
+  const ch = montrer ? chancesZones(...cartesDuTir(p, k)) : null;
+  cases.forEach((c, z) => {
+    let e = c.querySelector('.pz'); if (!e) { e = document.createElement('em'); e.className = 'pz'; c.append(e); }
+    e.hidden = !ch;
+    if (ch) e.innerHTML = `${L('cadré', 'on target')} ${Math.round(ch.x[z] * 100)}${L(' %', '%')}<br>${L('passe', 'beats keeper')} ${Math.round(ch.pass[z] * 100)}${L(' %', '%')}`;
+  });
 }
 // placer les joueurs du tir n° k, avec leurs notes en mode Avancé
 function placerTir(p, k, gardienParDefaut) { placer(...acteurs(p, k, gardienParDefaut)); carteTir(p, k); }
@@ -2037,11 +2028,11 @@ function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessiner
     const m = { ...(gardien ? maillotGardien(m0) : maillotSur(m0)), num: x[9] ?? (gardien ? 1 : place + 2) };
     return `<button class="fi-tir marche${ici ? ' pris' : ''}" data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>
       ${svgMaillot(m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
-      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}<br>${carteBref(t[12])}</small>${gardien ? '' : `<i>${'★'.repeat(t[2])}</i>`}</span>
+      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}<br>${carteBref(gardien ? GARDIEN_MOYEN : t[12])}</small>${gardien ? '' : `<i>${'★'.repeat(t[2])}</i>`}</span>
       <span class="pc2"><small>${ici ? L('dans l\'équipe', 'in the team') : pris ? L('déjà recruté', 'already signed') : cher ? L('trop cher', 'too expensive') : gardien ? L('gratuit', 'free') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`)}</small></span></button>`;
   };
   ouvrirFicheSeule(`<div class="compo"><div class="fi-ban"><b>${gardien ? L('Recruter un gardien', 'Sign a keeper') : L('Recruter un joueur', 'Sign a player')}</b>
-    <small>${gardien ? L('Gardiens gratuits : tous ont 15 de note globale, avec leurs points forts', 'Free keepers: all rated 15 overall, each with their strengths') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
+    <small>${gardien ? L('Gardiens gratuits : tous ont 15 de note globale', 'Free keepers: all rated 15 overall') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
     ${liste.map(ligne).join('')}<div class="fi-bas"><button class="second" data-t="">◂ ${L('Retour', 'Back')}</button></div></div>`,
   null, L('Le marché', 'The market'), (b, fermer) => {
     const t = typeDe(b.dataset.t); fermer();
@@ -2176,8 +2167,8 @@ function secousse(force) {
 }
 function zonesActives(oui) { $('zones').classList.toggle('trois', partie?.zones === 3); $('zones').classList.toggle('actives', oui); $('zones').classList.toggle('attention', oui); }
 let choixEnAttente = null;
-/* Compte à rebours : 5 secondes pour choisir ; trop tard = zone tirée au hasard. */
-const DELAI = 5;
+/* Compte à rebours : 5 secondes pour choisir (7 en mode Avancé) ; trop tard = zone tirée au hasard. */
+const DELAI = 5, DELAI_AVANCE = 7;
 let chrono = null;
 function arreterChrono() { clearInterval(chrono); chrono = null; $('chrono').hidden = true; $('chrono').getAnimations({ subtree: true }).forEach((x) => x.cancel()); }
 function choisir(z) {
@@ -2189,9 +2180,10 @@ function choisir(z) {
 let pointChoisi = null;
 const choisirZone = () => new Promise((r) => {
   zonesActives(true); choixEnAttente = r; pointChoisi = null;
-  let reste = DELAI; const c = $('chrono'), chiffre = c.querySelector('b');
+  const delai = avecCartes(partie) ? DELAI_AVANCE : DELAI; // mode Avancé : 2 secondes de plus pour lire les chances
+  let reste = delai; const c = $('chrono'), chiffre = c.querySelector('b');
   c.hidden = false; c.classList.remove('urgent'); chiffre.textContent = reste;
-  c.querySelector('i').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: DELAI * 1000, easing: 'linear', fill: 'forwards' });
+  c.querySelector('i').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: delai * 1000, easing: 'linear', fill: 'forwards' });
   tic(false);
   chrono = setInterval(async () => {
     reste--;
@@ -2898,14 +2890,14 @@ function voirUne(p) {
 }
 function ouvrirMatch(titre) {
   montrer('match'); $('j-mode').textContent = titre;
-  $('envoi').hidden = true; $('fin').hidden = true; $('fiche').hidden = true; $('scene').hidden = false; $('carte-tir').hidden = true; $('match').append($('envoi'));
+  $('envoi').hidden = true; $('fin').hidden = true; $('fiche').hidden = true; $('scene').hidden = false; carteTir(null); $('match').append($('envoi'));
   placer(...acteurs(partie, partie.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
   tableau();
 }
 
 function finDeMatch() {
   const p = partie, gagne = bilan(p.tirs).gagnant === p.moi;
-  consigne(''); $('carte-tir').hidden = true; sifflet(); setTimeout(sifflet, 380);
+  consigne(''); carteTir(null); sifflet(); setTimeout(sifflet, 380);
   if (gagne) { clameur(); vibrer([60, 60, 120]); }
   if (p.club) matchCarriere(p);
   $('fin').hidden = false; $('fin').classList.add('fiche-fin'); $('fin').innerHTML = ficheFin(p); $('fin').scrollTop = 0;
