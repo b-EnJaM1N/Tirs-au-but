@@ -393,6 +393,19 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .draft-l { display: flex; gap: 6px; align-items: stretch; } .draft-l .fi-tir { flex: 1; min-width: 0; } .draft-l .retirer { flex: 0 0 48px; margin-bottom: 6px; padding: 0; font-size: 18px; }
 .fi-tir.vide { box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); background: transparent; } .fi-tir.vide .q b { color: var(--or); }
 .fi-tir .q small { display: block; color: var(--doux); font-size: 12px; line-height: 1.15; }
+.mc-cat { background: var(--panneau); border-radius: 14px; margin-bottom: 8px; overflow: hidden; } .mc-cat.abordable { box-shadow: inset 0 0 0 2px var(--or); }
+.mc-tete { width: 100%; display: flex; align-items: baseline; gap: 8px; background: transparent; border: 0; color: inherit; padding: 12px 14px; text-align: left; font: inherit; cursor: pointer; }
+.mc-tete b { font: 700 18px var(--titre); } .mc-tete small { flex: 1; color: var(--doux); font-size: 13px; } .mc-tete span { transition: transform .2s; }
+.mc-cat.ouverte .mc-tete span { transform: rotate(180deg); } .mc-cat:not(.ouverte) .mc-corps { display: none; } .mc-corps { padding-bottom: 10px; }
+.mc-defile { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 14px 8px; scroll-padding: 0 14px; scrollbar-width: none; } .mc-defile::-webkit-scrollbar { display: none; }
+.mc { flex: 0 0 78%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px 12px;
+  border-radius: 16px; background: linear-gradient(160deg, rgba(255,200,61,.22), rgba(255,255,255,.04) 55%); box-shadow: inset 0 0 0 1px rgba(255,200,61,.45); }
+.mc.gk { background: linear-gradient(160deg, rgba(47,143,70,.35), rgba(255,255,255,.04) 55%); box-shadow: inset 0 0 0 1px #2f8f46; } .mc.ici { box-shadow: inset 0 0 0 3px var(--or); }
+.mc-mai svg { width: 92px; height: auto; } .mc-nom { font: 800 24px/1 var(--titre); text-transform: uppercase; letter-spacing: .03em; }
+.mc-et { font-style: normal; color: var(--or); letter-spacing: 1px; } .mc-et span { opacity: .25; } .mc-txt { color: var(--doux); min-height: 2.4em; font-size: 13px; line-height: 1.2; }
+.mc-notes { display: flex; flex-direction: column; gap: 2px; font: 600 15px var(--texte); margin: 4px 0 6px; } .mc button { width: 100%; }
+.mc-pts { display: flex; justify-content: center; gap: 6px; } .mc-pts i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); } .mc-pts i.vu { background: var(--or); }
+.marche-c > .fi-tir.gk { display: none; }
 .fi-tir.marche .q small { color: var(--doux, #aab); font-size: 12px; line-height: 1.15; } .fi-tir.marche:disabled { opacity: .45; } .fi-tir.marche.pris { opacity: 1; outline: 2px solid var(--or); }
 .niv-fixe { color: var(--or); font-size: 22px; letter-spacing: 2px; } .niv-fixe span { opacity: .25; } #j-recrue .recrue { display: block; margin: 0 0 8px; } #j-recrue button { width: 100%; }
 .fi-tir .q i { font-style: normal; color: var(--or); font-size: 12px; letter-spacing: -1px; }
@@ -2021,23 +2034,46 @@ function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessiner
   const gardien = place === 5, x = e.j[place] || [], aligne = e.o.includes(place);
   const autres = e.o.filter((i) => i !== place);
   const libres = BUDGET - autres.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 1), 0), deja = new Set(e.j.map((y) => y?.[10]).filter(Boolean));
-  const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => b[2] - a[2]);
-  const ligne = (t) => {
-    const ici = x[10] === t[0], pris = !ici && deja.has(t[0]), cher = aligne && t[2] > libres;
-    const m = { ...(gardien ? maillotGardien(m0) : maillotSur(m0)), num: x[9] ?? (gardien ? 1 : place + 2) };
-    return `<button class="fi-tir marche${ici ? ' pris' : ''}" data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>
-      ${svgMaillot(m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
-      <span class="q"><b>${echap(t[1])}</b><small>${echap(L(t[4], t[5]))}<br>${carteBref(gardien ? GARDIEN_MOYEN : t[12])}</small>${gardien ? '' : `<i>${'★'.repeat(t[2])}</i>`}</span>
-      <span class="pc2"><small>${ici ? L('dans l\'équipe', 'in the team') : pris ? L('déjà recruté', 'already signed') : cher ? L('trop cher', 'too expensive') : gardien ? L('gratuit', 'free') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`)}</small></span></button>`;
+  // tri par note (puis étoiles) ; 3 catégories pour les tireurs (18 décembre) : stars (4-5★), confirmés (3★), espoirs (1-2★)
+  const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => b[2] - a[2] || noteGlobale(b[12]) - noteGlobale(a[12]) || a[1].localeCompare(b[1]));
+  const etat = (t) => { const ici = x[10] === t[0], pris = !ici && deja.has(t[0]), cher = aligne && t[2] > libres; return { ici, pris, cher, ok: !ici && !pris && !cher }; };
+  const carte = (t) => {
+    const { ici, pris, cher } = etat(t), m = { ...(gardien ? maillotGardien(m0) : maillotSur(m0)), num: x[9] ?? (gardien ? 1 : place + 2) };
+    const prix = gardien ? L('gratuit', 'free') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`);
+    return `<div class="mc${ici ? ' ici' : ''}${gardien ? ' gk' : ''}" role="group" aria-label="${echap(t[1])}">
+      <div class="mc-mai">${svgMaillot(m, { dos: true, nom: '' })}</div><b class="mc-nom">${echap(t[1])}</b>${gardien ? '' : `<i class="mc-et">${'★'.repeat(t[2])}<span>${'★'.repeat(5 - t[2])}</span></i>`}
+      <small class="mc-txt">${echap(L(t[4], t[5]))}</small><div class="mc-notes">${carteBref(gardien ? GARDIEN_MOYEN : t[12]).split(' — ').map((n) => `<span>${n}</span>`).join('')}</div>
+      <button data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>${ici ? L('Dans l\'équipe', 'In the team') : pris ? L('Déjà recruté', 'Already signed') : cher ? L(`Trop cher (${prix})`, `Too expensive (${prix})`) : L(`Recruter (${prix})`, `Sign (${prix})`)}</button></div>`;
   };
-  ouvrirFicheSeule(`<div class="compo"><div class="fi-ban"><b>${gardien ? L('Recruter un gardien', 'Sign a keeper') : L('Recruter un joueur', 'Sign a player')}</b>
+  const carrousel = (l) => `<div class="mc-defile">${l.map(carte).join('')}</div><div class="mc-pts" aria-hidden="true">${l.map((_, k) => `<i${k ? '' : ' class="vu"'}></i>`).join('')}</div>`;
+  const CATS = [[L('Les stars', 'Stars'), L('4 et 5 ★', '4–5 ★'), (n) => n >= 4], [L('Les confirmés', 'Regulars'), '3 ★', (n) => n === 3], [L('Les espoirs', 'Prospects'), L('1 et 2 ★', '1–2 ★'), (n) => n <= 2]]
+    .map(([nom, et, f]) => ({ nom, et, l: liste.filter((t) => f(t[2])) }));
+  // ouverte d'office : celle du joueur actuel, sinon la meilleure qu'on peut se payer
+  const ouverte = gardien ? -1 : Math.max(0, CATS.findIndex((c) => c.l.some((t) => t[0] === x[10])) >= 0 ? CATS.findIndex((c) => c.l.some((t) => t[0] === x[10])) : CATS.findIndex((c) => c.l.some((t) => etat(t).ok)));
+  const abordable = CATS.findIndex((c) => c.l.some((t) => etat(t).ok));
+  const cats = gardien ? carrousel(liste) : CATS.map((c, k) => `<section class="mc-cat${k === ouverte ? ' ouverte' : ''}${k === abordable ? ' abordable' : ''}">
+      <button class="mc-tete" data-cat="${k}" aria-expanded="${k === ouverte}"><b>${c.nom}</b><small>${c.et} · ${L(`${c.l.length} joueurs`, `${c.l.length} players`)}${c.l.some((t) => etat(t).ok) ? '' : L(' · trop chers', ' · too expensive')}</small><span aria-hidden="true">▾</span></button>
+      <div class="mc-corps">${carrousel(c.l)}</div></section>`).join('');
+  ouvrirFicheSeule(`<div class="compo marche-c"><div class="fi-ban"><b>${gardien ? L('Recruter un gardien', 'Sign a keeper') : L('Recruter un joueur', 'Sign a player')}</b>
     <small>${gardien ? L('Gardiens gratuits : tous ont 15 de note globale', 'Free keepers: all rated 15 overall') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
-    ${liste.map(ligne).join('')}<div class="fi-bas"><button class="second" data-t="">◂ ${L('Retour', 'Back')}</button></div></div>`,
-  null, L('Le marché', 'The market'), (b, fermer) => {
+    ${cats}<div class="fi-bas"><button class="second" data-t="">◂ ${L('Retour', 'Back')}</button></div></div>`,
+  null, L('Le marché', 'The market'), (b, fermer, el) => {
+    if (b.dataset.cat !== undefined) { // une catégorie à la fois
+      el.querySelectorAll('.mc-cat').forEach((c, k) => { const o = k === Number(b.dataset.cat) && !c.classList.contains('ouverte'); c.classList.toggle('ouverte', o); c.querySelector('.mc-tete').setAttribute('aria-expanded', o); });
+      return;
+    }
+    if (b.dataset.t === undefined) return;
     const t = typeDe(b.dataset.t); fermer();
     if (t) e.j[place] = recrue(t, place, x[9]);
     apres();
   });
+  // les petits points sous les cartes suivent le défilement
+  $('fiche').querySelectorAll('.mc-defile').forEach((d) => d.addEventListener('scroll', () => {
+    const k = Math.round(d.scrollLeft / (d.firstElementChild.offsetWidth + 10));
+    d.nextElementSibling.querySelectorAll('i').forEach((p, n) => p.classList.toggle('vu', n === k));
+  }, { passive: true }));
+  // le joueur actuel est montré d'abord
+  const ici = $('fiche').querySelector('.mc.ici'); if (ici) { const d = ici.parentNode; d.scrollLeft = ici.offsetLeft - d.offsetLeft - (d.clientWidth - ici.offsetWidth) / 2; }
 }
 
 /* Composer son équipe après le premier match (demande du 17 décembre) : le nouveau joueur joue d'abord avec l'équipe
