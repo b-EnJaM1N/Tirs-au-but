@@ -725,6 +725,17 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
 - **18 décembre, fin de journée** : il a demandé la fusion (version officielle) de tout le système cartes / 3 zones / modes
   Normal et Avancé, mais **il reste en réflexion** sur le fait de garder ou non ce système de cartes et de niveaux. Ne rien
   construire de plus dessus (étape 4, etc.) sans son accord ; lui redemander où il en est.
+- **18 décembre, décision suivante : nouveau mode Avancé (les cartes sont mises de côté, pas supprimées)** :
+  - le **mode Normal reste tel quel** (3 zones, bon côté = arrêt, sinon but) ;
+  - le **mode Avancé change** : le tireur a **5 choix** (bas gauche, milieu, bas droite, lucarne gauche, lucarne droite ;
+    la lucarne est le tir risqué) ; le **gardien a 3 choix** (gauche, milieu, droite ; plonger d'un côté couvre le bas et
+    la lucarne de ce côté) et il a **le même niveau pour tous** ;
+  - joueurs de **1 à 3 ★** : ★ ni précis ni puissant (rate le plus, surtout en lucarne) ; ★★ précis **ou** puissant
+    (**profil fixe**, écrit au marché) ; ★★★ précis et puissant ; **10 crédits** pour les 5 tireurs ; **plus de remplaçants** ;
+  - précision = risque de rater (peu en bas, beaucoup plus en lucarne) ; puissance = chance qu'une lucarne passe quand le
+    gardien a deviné le côté ; un tir en bas deviné est arrêté (proposition, chiffres à valider dans un mémo) ;
+  - il a demandé la **fusion** des cartes en attendant (la version officielle était cassée en ligne : le serveur, passé à
+    l'étape 17, crée les duels à 3 zones alors que l'ancienne version officielle tirait encore dans les lucarnes).
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
