@@ -689,6 +689,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   le joueur du marché de chacun (`k`) et lui donne ses étoiles du marché, `tab_carte`, `tab_issue3` (mêmes résultats que
   `issue3` du jeu, vérifié sur 1 036 cas), `tab_resultat` ; les duels déjà commencés à 5 zones finissent avec leurs règles.
   Duels par codes en mode Avancé : code de version 4, résultat tiré du numéro du duel (le même sur les deux téléphones).
+  **Collée dans Supabase le 18 décembre (« Success »).** Reste : ses essais sur la version de test, puis la fusion quand il la demande.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
