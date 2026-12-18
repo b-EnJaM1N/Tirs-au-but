@@ -722,6 +722,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   équipe / transferts, liste des joueurs du vestiaire), « 🃏 Voir sa carte » dans les réglages d'un joueur, et un toucher sur
   la ligne d'un joueur dans la feuille de match et la fiche de fin (mode Avancé). La carte s'ouvre par-dessus, sans rien
   changer (l'échange de place reste sur la ligne elle-même).
+- **18 décembre, fin de journée** : il a demandé la fusion (version officielle) de tout le système cartes / 3 zones / modes
+  Normal et Avancé, mais **il reste en réflexion** sur le fait de garder ou non ce système de cartes et de niveaux. Ne rien
+  construire de plus dessus (étape 4, etc.) sans son accord ; lui redemander où il en est.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
