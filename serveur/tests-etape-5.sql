@@ -11,12 +11,12 @@ select pg_temp.ok(tab_issue(3, 0, .2, .9, 1, 3) = 'h' and tab_issue(3, 0, .2, .9
 select pg_temp.ok(tab_issue(3, 3, .9, .5, 3, 5) = 'a' and tab_issue(3, 3, .9, .6, 3, 3) = 'b' and tab_issue(3, 3, .9, .6, 3, 1) = 'b', 'gardien : lucarne arrêtée 55 % (même niveau pour tous depuis l''étape 16)');
 select pg_temp.ok(tab_issue(0, 3, .5, .01, 3, 5) = 'b', 'gardien : tir en bas, plongé en haut du même côté (but depuis l''étape 6)');
 select pg_temp.ok(tab_issue(3, 3, .9, .5) = tab_issue(3, 3, .9, .5, 3, 3), 'sans niveaux : niveau 3');
-select pg_temp.ok(tab_profil('{"e":{"n":"X","j":[["",1,1,0,0,0,0,5],["",1,1,0,0,0,0,4],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2]]}}')
-  #>> '{e,j,0,7}' = '5', '15 points pour les tireurs : niveaux gardés (depuis l''étape 16)');
+select pg_temp.ok(tab_profil('{"e":{"n":"X","j":[["",1,1,0,0,0,0,3],["",1,1,0,0,0,0,3],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,1],["",1,1,0,0,0,0,1],["",1,1,0,0,0,0,2]]}}')
+  #>> '{e,j,0,7}' = '3', '10 crédits pour les tireurs : niveaux gardés (depuis l''étape 19)');
 select pg_temp.ok(tab_profil('{"e":{"n":"X","j":[["",1,1,0,0,0,0,5],["",1,1,0,0,0,0,5],["",1,1,0,0,0,0,5],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2],["",1,1,0,0,0,0,2]]}}')
-  #>> '{e,j,0,7}' = '3', 'trop de points : tout le monde à 3');
+  #>> '{e,j,0,7}' = '2', 'trop de points : les tireurs à 2 (depuis l''étape 19)');
 select pg_temp.ok(tab_profil('{"e":{"n":"X","j":[["",1,1,0,0,0,0,0],["",1,1,0,0,0,0],[],[],[],[]]}}') #>> '{e,j,0,7}' = '1'
-  and tab_profil('{"e":{"n":"X","j":[["",1,1,0,0,0,0,0],["",1,1,0,0,0,0],[],[],[],[]]}}') #>> '{e,j,1,7}' = '3', 'niveau 0 → 1, absent → 3');
+  and tab_profil('{"e":{"n":"X","j":[["",1,1,0,0,0,0,0],["",1,1,0,0,0,0],[],[],[],[]]}}') #>> '{e,j,1,7}' = '2', 'niveau 0 → 1, absent → 2 (depuis l''étape 19)');
 select pg_temp.ok(tab_niveau('{"e":{"j":[[],[],[],[],[],["",1,1,0,0,0,0,4]]}}', 5) = 4 and tab_niveau('{}', 2) = 3, 'niveau lu dans le profil');
 create temp table w5 (k text primary key, j jsonb); grant all on w5 to authenticated;
 select pg_temp.qui('88888888-8888-8888-8888-888888888888');

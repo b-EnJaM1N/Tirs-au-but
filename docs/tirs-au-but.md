@@ -736,6 +736,19 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     gardien a deviné le côté ; un tir en bas deviné est arrêté (proposition, chiffres à valider dans un mémo) ;
   - il a demandé la **fusion** des cartes en attendant (la version officielle était cassée en ligne : le serveur, passé à
     l'étape 17, crée les duels à 3 zones alors que l'ancienne version officielle tirait encore dans les lucarnes).
+  - **Chiffres validés (18 décembre, mémo « Mode Avancé : 5 tirs, 3 niveaux »)** : rate (précis) bas 3 %, milieu 2 %,
+    lucarne 15 % ; (pas précis) 10 %, 6 %, 25 % ; lucarne devinée qui passe quand même : 75 % si puissant, sinon 15 % ; bas ou
+    milieu deviné : arrêté. Réussite à l'équilibre : ★ 61 %, ★★ précis 65 %, ★★ puissant 68 %, ★★★ 77 %.
+  - **Marché validé** : ★★★ Varga, Barka, Ferraz ; ★★ précis Holm, Tanabe, Chiffon, Ndour, Visser, Kessler ; ★★ puissant
+    Parpaing, Lukolis, Costa, Ferrand, Ortega ; ★ les 10 autres ; catégories « Les stars », « Les confirmés », « Les espoirs » ;
+    6 gardiens gratuits, tous égaux. L'ordi simple : cinq ★★ (précis, puissant en alternance).
+  - **Codé le 18 décembre (version de test)** : moteur `issue5` / `melange5` ; équipe de départ cinq ★★ (10 crédits) ;
+    plan « en un bloc » avec 5 cases de tir et 3 de plongeon ; duels par code en version 5 ; serveur **étape 19**
+    (`serveur/etape-19-cinq-tirs.sql`, mêmes règles ; un jeu pas à jour garde l'ancien mode Avancé à cartes ; les anciens tests
+    serveur passés à la nouvelle échelle d'étoiles). **Carrière (choix de Claude, à lui montrer)** : étoiles des clubs 12, 10, 8
+    et 6 de la 1re à la 4e division (1 à 3 par tireur), les ★★ alternent précis et puissant, « tireurs très précis » : tous
+    précis ; le « gardien impossible à lire » n'a plus de bonus (même niveau pour tous) mais joue toujours sans habitude ; les
+    habitudes des clubs portent sur les côtés (une lucarne gauche compte comme un tir à gauche). **Étape 19 collée dans Supabase le 18 décembre (« Success »).** Reste : ses essais, puis la fusion quand il la demande.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
