@@ -1084,7 +1084,8 @@ insert into w17 select 'r', tab_bloc_jouer((j->>'id')::uuid, '{"nom":"B"}', '{"t
 select pg_temp.ok((select (j->>'zones')::int = 3 and (j->>'fini')::boolean and (j->>'gagnant')::int = 0 and jsonb_array_length(j->'tirs') = 6
   and (select bool_and(t->>'r' = case when i % 2 = 1 then 'b' else 'a' end) from jsonb_array_elements(j->'tirs') with ordinality e(t, i)) from w17 where k = 'r'),
   'en un bloc à 3 zones : A marque tout (gardien à droite), B est toujours arrêté (gardien au milieu) : 3-0');
--- mode Avancé : le défi le garde ; un tireur à 10 partout finit par rater
+-- mode Avancé : le défi le garde ; un tireur à 11 de précision finit par rater
+-- (le bloc est joué 30 fois dans la liste du select : dans un « lateral » sans lien, Postgres ne le jouait qu'une fois)
 select pg_temp.qui('17171717-1717-1717-1717-171717171717');
 insert into w17 select 'av', tab_bloc_creer('{"nom":"A","avance":true,"e":{"n":"A","j":[["",1,1,0,0,0,0,1,0],["",1,1,0,0,0,0,1,1],["",1,1,0,0,0,0,1,2],["",1,1,0,0,0,0,1,3],["",1,1,0,0,0,0,1,4],["",1,1,0,0,0,0,3,5]]}}',
   '{"t":[0,0,0,0,0,0,0,0,0,0],"g":[1,1,1,1,1,1,1,1,1,1]}');
@@ -1093,11 +1094,11 @@ select pg_temp.qui('71717171-7171-7171-7171-717171717171');
 insert into w17 select 'av2', tab_bloc_jouer((j->>'id')::uuid, '{"nom":"B"}', '{"t":[1,1,1,1,1,1,1,1,1,1],"g":[2,2,2,2,2,2,2,2,2,2]}') from w17 where k = 'av';
 select pg_temp.ok((select (j->>'fini')::boolean and (j->>'avance')::boolean from w17 where k = 'av2'), 'match en mode Avancé joué');
 reset role;
-select pg_temp.ok((select count(*) filter (where t->>'r' in ('p', 'h')) > 0 from generate_series(1, 30) g, lateral jsonb_array_elements(tab_finir_bloc(jsonb_populate_record(null::public.duels, '{"tirs": [],
+select pg_temp.ok((select count(*) filter (where t->>'r' in ('p', 'h')) > 0 from (select tab_finir_bloc(jsonb_populate_record(null::public.duels, '{"tirs": [],
   "zones": 3, "avance": true, "bloc": true, "profil_a": {"nom":"A","e":{"j":[["",1,1,0,0,0,0,1,0],["",1,1,0,0,0,0,1,1],["",1,1,0,0,0,0,1,2],["",1,1,0,0,0,0,1,3],["",1,1,0,0,0,0,1,4],["",1,1,0,0,0,0,3,5]],"k":["lapin","lapin","lapin","lapin","lapin",null]}},
-  "plan_a": {"t":[0,0,0,0,0,0,0,0,0,0],"g":[1,1,1,1,1,1,1,1,1,1]}, "plan_b": {"t":[1,1,1,1,1,1,1,1,1,1],"g":[2,2,2,2,2,2,2,2,2,2]}}'))) t), 'mode Avancé : des tirs ratés (précision 11)');
-select pg_temp.ok((select count(*) filter (where t->>'r' in ('p', 'h')) = 0 from generate_series(1, 30) g, lateral jsonb_array_elements(tab_finir_bloc(jsonb_populate_record(null::public.duels, '{"tirs": [],
-  "zones": 3, "avance": false, "bloc": true, "plan_a": {"t":[0,0,0,0,0,0,0,0,0,0],"g":[1,1,1,1,1,1,1,1,1,1]}, "plan_b": {"t":[1,1,1,1,1,1,1,1,1,1],"g":[2,2,2,2,2,2,2,2,2,2]}}'))) t), 'mode Normal : jamais de tir raté');
+  "plan_a": {"t":[0,0,0,0,0,0,0,0,0,0],"g":[1,1,1,1,1,1,1,1,1,1]}, "plan_b": {"t":[1,1,1,1,1,1,1,1,1,1],"g":[2,2,2,2,2,2,2,2,2,2]}}')) j from generate_series(1, 30)) z, jsonb_array_elements(z.j) t), 'mode Avancé : des tirs ratés (précision 11)');
+select pg_temp.ok((select count(*) filter (where t->>'r' in ('p', 'h')) = 0 from (select tab_finir_bloc(jsonb_populate_record(null::public.duels, '{"tirs": [],
+  "zones": 3, "avance": false, "bloc": true, "plan_a": {"t":[0,0,0,0,0,0,0,0,0,0],"g":[1,1,1,1,1,1,1,1,1,1]}, "plan_b": {"t":[1,1,1,1,1,1,1,1,1,1],"g":[2,2,2,2,2,2,2,2,2,2]}}')) j from generate_series(1, 30)) z, jsonb_array_elements(z.j) t), 'mode Normal : jamais de tir raté');
 select pg_temp.ok((select bool_and((t->>'r') in ('b', 'a', 'p', 'h')) from jsonb_array_elements(tab_finir_bloc(jsonb_populate_record(null::public.duels, '{"tirs": [],
   "zones": 5, "egal": true, "bloc": true, "plan_a": {"t":[3,3,3,3,3,3,3,3,3,3],"g":[0,0,0,0,0,0,0,0,0,0]},
   "plan_b": {"t":[4,4,4,4,4,4,4,4,4,4],"g":[1,1,1,1,1,1,1,1,1,1]}}'))) t), 'un ancien duel à 5 zones garde ses règles');
