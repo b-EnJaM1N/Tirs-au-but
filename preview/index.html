@@ -399,6 +399,14 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir .pc2 { text-align: right; line-height: 1; flex: none; } .fi-tir .pc2 b { display: block; font: 800 19px var(--titre); color: var(--but); }
 .fi-tir .pc2 small { font-size: 11px; color: var(--doux); }
 .fi-tir.gk { background: rgba(47,143,70,.25); outline: 1px solid #2f8f46; }
+/* cartes des joueurs en mode Avancé : touchées, elles s'ouvrent en entier */
+.fi-tir[data-carte] { cursor: pointer; flex-wrap: wrap; } .fi-tir .carte-l { flex-basis: 100%; display: none; font-size: 12px; line-height: 1.3; color: var(--texte, #fff); padding: 4px 2px 0 32px; }
+.fi-tir.ouverte .carte-l { display: block; } .fi-tir .q .bref { color: var(--doux); font-size: 12px; letter-spacing: 0; }
+.fi-chrono { text-align: center; margin: 4px 0 0; color: var(--doux); font-size: 14px; } .fi-chrono b { color: var(--or); font-variant-numeric: tabular-nums; }
+.carte-tir { display: block; margin: -6px auto 0; max-width: 100%; background: rgba(255,255,255,.07); border: 0; border-radius: 10px; color: inherit; font: 14px var(--texte); padding: 5px 10px; text-align: center; }
+.carte-tir .ct-l { display: flex; justify-content: center; gap: 6px 16px; flex-wrap: wrap; } .carte-tir .ct-l span { white-space: nowrap; } .carte-tir .ct-l b { font-weight: 600; color: var(--doux); }
+.carte-tir small { display: block; color: var(--doux); font-size: 12px; line-height: 1.3; margin-top: 3px; text-align: left; }
+.ff-cartes h4 { margin: 6px 0 4px; font: 700 14px var(--titre); } .ff-cartes .fi-tir { min-height: 0; margin-bottom: 4px; }
 .compo h4 { margin: 14px 0 6px; font: 600 12px var(--texte); color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
 .compo button.fi-tir { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .compo button.fi-tir:disabled { cursor: default; opacity: 1; }
@@ -586,6 +594,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   </div>
   <div class="tableau" id="tableau"></div>
   <p class="consigne" id="consigne" aria-live="polite"></p>
+  <button class="carte-tir" id="carte-tir" hidden></button>
   <div class="scene" id="scene">
     <div class="camera" id="camera">
     <div class="decor" id="decor"></div>
@@ -781,6 +790,34 @@ const cartesProfil = (j) => [0, 1, 2, 3, 4, 5].map((i) => { const x = j?.e?.j?.[
 const cartesDuTir = (p, k) => { const c = p.cartes || p.joueurs.map(cartesProfil); return [c[k % 2][Math.floor(k / 2) % 5], c[1 - (k % 2)][5]]; };
 // le résultat d'un tir de duel à 3 zones (mode Avancé : tiré du numéro du duel, le même sur les deux téléphones)
 const issueDuel3 = (p, k, s, d) => (p.avance ? issue3(s, d, ...jetsFixes(p.id, k), ...cartesDuTir(p, k)) : s !== d ? 'b' : 'a');
+// mode Avancé : les cartes comptent (et se montrent)
+const avecCartes = (p) => !!(p && (p.cartes || p.avance));
+// les 6 cartes de l'équipe i (0 ou 1, place dans le duel)
+const cartesEquipe = (p, i) => (p.cartes ? p.cartes[i] : cartesProfil(p.joueurs[i]));
+// une ligne de joueur touchable : sa carte en bref, et en entier quand on la touche
+const ligneCarte = (c) => `<small class="bref">${carteBref(c)}</small>`, detailCarte = (c) => `<span class="carte-l">${carteClair(c)}</span>`;
+function ouvrirCarte(e) { const l = e.target.closest('[data-carte]'); if (!l) return false; l.classList.toggle('ouverte'); l.setAttribute('aria-expanded', l.classList.contains('ouverte')); return true; }
+/* Pendant le match (mode Avancé) : sous la consigne, les notes utiles pour ce tir, côté par côté (précision et puissance
+   du tireur, détente du gardien de ce côté-là) ; touchées, les deux cartes en entier. */
+function carteTir(p, k) {
+  const b = $('carte-tir'); if (!b) return;
+  b.classList.remove('ouverte');
+  if (!avecCartes(p) || k == null || !p.joueurs[k % 2]) { b.hidden = true; return; }
+  const [c, g] = cartesDuTir(p, k), gk = !!p.joueurs[1 - (k % 2)];
+  const cote = (nom, pr, pu, det) => `<span><b>${nom}</b> 🎯${pr} 💥${pu}${gk ? ` 🧤${det}` : ''}</span>`;
+  const bref = `<span class="ct-l">${cote(L('Gauche', 'Left'), c[0], c[2], g[1])}${cote(L('Droite', 'Right'), c[1], c[3], g[0])}</span>`;
+  const [t, gd] = acteurs(p, k), nt = p.joueurs[k % 2].u === 'ordi' ? '' : nomDe(t), ng = gk && p.joueurs[1 - (k % 2)].u !== 'ordi' ? nomDe(gd) : '';
+  b.innerHTML = bref;
+  b.onclick = () => {
+    const ouvert = b.classList.toggle('ouverte'); audio();
+    b.innerHTML = bref + (ouvert ? `<small>🎯 ${L('précision', 'accuracy')} · 💥 ${L('puissance', 'power')}${gk ? ` · 🧤 ${L('détente du gardien de ce côté', 'keeper\'s reach on that side')}` : ''}</small>
+      <small><b>${echap(nt || L('Le tireur', 'The taker'))}</b>${L(' : ', ': ')}${carteClair(c)}</small>${gk ? `<small><b>${echap(ng || L('Le gardien', 'The keeper'))}</b>${L(' : ', ': ')}${carteClair(g)}</small>` : ''}` : '');
+  };
+  b.setAttribute('aria-label', L('Notes du tir : touche pour voir les cartes en entier', 'Kick ratings: tap to see the full cards'));
+  b.hidden = false;
+}
+// placer les joueurs du tir n° k, avec leurs notes en mode Avancé
+function placerTir(p, k, gardienParDefaut) { placer(...acteurs(p, k, gardienParDefaut)); carteTir(p, k); }
 // niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales ») ;
 // le gardien est toujours à 3 (décision du 17 décembre) ; 15 crédits pour les 5 tireurs alignés
 const BUDGET = 15;
@@ -2178,7 +2215,7 @@ const ANNONCES = L({ a: 'ARRÊT !', p: 'POTEAU !', h: 'AU-DESSUS !' }, { a: 'SAV
 /* Joue un tir à l'écran : élan, frappe, plongeon, résultat. */
 async function jouerTir(k) {
   const p = partie, t = p.tirs[k], [tireur, gardien] = acteurs(p, k);
-  placer(tireur, gardien);
+  placer(tireur, gardien); carteTir(p, k);
   if (window.S3) {
     /* Version 3D : la scène joue l'élan, la frappe, le plongeon et la suite (filet, confettis, public). */
     const r = resultat(t), but = r === 'b';
@@ -2274,7 +2311,7 @@ async function partieOrdi(club) { // club : un match de carrière (voir plus bas
   sifflet();
   while (!bilan(partie.tirs).fini && partie) {
     const k = partie.tirs.length, jeTire = k % 2 === 0;
-    placer(...acteurs(partie, k));
+    placerTir(partie, k);
     // mode Normal : un tiers partout, et le résultat ne dépend que du côté
     let [c, g] = partie.cartes ? cartesDuTir(partie, k) : [null, null];
     if (club && CLUBS[club.id][3] === 'sangFroid' && k >= 10 && !jeTire) c = c.map((n) => Math.min(20, n + 1)); // sang-froid en mort subite (leurs tireurs)
@@ -2688,27 +2725,33 @@ function presenterMatch(p) {
         <div class="fi-top">${equipe(js[0], sts[0], coul[0])}<div class="fi-vs">VS</div>${equipe(js[1], sts[1], coul[1])}</div>
         <div class="fi-lignes">${l.map((x, i) => `<div class="fi-ligne" style="--i:${i}"><span class="${x.mieux === 'g' ? 'mieux' : ''}">${x.a}</span><span>${x.label}</span><span class="${x.mieux === 'd' ? 'mieux' : ''}">${x.b}</span></div>`).join('')}</div>
         <p class="fi-cle">${f[0] + f[1] ? L(`${f[0] + f[1] + 1}ᵉ face-à-face.`, `Meeting no. ${f[0] + f[1] + 1}.`) : L('Premier face-à-face.', 'First meeting.')} ${p.moi === 0 ? L('Tu tires en premier.', 'You shoot first.') : L(`${echap(js[1].nom || 'Ton adversaire')} tire en premier.`, `${echap(js[1].nom || 'Your opponent')} shoots first.`)}</p>
-        <div class="fi-bas"><button class="second" data-f="passer">${L('Passer', 'Skip')} ⏭</button><button data-f="compos">${L('Les compos', 'Line-ups')} ▸</button></div></div>`;
+        ${chronoTxt()}<div class="fi-bas"><button class="second" data-f="passer">${L('Passer', 'Skip')} ⏭</button><button data-f="compos">${L('Les compos', 'Line-ups')} ▸</button></div></div>`;
     };
     const compo = (j, s, c, i0) => {
       const e = j.e || equipeParDefaut(j), etoiles = (n) => (n === 5 || (p.zones === 3 && !p.cartes && !p.avance) ? '' : '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3)); // mode Normal : pas de niveaux
+      const cartes = avecCartes(p) ? cartesEquipe(p, p.joueurs.indexOf(j)) : null; // mode Avancé : les notes, la carte entière au toucher
       const ligne = (n, i) => {
         const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || L('Gardien', 'Keeper') : (j.u !== 'ordi' && nomDe(q)) || L(`Tireur ${n + 1}`, `Taker ${n + 1}`);
         const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
-        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b><i>${etoiles(n)}</i></span>
-          <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></div>`;
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"${cartes ? ' data-carte role="button" tabindex="0" aria-expanded="false"' : ''}><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${cartes ? ligneCarte(cartes[n]) : `<i>${etoiles(n)}</i>`}</span>
+          <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span>${cartes ? detailCarte(cartes[n]) : ''}</div>`;
       };
       return `<div style="--c:${c}">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' }).replace('<svg', '<svg class="fi-mini"')}<h3>${echap(nomEquipe(j))}</h3>${[0, 1, 2, 3, 4, 5].map((n, k) => ligne(n, i0 + k)).join('')}</div>`;
     };
     const compos = () => {
       el.classList.add('compos');
-      el.innerHTML = `<div><div class="fi-ban"><b>${L('Feuille de match', 'Team sheet')}</b><small>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</small></div>
-        <div class="fi-compos">${compo(js[0], sts[0], coul[0], 0)}${compo(js[1], sts[1], coul[1], 1)}</div>
+      el.innerHTML = `<div><div class="fi-ban"><b>${L('Feuille de match', 'Team sheet')}</b><small>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}${avecCartes(p) ? L(' · touche un joueur pour voir sa carte', ' · tap a player to see their card') : ''}</small></div>
+        <div class="fi-compos">${compo(js[0], sts[0], coul[0], 0)}${compo(js[1], sts[1], coul[1], 1)}</div>${chronoTxt()}
         <div class="fi-bas"><button class="second" data-f="retour">◂ ${L('Retour', 'Back')}</button><button data-f="go">${L('C\'est parti !', 'Let\'s go!')}</button></div></div>`;
     };
-    const fermer = () => { el.hidden = true; el.innerHTML = ''; el.onclick = null; fini(); };
+    const fermer = () => { if (el.hidden) return; clearInterval(minuteur); el.hidden = true; el.innerHTML = ''; el.onclick = el.onkeydown = null; fini(); };
+    // duel tir par tir entre amis : 1 min 30 pour se préparer, pour ne pas faire attendre l'autre en direct
+    let reste = p.mode === 'ami' && !p.bloc ? 90 : 0, minuteur = null;
+    function chronoTxt() { return reste ? `<p class="fi-chrono">${L('Préparation', 'Preparation')} <b id="fi-reste">${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}</b></p>` : ''; }
+    if (reste) minuteur = setInterval(() => { reste--; const r = $('fi-reste'); if (r) r.textContent = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}`; if (reste <= 0) fermer(); }, 1000);
+    el.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-carte]')) { e.preventDefault(); ouvrirCarte(e); } };
     el.onclick = (e) => {
-      const b = e.target.closest('button[data-f]'); if (!b) return; audio();
+      const b = e.target.closest('button[data-f]'); if (!b) { if (ouvrirCarte(e)) audio(); return; } audio();
       ({ passer: fermer, go: fermer, compos, retour: face })[b.dataset.f]();
     };
     el.classList.toggle('anime', !calme); el.setAttribute('aria-label', L('Avant le match', 'Before the match'));
@@ -2760,6 +2803,11 @@ function ficheFin(p) {
     <h2>${gagne ? L('Victoire !', 'Victory!') : L('Défaite…', 'Defeat…')}</h2>
     <p class="ff-sous">${noms[0]} – ${noms[1]}${pris > 5 ? L(' · mort subite', ' · sudden death') : ''}</p>
     <div class="score">${b.buts[p.moi]} – ${b.buts[1 - p.moi]}${pris > 5 ? `<small>${L(`après ${pris} tirs chacun`, `after ${pris} kicks each`)}</small>` : ''}</div>
+    ${avecCartes(p) ? `<div class="ff-carte ff-cartes"><h3>${L('Les cartes', 'Player cards')}</h3><p class="doux" style="margin:0;font-size:12px">${L('Touche un joueur pour voir sa carte en entier.', 'Tap a player to see their full card.')}</p>${cotes.map((i, c) => {
+      const cs = cartesEquipe(p, i), j = p.joueurs[i];
+      return `<h4>${noms[c]}</h4>${[0, 1, 2, 3, 4, 5].map((n) => { const q = equipier(j, n === 5 ? 'g' : n), nom = (j.u !== 'ordi' && nomDe(q)) || (n === 5 ? L('Gardien', 'Keeper') : L(`Tireur ${n + 1}`, `Taker ${n + 1}`));
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" data-carte role="button" tabindex="0" aria-expanded="false"><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${ligneCarte(cs[n])}</span>${detailCarte(cs[n])}</div>`; }).join('')}`;
+    }).join('')}</div>` : ''}
     <div class="ff-carte"><h3>${L('Tir par tir', 'Kick by kick')}</h3><div class="ff-tirs">${cotes.map((i, c) => `<b>${noms[c]}</b><div>${ch[c].mes.map(({ t }) => pastille(t)).join('')}</div>`).join('')}</div>
       <div class="ff-leg">${L('<span>✓ but</span><span>✕ arrêté</span><span>P poteau</span><span>↑ au-dessus</span>', '<span>✓ goal</span><span>✕ saved</span><span>P post</span><span>↑ over</span>')}</div></div>
     <div class="ff-carte"><h3>${L('Les chiffres du match', 'Match stats')}</h3><div class="ff-chiffres">
@@ -2850,14 +2898,14 @@ function voirUne(p) {
 }
 function ouvrirMatch(titre) {
   montrer('match'); $('j-mode').textContent = titre;
-  $('envoi').hidden = true; $('fin').hidden = true; $('fiche').hidden = true; $('scene').hidden = false; $('match').append($('envoi'));
+  $('envoi').hidden = true; $('fin').hidden = true; $('fiche').hidden = true; $('scene').hidden = false; $('carte-tir').hidden = true; $('match').append($('envoi'));
   placer(...acteurs(partie, partie.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
   tableau();
 }
 
 function finDeMatch() {
   const p = partie, gagne = bilan(p.tirs).gagnant === p.moi;
-  consigne(''); sifflet(); setTimeout(sifflet, 380);
+  consigne(''); $('carte-tir').hidden = true; sifflet(); setTimeout(sifflet, 380);
   if (gagne) { clameur(); vibrer([60, 60, 120]); }
   if (p.club) matchCarriere(p);
   $('fin').hidden = false; $('fin').classList.add('fiche-fin'); $('fin').innerHTML = ficheFin(p); $('fin').scrollTop = 0;
@@ -2866,6 +2914,8 @@ function finDeMatch() {
     $('f-revanche').textContent = L('Suite de la carrière ▸', 'Back to my career ▸');
     if (p.evtCarriere) $('fin').querySelector('.score').insertAdjacentHTML('afterend', `<p class="c-evt">${p.evtCarriere}</p>`);
   }
+  $('fin').onclick = (e) => { if (ouvrirCarte(e)) audio(); };
+  $('fin').onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-carte]')) { e.preventDefault(); ouvrirCarte(e); } };
   $('f-accueil').addEventListener('click', () => accueil());
   $('f-une')?.addEventListener('click', () => voirUne(p));
   $('f-revanche').addEventListener('click', () => (p.club ? carriere() : p.mode === 'ordi' ? partieOrdi() : nouveauDuel()));
@@ -2934,7 +2984,7 @@ async function tourAmi() {
   // 2. Plonger sur le tir de l'ami.
   const enAttente = p.tirs[p.tirs.length - 1];
   if (enAttente && enAttente.d === null) {
-    placer(...acteurs(p, p.tirs.length - 1));
+    placerTir(p, p.tirs.length - 1);
     rangerDuel(p);
     consigne(L(`${adv()} a tiré !`, `${adv()} has shot!`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
     const d = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
@@ -2946,7 +2996,7 @@ async function tourAmi() {
     await messageMortSubite(); if (partie !== p) return;
   } else if (k === 0) sifflet();
   // 3. Mon tir, qu'il découvrira de son côté.
-  placer(...acteurs(p, p.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } }));
+  placerTir(p, p.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } });
   consigne(L('À toi de tirer', 'Your kick'), p.joueurs[1 - p.moi] ? L(`${adv()} découvrira ton tir en plongeant.`, `${adv()} will find out your kick when diving.`) : L('Ton ami découvrira ton tir en plongeant.', 'Your friend will find out your kick when diving.'));
   const s = zoneDuDuel(p, await choisirZone()); if (partie !== p) return;
   if (p.enLigne) {
