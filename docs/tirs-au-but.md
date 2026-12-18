@@ -712,6 +712,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   entier » à toucher. Sang-froid, condition et présence restent dans les données et reviendront à l'étape 4, quand ils
   agiront. À revoir alors : le texte de Ndour (« Le sang-froid fait homme ») qui parle d'une note cachée pour l'instant.
   Idée à tester avec lui : 5 matchs entre amis dans chaque mode pour voir lequel ils préfèrent rejouer.
+- **Marché en catégories et en cartes (18 décembre, validé)** : tireurs triés par note, en 3 catégories repliables
+  (« Les stars » 4 et 5 ★, « Les confirmés » 3 ★, « Les espoirs » 1 et 2 ★ ; Stars / Regulars / Prospects), une seule
+  ouverte à la fois (d'office : celle du joueur actuel, sinon la meilleure qu'on peut se payer, entourée en or) ; dedans,
+  les joueurs en grandes cartes qu'on fait défiler du doigt (maillot, nom, étoiles, phrase, 🎯 et 💥, bouton « Recruter
+  (x crédits) », « Trop cher », « Déjà recruté » ou « Dans l'équipe »), avec des points pour se repérer. Gardiens : leurs
+  cartes à faire défiler, sans catégories.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
