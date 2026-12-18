@@ -703,8 +703,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     détente du gardien comprise ; pas de pause ajoutée (une « marche vers le point de penalty » a été écartée) ;
   - en mode Avancé, **7 secondes** pour choisir au lieu de 5 ;
   - **le gardien ne change pas de niveau pour l'instant** : en mode Avancé, tous les gardiens comptent pour 15 partout
-    (le choix au marché ne change que l'apparence) ; serveur : étape 18 (`serveur/etape-18-gardien-15.sql`).
-    Exception gardée : le « gardien vedette » des clubs de carrière (17 partout), à confirmer avec lui.
+    (le choix au marché ne change que l'apparence) ; serveur : étape 18 (`serveur/etape-18-gardien-15.sql`),
+    **collée dans Supabase le 18 décembre (« Success »)**.
+    Exception gardée (il a répondu « oui ») : le « gardien vedette » des clubs de carrière (17 partout), côté ordi seulement.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
