@@ -749,6 +749,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     et 6 de la 1re à la 4e division (1 à 3 par tireur), les ★★ alternent précis et puissant, « tireurs très précis » : tous
     précis ; le « gardien impossible à lire » n'a plus de bonus (même niveau pour tous) mais joue toujours sans habitude ; les
     habitudes des clubs portent sur les côtés (une lucarne gauche compte comme un tir à gauche). **Étape 19 collée dans Supabase le 18 décembre (« Success »).** Textes raccourcis et choix de carrière validés ; **fusionné (version officielle) le 18 décembre** à sa demande.
+  - **Après ses essais (18 décembre, soir)** : « l'ensemble est pas mal », mais **plus de pourcentages ni de statistiques
+    sur la cage** (que ça reste un jeu, pas que de la stratégie) : quand un joueur s'élance, on montre seulement son niveau
+    (★, ★★ Précis ou Puissant, ★★★), et on se limite à ça pour l'instant. Fait sur la version de test (le temps pour tirer
+    reste à 7 s en Avancé ; les cartes du marché et du vestiaire gardent leur phrase avec les chances). **Ensuite : projet en
+    pause** (il s'occupe de la sortie de HandSlam sur le Play Store) ; lui redemander avant de reprendre ou de fusionner.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être

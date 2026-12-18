@@ -424,7 +424,6 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir.gk { background: rgba(47,143,70,.25); outline: 1px solid #2f8f46; }
 .fi-tir .q .bref { color: var(--doux); font-size: 12px; letter-spacing: 0; }
 .fi-chrono { text-align: center; margin: 4px 0 0; color: var(--doux); font-size: 14px; } .fi-chrono b { color: var(--or); font-variant-numeric: tabular-nums; }
-.zones .pz { display: block; font: 600 11px/1.2 var(--texte); font-style: normal; color: #ffe9a8; margin-top: 2px; } .zones .pz[hidden] { display: none; }
 .ff-cartes h4 { margin: 6px 0 4px; font: 700 14px var(--titre); } .ff-cartes .fi-tir { min-height: 0; margin-bottom: 4px; }
 .compo h4 { margin: 14px 0 6px; font: 600 12px var(--texte); color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
 .compo button.fi-tir { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -848,24 +847,11 @@ document.addEventListener('click', (ev) => {
   ev.stopPropagation(); ev.preventDefault(); audio(); voirCarte(CARTES_VUES.get(Number(v.dataset.voir)));
 }, true);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') document.querySelector('.carte-pop')?.remove(); });
-/* Pendant le match (nouveau mode Avancé, 18 décembre) : quand on tire, chaque case de la cage montre les chances du tireur :
-   « cadré » (ni poteau, ni au-dessus) et, pour les lucarnes, « passe » (le ballon rentre même si le gardien a deviné). */
-let chancesDuTir = null;
+/* Pendant le match (nouveau mode Avancé) : quand un joueur s'élance, on montre seulement son niveau sous son nom (★, ★★ précis
+   ou puissant, ★★★). Plus de pourcentages sur la cage (décision du 18 décembre, après ses essais : que ça reste un jeu, pas que de la stratégie). */
 function carteTir(p, k) {
-  chancesDuTir = avance5(p) && k != null && p.joueurs[k % 2] ? chances5(...nivDuTir(p, k)) : null;
-  // le niveau du tireur, sous son nom quand il se présente
-  const q = $('presente')?.querySelector('.qui'); if (chancesDuTir && q) q.insertAdjacentHTML('beforeend', `<small class="niv-t">${nivBref(nivDuTir(p, k)[0])}</small>`);
-}
-function montrerChances(nb) {
-  const pc = (v) => Math.round(v * 100) + L(' %', '%');
-  $('zones').querySelectorAll('.pz').forEach((e) => { e.hidden = true; });
-  if (!chancesDuTir || nb !== 5) return;
-  [0, 1, 2, 3, 4].forEach((z) => {
-    const c = $('zones').querySelector(`[data-z="${z}"] ${z === 0 || z === 2 ? '.l5' : 'span'}`);
-    let e = c.querySelector('.pz'); if (!e) { e = document.createElement('em'); e.className = 'pz'; c.append(e); }
-    e.hidden = false;
-    e.innerHTML = `${L('cadré', 'on target')} ${pc(chancesDuTir.x[z])}${z >= 3 ? `<br>${L('passe', 'beats keeper')} ${pc(chancesDuTir.pass[z])}` : ''}`;
-  });
+  if (!(avance5(p) && k != null && p.joueurs[k % 2])) return;
+  const q = $('presente')?.querySelector('.qui'); if (q) q.insertAdjacentHTML('beforeend', `<small class="niv-t">${nivBref(nivDuTir(p, k)[0])}</small>`);
 }
 /* Le nouveau mode Avancé (décision du 18 décembre) : le tireur a 5 choix (0 bas gauche, 1 milieu, 2 bas droite,
    3 lucarne gauche, 4 lucarne droite), le gardien 3 (0 gauche, 1 milieu, 2 droite : un côté couvre le bas et la lucarne).
@@ -2320,8 +2306,8 @@ function choisir(z) {
    compte pour le résultat ; null si le temps est écoulé (case tirée au hasard). */
 let pointChoisi = null;
 const choisirZone = (nb = zonesTir(partie)) => new Promise((r) => {
-  zonesActives(true, nb); choixEnAttente = r; pointChoisi = null; montrerChances(nb);
-  const delai = partie?.avance ? DELAI_AVANCE : DELAI; // mode Avancé : 2 secondes de plus pour lire les chances
+  zonesActives(true, nb); choixEnAttente = r; pointChoisi = null;
+  const delai = partie?.avance ? DELAI_AVANCE : DELAI; // mode Avancé : 2 secondes de plus (5 zones de tir)
   let reste = delai; const c = $('chrono'), chiffre = c.querySelector('b');
   c.hidden = false; c.classList.remove('urgent'); chiffre.textContent = reste;
   c.querySelector('i').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: delai * 1000, easing: 'linear', fill: 'forwards' });
