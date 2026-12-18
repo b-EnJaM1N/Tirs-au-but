@@ -748,7 +748,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     serveur passés à la nouvelle échelle d'étoiles). **Carrière (choix de Claude, à lui montrer)** : étoiles des clubs 12, 10, 8
     et 6 de la 1re à la 4e division (1 à 3 par tireur), les ★★ alternent précis et puissant, « tireurs très précis » : tous
     précis ; le « gardien impossible à lire » n'a plus de bonus (même niveau pour tous) mais joue toujours sans habitude ; les
-    habitudes des clubs portent sur les côtés (une lucarne gauche compte comme un tir à gauche). Étape 19 à coller dans Supabase.
+    habitudes des clubs portent sur les côtés (une lucarne gauche compte comme un tir à gauche). **Étape 19 collée dans Supabase le 18 décembre (« Success »).** Reste : ses essais, puis la fusion quand il la demande.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
