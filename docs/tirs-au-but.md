@@ -690,6 +690,13 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   `issue3` du jeu, vérifié sur 1 036 cas), `tab_resultat` ; les duels déjà commencés à 5 zones finissent avec leurs règles.
   Duels par codes en mode Avancé : code de version 4, résultat tiré du numéro du duel (le même sur les deux téléphones).
   **Collée dans Supabase le 18 décembre (« Success »).** Reste : ses essais sur la version de test, puis la fusion quand il la demande.
+- **Voir les notes des joueurs (18 décembre, demande du porteur du projet, mode Avancé seulement)** :
+  - feuille de match (avant le match) : sous chaque joueur, ses notes en bref ; on le touche pour voir sa carte en entier ;
+  - **1 min 30 de préparation** au plus dans un duel tir par tir entre amis (pour ne pas faire partir l'autre en direct) :
+    le compte à rebours s'affiche, puis le match démarre tout seul ; pas de limite contre l'ordi ;
+  - pendant le match, sous la consigne : côté gauche et côté droit, précision 🎯 et puissance 💥 du tireur, détente 🧤 du
+    gardien de ce côté-là ; touchée, la ligne montre les deux cartes en entier ;
+  - fiche d'après-match : « Les cartes » en haut (touchables), les vrais chiffres du match restent en dessous.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
