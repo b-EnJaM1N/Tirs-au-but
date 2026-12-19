@@ -754,6 +754,16 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     (★, ★★ Précis ou Puissant, ★★★), et on se limite à ça pour l'instant. Fait sur la version de test (le temps pour tirer
     reste à 7 s en Avancé ; les cartes du marché et du vestiaire gardent leur phrase avec les chances). **Ensuite : projet en
     pause** (il s'occupe de la sortie de HandSlam sur le Play Store) ; lui redemander avant de reprendre ou de fusionner.
+- **19 décembre : le vrai duel en direct (essai avec un ami « catastrophique »)** : le direct était saccadé, avec des
+  attentes, on ne savait pas quand l'autre allait tirer, et on choisissait son tir suivant à l'avance. Décisions : un
+  **nouveau format « En direct »** dans « Défier un ami » (à côté de « Tir par tir », qui devient un jeu en différé sans
+  promesse de direct, et de « En un bloc ») ; **le même tir au même moment sur les deux téléphones, avec le même chrono**
+  (donné par le serveur) : le tireur choisit son tir pendant que le gardien choisit son plongeon, puis les deux voient le tir
+  ensemble ; **pas de coup choisi à l'avance** ; **si un joueur ne choisit pas à temps, le hasard choisit pour lui** et le
+  match continue (abandonné 24 h : fini au hasard, sans forfait). Rythme : 5 s pour choisir (7 en Avancé), 5 s pour voir le
+  tir ; avant le 1er tir, la feuille de match (1 minute au plus, on commence 3 s après que les deux sont prêts).
+  Serveur **étape 20** (`serveur/etape-20-direct.sql` : `tab_direct_creer`, `tab_direct_pret`, `tab_direct_coup`,
+  `tab_direct_voir`), jeu : `tourDirect`. Version de test ; étape 20 à coller dans Supabase.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
