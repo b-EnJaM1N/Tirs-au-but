@@ -763,7 +763,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   match continue (abandonné 24 h : fini au hasard, sans forfait). Rythme : 5 s pour choisir (7 en Avancé), 5 s pour voir le
   tir ; avant le 1er tir, la feuille de match (1 minute au plus, on commence 3 s après que les deux sont prêts).
   Serveur **étape 20** (`serveur/etape-20-direct.sql` : `tab_direct_creer`, `tab_direct_pret`, `tab_direct_coup`,
-  `tab_direct_voir`), jeu : `tourDirect`. Version de test ; étape 20 à coller dans Supabase.
+  `tab_direct_voir`), jeu : `tourDirect`. Version de test ; **étape 20 collée dans Supabase le 19 décembre (« Success »)**. Reste : son essai avec un ami, puis la fusion quand il la demande.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
