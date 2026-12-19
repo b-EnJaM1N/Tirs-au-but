@@ -1467,7 +1467,7 @@ const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: al
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
-  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, avance: !!v.avance, bloc: !!v.bloc, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, avance: !!v.avance, bloc: !!v.bloc, direct: !!v.direct, reste: Number.isFinite(v.reste) ? v.reste : null, recu: Date.now(), choisi: !!v.choisi, pret: !!v.pret, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, pour: v.pour ? { nom: v.pour.nom, m: maillotSur(v.pour.m) } : null, pourMoi: !!v.pour_moi, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) }),
   tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
@@ -1945,9 +1945,9 @@ function dessinerDuels() {
   const enLigne = duelsEnLigne.map((v) => {
     const recu = v.moi === null, moiI = recu ? 1 : v.moi; // recu : un défi qu'un membre de mon cercle m'a réservé
     const adv = v.joueurs[1 - moiI] || (v.pour ? { nom: v.pour.nom, m: v.pour.m } : null), t = v.tirs.map((x) => ({ s: x.s, d: x.d, r: x.r }));
-    return ['L' + v.id, { enLigne: true, recu, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && (recu ? !!v.pour_moi : !v.bloc && v.tour === v.moi), fini: v.fini,
+    return ['L' + v.id, { enLigne: true, recu, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && (recu ? !!v.pour_moi : v.direct ? !!v.joueurs[1 - moiI] : !v.bloc && v.tour === v.moi), fini: v.fini,
       quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !v.joueurs[1 - moiI], forfait: v.forfait, annule: v.fini && !v.joueurs[1], parMoi: v.fini && !v.joueurs[1] && Date.parse(v.maj) < Date.parse(v.limite), la: !v.fini && !v.bloc && !!v.ami_la,
-      bloc: v.bloc, aVoir: v.bloc && v.fini && !!adv && (lire('vus', {})[v.id] ?? -1) < t.length - 1 }];
+      bloc: v.bloc, direct: v.direct, aVoir: v.bloc && v.fini && !!adv && (lire('vus', {})[v.id] ?? -1) < t.length - 1 }];
   });
   const duels = [...enLigne, ...Object.entries(lire('duels', {}))].sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 15);
   const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
@@ -1965,7 +1965,7 @@ function dessinerDuels() {
 function ligneDuel([id, d]) {
   {
     const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
-    const etat = (d.bloc ? L('En un bloc · ', 'All at once · ') : '') + (d.recu && !d.fini ? L('Défi pour toi · à toi de jouer', 'Challenge for you · your turn') : d.recu && d.annule ? L('Défi annulé', 'Challenge cancelled') : d.aVoir ? L('Le match est joué : viens le voir !', 'The match has been played: come and watch!') : d.annule ? (d.parMoi ? L('Annulé', 'Cancelled') : L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time')) : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
+    const etat = (d.bloc ? L('En un bloc · ', 'All at once · ') : d.direct ? L('En direct · ', 'Live · ') : '') + (d.recu && !d.fini ? L('Défi pour toi · à toi de jouer', 'Challenge for you · your turn') : d.recu && d.annule ? L('Défi annulé', 'Challenge cancelled') : d.aVoir ? L('Le match est joué : viens le voir !', 'The match has been played: come and watch!') : d.annule ? (d.parMoi ? L('Annulé', 'Cancelled') : L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time')) : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
       <div class="infos"><b>${echap(d.adv || L('Ami (pas encore venu)', 'Friend (not here yet)'))}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
       ${d.recu && !d.fini ? `<button class="second petit" data-refuser="${echap(id.slice(1))}" aria-label="${L('Refuser le défi', 'Decline the challenge')}">✕</button>`
@@ -2305,9 +2305,10 @@ function choisir(z) {
 /* Endroit exact touché dans la cage (de 0 à 1, de gauche à droite et de haut en bas) : le ballon part là. Seule la case
    compte pour le résultat ; null si le temps est écoulé (case tirée au hasard). */
 let pointChoisi = null;
-const choisirZone = (nb = zonesTir(partie)) => new Promise((r) => {
+const choisirZone = (nb = zonesTir(partie), ms = null) => new Promise((r) => {
   zonesActives(true, nb); choixEnAttente = r; pointChoisi = null;
-  const delai = partie?.avance ? DELAI_AVANCE : DELAI; // mode Avancé : 2 secondes de plus (5 zones de tir)
+  // mode Avancé : 2 secondes de plus (5 zones de tir) ; en direct, le temps qui reste au chrono du serveur (ms)
+  const normal = partie?.avance ? DELAI_AVANCE : DELAI, delai = ms != null ? Math.min(normal, Math.max(1, Math.ceil(ms / 1000 - .3))) : normal;
   let reste = delai; const c = $('chrono'), chiffre = c.querySelector('b');
   c.hidden = false; c.classList.remove('urgent'); chiffre.textContent = reste;
   c.querySelector('i').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: delai * 1000, easing: 'linear', fill: 'forwards' });
@@ -2842,7 +2843,7 @@ function choisirCompo(avantMatch) {
     dessiner(); el.hidden = false; el.scrollTop = 0;
   });
 }
-function presenterMatch(p) {
+function presenterMatch(p, secondes = null) {
   return new Promise((fini) => {
     const el = $('fiche'), cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]), sts = cotes.map((i) => statsDe(p, i));
     const coul = js.map((j) => couleurEquipe(maillotSur(j.m))), f = stats.adv[cleAdversaire(p)] || [0, 0];
@@ -2881,7 +2882,8 @@ function presenterMatch(p) {
     };
     const fermer = () => { if (el.hidden) return; clearInterval(minuteur); el.hidden = true; el.innerHTML = ''; el.onclick = null; fini(); };
     // duel tir par tir entre amis : 1 min 30 pour se préparer, pour ne pas faire attendre l'autre en direct
-    let reste = p.mode === 'ami' && !p.bloc ? 90 : 0, minuteur = null;
+    // en direct : le temps qui reste avant le 1er tir (le même pour les deux)
+    let reste = secondes ?? (p.mode === 'ami' && !p.bloc ? 90 : 0), minuteur = null;
     function chronoTxt() { return reste ? `<p class="fi-chrono">${L('Préparation', 'Preparation')} <b id="fi-reste">${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}</b></p>` : ''; }
     if (reste) minuteur = setInterval(() => { reste--; const r = $('fi-reste'); if (r) r.textContent = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}`; if (reste <= 0) fermer(); }, 1000);
     el.onclick = (e) => {
@@ -3063,7 +3065,7 @@ function nouveauDuel(pourUnMembre) {
     const avance = mode === 'avance';
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
-    if (enLigne) { const f = await choisirFormat(); if (!f) { accueil(); return; } if (f === 'bloc') { nouveauBloc(avance); return; } }
+    if (enLigne) { const f = await choisirFormat(); if (!f) { accueil(); return; } if (f === 'bloc') { nouveauBloc(avance); return; } if (f === 'direct') { nouveauDirect(avance); return; } }
     partie = { mode: 'ami', enLigne, zones: avance ? 5 : 3, egal: false, avance, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
     tourAmi();
   });
@@ -3088,6 +3090,7 @@ function ouvrirCode(texte) {
 async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
   if (p.bloc) { regarderBloc(p); return; }
+  if (p.direct) { tourDirect(p); return; }
   ouvrirMatch(L(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.avance ? ' · mode Avancé' : p.egal ? ' · à armes égales' : ''}`, `Duel against ${p.joueurs[1 - p.moi] ? adv() : 'a friend'}${p.avance ? ' · Advanced mode' : p.egal ? ' · level playing field' : ''}`));
   if (p.joueurs[1 - p.moi] && p.id && !bilan(p.tirs).fini && !p.fini && !dejaPresente(p)) { marquerPresente(p); await presenterMatch(p); if (partie !== p) return; }
   const k = p.tirs.length, dernier = p.tirs[k - 1];
@@ -3138,6 +3141,84 @@ async function tourAmi() {
   tableau(); rangerDuel(p); montrerEnvoi(false);
   if (p.enLigne) attendreEnDirect(p);
 }
+/* ---------- Le duel en direct (19 décembre) ----------
+   Les deux joueurs jouent le même tir au même moment, avec le même chrono (celui du serveur) : le tireur choisit son tir
+   pendant que le gardien choisit son plongeon, puis les deux voient le tir ensemble. On ne choisit jamais son coup à
+   l'avance ; trop tard, le hasard choisit (sur le téléphone, ou sur le serveur si le téléphone ne répond plus). */
+const finDirect = (p) => (p.reste == null ? null : p.recu + p.reste); // fin du chrono du tir en cours, à l'heure du téléphone
+async function majDirect(p, nom = 'tab_direct_voir', args = {}) {
+  try { const v = await serveur(nom, { duel: p.id, ...args }); if (v && partie === p) { Object.assign(p, depuisServeur(v)); p.coupure = 0; } return true; }
+  catch { p.coupure = (p.coupure || 0) + 1; return false; }
+}
+async function nouveauDirect(avance) {
+  try {
+    const v = await serveur('tab_direct_creer', { profil: { ...monProfil(), ...(avance ? { avance: true, cinq: true } : {}) } });
+    partie = depuisServeur(v); await reserverDefi(partie); tourDirect(partie);
+  } catch { accueil(L('Le défi n\'a pas pu être envoyé (pas de connexion ?). Réessaie dans un moment.', 'The challenge could not be sent (no connection?). Try again in a moment.')); }
+}
+async function tourDirect(p) {
+  const adv = () => nomDe(p.joueurs[1 - p.moi]), titre = () => (p.joueurs[1 - p.moi]
+    ? L(`En direct contre ${adv()}${p.avance ? ' · mode Avancé' : ''}`, `Live against ${adv()}${p.avance ? ' · Advanced mode' : ''}`)
+    : L(`En direct${p.avance ? ' · mode Avancé' : ''}`, `Live${p.avance ? ' · Advanced mode' : ''}`));
+  let dit = '';
+  const dire = (a, b = '') => { if (dit !== a + '|' + b) { dit = a + '|' + b; consigne(a, b); } };
+  ouvrirMatch(titre()); tableau();
+  // 1. Attendre l'ami (le lien est à lui envoyer).
+  if (!p.joueurs[1 - p.moi] && !p.fini) {
+    dire(L('En attente de ton ami', 'Waiting for your friend'), L('Le match commence dès qu\'il arrive.', 'The match starts as soon as they arrive.'));
+    montrerLien(false); majAttente(p);
+    while (partie === p && !p.joueurs[1 - p.moi] && !p.fini) { await attendre(1500); if (partie !== p) return; if (!document.hidden) { await majDirect(p); majAttente(p); } }
+    if (partie !== p) return;
+    ouvrirMatch(titre()); tableau();
+  }
+  const delai = (p.avance ? DELAI_AVANCE : DELAI) * 1000;
+  // 2. La feuille de match (une fois), avec le même temps pour les deux ; puis « prêt ».
+  if (!p.fini && !p.tirs.length) {
+    if (!dejaPresente(p)) {
+      marquerPresente(p); const f = finDirect(p);
+      await presenterMatch(p, f ? Math.max(3, Math.floor((f - delai - Date.now()) / 1000)) : 60); if (partie !== p) return;
+    }
+    if (!p.pret) await majDirect(p, 'tab_direct_pret');
+  }
+  // 3. Les tirs, au rythme du serveur.
+  let montres = p.tirs.length, siffle = montres > 0;
+  while (partie === p) {
+    while (montres < p.tirs.length) { // les tirs joués depuis la dernière fois, sur les deux téléphones en même temps
+      if (p.tirs.length - montres > 2) montres = p.tirs.length - 1; // (beaucoup de tirs joués au hasard en notre absence)
+      dire(''); await jouerTir(montres); if (partie !== p) return; montres++;
+      if (bilan(p.tirs.slice(0, montres)).fini) break;
+      await messageMortSubite(); if (partie !== p) return;
+    }
+    if (p.fini || bilan(p.tirs).fini) break;
+    const n = p.tirs.length, fin = finDirect(p), tireur = n % 2 === p.moi;
+    if (fin === null) { await attendre(1000); if (partie !== p) return; await majDirect(p); continue; }
+    if (Date.now() < fin - delai - 250) { // le tir n'a pas encore commencé
+      placerTir(p, n);
+      if (n === 0) dire(L(`Le match commence dans ${Math.ceil((fin - delai - Date.now()) / 1000)} s`, `Kick-off in ${Math.ceil((fin - delai - Date.now()) / 1000)} s`),
+        p.pret ? L(`${adv()} regarde encore la feuille de match.`, `${adv()} is still looking at the team sheet.`) : '');
+      await attendre(Math.min(1000, fin - delai - Date.now())); if (partie !== p) return;
+      if (n === 0) await majDirect(p); // (le match commence plus tôt si les deux sont prêts)
+      continue;
+    }
+    if (!p.choisi && Date.now() < fin) { // à nous de choisir, en même temps que l'ami
+      placerTir(p, n); if (!siffle) { siffle = true; sifflet(); }
+      dire(tireur ? L('À toi de tirer', 'Your kick') : L(`${adv()} va tirer : plonge !`, `${adv()} is about to shoot: dive!`),
+        tireur ? L(`${adv()} choisit où plonger en même temps.`, `${adv()} is picking where to dive at the same time.`) : L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
+      const z = zoneDuDuel(p, await choisirZone(tireur ? zonesTir(p) : zonesPlongeon(p), fin - Date.now())); if (partie !== p) return;
+      const [px, py] = tireur ? enCentiemes(pointChoisi) : [null, null];
+      p.choisi = true; await majDirect(p, 'tab_direct_coup', { n, z, px, py });
+      continue;
+    }
+    // choisi (ou trop tard) : on attend l'ami, ou la fin du chrono du serveur
+    if (p.tirs.length === n) dire(p.coupure >= 6 ? L('Connexion perdue…', 'Connection lost…') : L(`En attente de ${adv()}…`, `Waiting for ${adv()}…`),
+      p.coupure >= 6 ? L('On réessaie. Si elle ne revient pas, le hasard joue pour toi.', 'Retrying. If it does not come back, chance plays for you.') : '');
+    await attendre(500); if (partie !== p) return;
+    await majDirect(p);
+  }
+  if (partie !== p) return;
+  if (!bilan(p.tirs).fini) { dire(L('Duel annulé', 'Duel cancelled'), L('Ce duel en direct s\'est arrêté.', 'This live duel has stopped.')); return; }
+  finDeMatch();
+}
 /* ---------- Le match « en un bloc » (17 décembre, étape 1 de la ligue) ----------
    Chacun prépare d'avance 5 tirs et 5 plongeons, plus 5 de chaque en réserve pour la mort subite (au-delà, le hasard) ;
    quand l'ami a préparé les siens, le serveur joue tout le match d'un coup, et chacun le regarde. */
@@ -3153,7 +3234,8 @@ function choisirFormat() {
   return new Promise((fini) => {
     ouvrirFicheSeule(`<div><div class="fi-ban"><b>${defiPour ? L(`Défier ${echap(defiPour.nom)}`, `Challenge ${echap(defiPour.nom)}`) : L('Défier un ami', 'Challenge a friend')}</b><small>${L('Comment voulez-vous jouer ?', 'How do you want to play?')}</small></div>
       <div class="menu format">
-        <button class="hub" data-format="tir"><span class="hub-i" aria-hidden="true">⚽</span><span><b>${L('Tir par tir', 'Kick by kick')}</b><small>${L('Chacun son tour : tu tires, ton ami plonge, et ainsi de suite (ou en direct si vous êtes là tous les deux).', 'Take turns: you shoot, your friend dives, and so on (or live if you are both here).')}</small></span></button>
+        <button class="hub" data-format="tir"><span class="hub-i" aria-hidden="true">⚽</span><span><b>${L('Tir par tir', 'Kick by kick')}</b><small>${L('Chacun son tour, quand il veut : tu tires, ton ami plonge quand il passe, et ainsi de suite (24 h pour jouer).', 'Take turns, whenever you like: you shoot, your friend dives when they come by, and so on (24 h to play).')}</small></span></button>
+        <button class="hub" data-format="direct"><span class="hub-i" aria-hidden="true">🔴</span><span><b>${L('En direct', 'Live')}</b><small>${L('Vous êtes là tous les deux : chaque tir se joue au même moment, avec le même chrono. Le tireur choisit son tir pendant que le gardien choisit son plongeon.', 'You are both here: each kick is played at the same moment, with the same clock. The taker picks the kick while the keeper picks the dive.')}</small></span></button>
         <button class="hub" data-format="bloc"><span class="hub-i" aria-hidden="true">📦</span><span><b>${L('En un bloc', 'All at once')}</b><small>${L('Tu prépares tous tes tirs et tes plongeons maintenant. Dès que ton ami a préparé les siens, le match se joue d\'un coup.', 'You prepare all your kicks and dives now. As soon as your friend has prepared theirs, the whole match is played at once.')}</small></span></button>
       </div>
       <div class="fi-bas"><button class="second" data-format="">◂ ${L('Annuler', 'Cancel')}</button></div></div>`, null, L('Format du duel', 'Duel format'),
@@ -3248,7 +3330,8 @@ function montrerLien(final) {
       <p class="doux" id="e-direct"></p>
       <div class="ligne"><button class="second" id="e-accueil">${L('Accueil', 'Home')}</button></div>`;
   } else {
-    const message = p.bloc ? L(`⚽ Tirs au but : je te défie en un bloc ! Touche le lien, prépare tes tirs et tes plongeons, et le match se joue : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you, all at once! Tap the link, prepare your kicks and dives, and the match is played: ${lienDuel(p.id)}`)
+    const message = p.direct ? L(`⚽ Tirs au but : je te défie en direct ! Touche le lien maintenant, on joue tout de suite : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you live! Tap the link now and we play right away: ${lienDuel(p.id)}`)
+      : p.bloc ? L(`⚽ Tirs au but : je te défie en un bloc ! Touche le lien, prépare tes tirs et tes plongeons, et le match se joue : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you, all at once! Tap the link, prepare your kicks and dives, and the match is played: ${lienDuel(p.id)}`)
       : L(`⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you! Tap the link to dive on my kick: ${lienDuel(p.id)}`);
     e.innerHTML = `<b>${L('Envoie ce lien à ton ami', 'Send this link to your friend')}</b>
       <p class="doux">${p.bloc ? L('Par SMS ou WhatsApp. Il ne voit pas tes choix. Il a 24 h pour préparer les siens.', 'By text or WhatsApp. They cannot see your choices. They have 24 h to prepare theirs.') : L('Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.', 'By text or WhatsApp. They cannot see where you shot. They have 24 h to come.')}</p>
