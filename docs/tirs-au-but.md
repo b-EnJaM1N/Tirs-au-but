@@ -797,7 +797,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   tireur le voit pendant qu'il choisit) et par code (version 6). Anciens défis en cours : gardent leurs règles. Les
   anciens tests du serveur sont mis à jour (tireurs sans joueur du marché à 5, depuis l'étape 21). Vérifié : tests du
   serveur (dont 1200 tirs identiques jeu/serveur), matchs dans un navigateur sans erreur (ordi, carrière, direct, bloc,
-  tir par tir). **À faire par lui : coller l'étape 21 dans Supabase**, essayer, valider les textes ; fusion quand il la demande.
+  tir par tir). **Étape 21 collée dans Supabase le 29 décembre (« Success »)** ; reste : son essai, la validation des textes, la fusion
+  quand il la demande. (Ce soir-là, le projet Supabase gratuit était en pause, faute d'usage depuis une semaine : relancé
+  par lui avec « Resume project », sans payer ; ça peut se reproduire tant que le jeu sert peu.)
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
