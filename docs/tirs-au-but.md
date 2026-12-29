@@ -779,6 +779,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Vérifié le 29 décembre : un gardien à 5 points changerait peu (environ +0,1 but par séance) ; **il garde 6 points**. Aucune
   formule gagnante : tirer toujours au même endroit fait tomber à 15–40 % ; au marché, chaque point de note vaut à peu près
   pareil (deux stars à 10 + trois à 3 ≈ cinq à 6) ; précis et puissants de même note se valent à 1 % près.
+  **Validé le 29 décembre** : notes de 1 à 5 ; la note du gardien contre la puissance s'appelle **« Main ferme »**
+  (« Strong hands ») ; −3 en précision quand il est déstabilisé ; 29 crédits pour les 5 tireurs ; +1 déstabilisation en mort
+  subite ; **version « accentuée »** (les notes comptent plus) : ratés côté 34 % − 7 %×précision (milieu la moitié), tir
+  deviné qui passe côté 45 % + 13 %×(puissance − main ferme), milieu 30 % + 10 %×écart. Séance simulée : 29 crédits contre
+  25 / 20 / 12 → 55 / 60 / 68 % de victoires. Question posée : tir puissant au choix ou puissance dans tous les tirs.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
