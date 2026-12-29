@@ -772,6 +772,10 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   subite). Il a dit « Oui ça me va, prépare le mémo » : mémo des chiffres envoyé le 29 décembre (ratés selon la précision,
   tirs devinés qui passent selon Puissance − Réflexes, réussite de 57 à 80 %, budget proposé 35 points pour 5 tireurs et le
   gardien). **En attente de sa validation** (notes de 1 à 5, nom « Réflexes », −3, mort subite, budget) avant de coder.
+  **Choix du porteur du projet (29 décembre) : le gardien a toujours 6 points et coûte 6 crédits** ; on choisit son style au
+  recrutement : Réflexes 5 + 1 déstabilisation, 4 + 2 ou 3 + 3 (**déstabilisation plafonnée à 3**). Calcul : les trois styles se
+  valent (3,05 à 3,09 buts encaissés sur 5 tirs contre une équipe moyenne). Budget proposé pour les 5 tireurs : 29 crédits.
+  Mémo mis à jour ; reste à valider : notes de 1 à 5, nom (« Réflexes » ou « Arrêt de puissance »), −3, mort subite, budget.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
