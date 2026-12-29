@@ -7,6 +7,8 @@ begin perform set_config('request.jwt.claim.sub', uid, false); execute format('s
 create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
 begin if not coalesce(c, false) then raise exception 'ÉCHEC : %', m; end if; raise notice 'ok : %', m; end $$;
 reset role;
+drop function if exists public.tab_jouer(uuid, int, int, int, int, boolean); -- (version de l'étape 21 : on teste ici celle de cette étape)
+drop function if exists public.tab_direct_coup(uuid, int, int, int, int, boolean); -- (version de l'étape 21 : on teste ici celle de cette étape)
 \ir etape-20-direct.sql
 create temp table w20 (k text primary key, j jsonb); grant all on w20 to authenticated;
 -- A lance un défi en direct : aucun tir, pas de chrono tant que l'ami n'est pas là

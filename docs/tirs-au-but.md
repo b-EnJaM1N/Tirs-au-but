@@ -765,7 +765,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Serveur **étape 20** (`serveur/etape-20-direct.sql` : `tab_direct_creer`, `tab_direct_pret`, `tab_direct_coup`,
   `tab_direct_voir`), jeu : `tourDirect`. Version de test ; **étape 20 collée dans Supabase le 19 décembre (« Success »)**. Reste : son essai avec un ami, puis la fusion quand il la demande.
 
-- **Notes des joueurs (29 décembre, idée du porteur du projet, rien de codé)** : pour simplifier le mode Avancé, **plus de
+- **Notes des joueurs (29 décembre, idée du porteur du projet, codé le 29 décembre)** : pour simplifier le mode Avancé, **plus de
   lucarnes, 3 côtés** pour le tireur et le gardien. Tireur : **Précision /5 + Puissance /5** (note générale = la somme).
   Gardien : **Réflexes /5** (contre la puissance) et **Déstabilisation /5 = nombre de tireurs qu'il peut déstabiliser
   pendant la séance** (bouton avant le tir adverse, le tireur le voit ; proposition : −3 en précision sur ce tir, +1 en mort
@@ -784,6 +784,20 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   subite ; **version « accentuée »** (les notes comptent plus) : ratés côté 34 % − 7 %×précision (milieu la moitié), tir
   deviné qui passe côté 45 % + 13 %×(puissance − main ferme), milieu 30 % + 10 %×écart. Séance simulée : 29 crédits contre
   25 / 20 / 12 → 55 / 60 / 68 % de victoires. Question posée : tir puissant au choix ou puissance dans tous les tirs.
+  **Réponse (29 décembre) : la puissance compte dans tous les tirs** (pas de « frappe en force » à choisir ; idée à garder
+  pour plus tard). Animations de déstabilisation demandées, inspirées de gardiens qui gesticulent : **jambes qui flageolent
+  comme des spaghettis**, **le gardien qui marche jusqu'au point de penalty face au tireur et y frotte sa chaussure**, **le
+  gardien qui sautille de gauche à droite sur sa ligne en agitant les bras** (une des trois au hasard ; en direct, pas
+  celle du point de penalty, trop longue). Aucun vrai joueur nommé dans le jeu.
+  **Codé le 29 décembre (version de test)** : jeu (`NOTES`, `issueN`, `melangeN`, marché, compo, carrière, animations
+  `destabiliser` en 3D et `destab-*` en 2D, bouton « 😵 Déstabiliser ») et serveur **étape 21**
+  (`serveur/etape-21-notes.sql` : colonne `notes`, `tab_marche_n`, `tab_force`, `tab_issue_n`, `tab_destab_reste`,
+  `tab_jouer` et `tab_direct_coup` avec `destab`, plan « en un bloc » avec `x`). Contre l'ordi, carrière, tir par tir, en
+  un bloc (le gardien coche 😵 sur les tirs à déstabiliser ; en mort subite, automatique s'il lui en reste), en direct (le
+  tireur le voit pendant qu'il choisit) et par code (version 6). Anciens défis en cours : gardent leurs règles. Les
+  anciens tests du serveur sont mis à jour (tireurs sans joueur du marché à 5, depuis l'étape 21). Vérifié : tests du
+  serveur (dont 1200 tirs identiques jeu/serveur), matchs dans un navigateur sans erreur (ordi, carrière, direct, bloc,
+  tir par tir). **À faire par lui : coller l'étape 21 dans Supabase**, essayer, valider les textes ; fusion quand il la demande.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
