@@ -765,6 +765,14 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Serveur **étape 20** (`serveur/etape-20-direct.sql` : `tab_direct_creer`, `tab_direct_pret`, `tab_direct_coup`,
   `tab_direct_voir`), jeu : `tourDirect`. Version de test ; **étape 20 collée dans Supabase le 19 décembre (« Success »)**. Reste : son essai avec un ami, puis la fusion quand il la demande.
 
+- **Notes des joueurs (29 décembre, idée du porteur du projet, rien de codé)** : pour simplifier le mode Avancé, **plus de
+  lucarnes, 3 côtés** pour le tireur et le gardien. Tireur : **Précision /5 + Puissance /5** (note générale = la somme).
+  Gardien : **Réflexes /5** (contre la puissance) et **Déstabilisation /5 = nombre de tireurs qu'il peut déstabiliser
+  pendant la séance** (bouton avant le tir adverse, le tireur le voit ; proposition : −3 en précision sur ce tir, +1 en mort
+  subite). Il a dit « Oui ça me va, prépare le mémo » : mémo des chiffres envoyé le 29 décembre (ratés selon la précision,
+  tirs devinés qui passent selon Puissance − Réflexes, réussite de 57 à 80 %, budget proposé 35 points pour 5 tireurs et le
+  gardien). **En attente de sa validation** (notes de 1 à 5, nom « Réflexes », −3, mort subite, budget) avant de coder.
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
