@@ -776,6 +776,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   recrutement : Réflexes 5 + 1 déstabilisation, 4 + 2 ou 3 + 3 (**déstabilisation plafonnée à 3**). Calcul : les trois styles se
   valent (3,05 à 3,09 buts encaissés sur 5 tirs contre une équipe moyenne). Budget proposé pour les 5 tireurs : 29 crédits.
   Mémo mis à jour ; reste à valider : notes de 1 à 5, nom (« Réflexes » ou « Arrêt de puissance »), −3, mort subite, budget.
+  Vérifié le 29 décembre : un gardien à 5 points changerait peu (environ +0,1 but par séance) ; **il garde 6 points**. Aucune
+  formule gagnante : tirer toujours au même endroit fait tomber à 15–40 % ; au marché, chaque point de note vaut à peu près
+  pareil (deux stars à 10 + trois à 3 ≈ cinq à 6) ; précis et puissants de même note se valent à 1 % près.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
