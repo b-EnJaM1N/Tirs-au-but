@@ -848,6 +848,17 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   dépendent pas d'une vidéo. Plus tard, si besoin, un seul mois pour faire d'un coup les célébrations (et peut-être le plongeon).
   Sa décision : **pas d'abonnement** ; ses crédits gratuits reviennent un peu chaque jour, il fera les célébrations quand il en
   aura assez. Phrases prêtes dans `docs/videos-ia.md`.
+- **Moment spectacle avant chaque tir (30 décembre, sa demande ; codé, version de test)** : il trouve la mécanique bien et
+  simple, mais veut plus de spectacle. Avant le chrono (7 s), environ 5 s : le tireur arrive en trottinant le ballon dans les
+  mains, s'accroupit pour le poser sur le point, se relève et recule jusqu'à son point d'élan ; **filmé de dos** (sa demande :
+  on voit son nom et son numéro), puis gros plan sur le ballon, puis la caméra reprend sa place. Pendant ce temps, grande
+  fiche du tireur en bas à gauche (« Au tir », numéro, nom, équipe, note /10, précision, puissance, sa phrase s'il vient du
+  marché) et petite fiche du gardien en haut à droite (« Dans les buts », style, main ferme, déstabilisation). **Un toucher
+  passe** directement au tir. Duel en direct : fiches seules, 1,8 s, sans attendre (le chrono du serveur tourne déjà).
+  Contre l'ordi et tir par tir : avant chaque tir (et avant de plonger). Pas dans la revue d'un match en un bloc.
+  Geste « poser le ballon » dessiné à la main pour l'instant ; phrase de vidéo (filmée de dos) donnée pour le remplacer
+  quand il aura des crédits. Textes nouveaux : « Au tir / Taking the kick », « Dans les buts / In goal », « Touche l'écran
+  pour passer / Tap the screen to skip » (à valider).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
