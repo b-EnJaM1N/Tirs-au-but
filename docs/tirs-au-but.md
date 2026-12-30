@@ -828,6 +828,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   (avant : 2,6 s). Vidéo de comparaison envoyée (vidéo à gauche, gardien 3D à droite) : les poses correspondent bien.
   Outils (hors du jeu) : MediaPipe « pose landmarker heavy », conversion en Python ; à refaire de même pour d'autres gestes.
   30 décembre : phrase donnée pour une 2e vidéo, **les jambes en spaghetti** (même méthode ; aucun vrai joueur nommé).
+  **Vidéo reçue et codée le jour même (version de test)** : le gardien fléchit les genoux, écarte les bras, se balance et
+  manque de tomber d'un côté puis de l'autre. Squelette détecté sur les 144 images ; on garde de 1,2 à 4,6 s (41 images,
+  12 par seconde), pieds au sol, balancement un peu élargi (× 1,5). Animation 'jambes' = 3,3 s (avant : 2,4 s). Le code
+  est commun aux deux gestes (`MOUVEMENTS` : sautille, jambes). Vidéo de comparaison envoyée : les poses correspondent.
+  Reste en dessin à la main : 'pied' (le gardien qui va au point de penalty).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
