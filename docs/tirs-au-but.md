@@ -901,8 +901,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   - **Gauchers** (sa remarque du même jour : « il n'y a pas de gaucher ») : les 6 frappes existent aussi en miroir (clips
     `_G`, pied gauche) ; environ un tireur sur quatre est gaucher, toujours le même (tiré de son nom). Pour lui, le côté
     naturel de l'intérieur du pied est vers sa droite, et l'enroulé part dans l'autre sens.
-  - Il trouve aussi les **« points jaunes » du gardien « pas terribles »** : à préciser avec lui (aspect des points de la
-    fiche, ou les notes elles-mêmes).
+  - C'était un vocal mal compris : il veut **refaire les plongeons du gardien** (aujourd'hui dessinés dans le code). Phrases
+    de 4 vidéos données (ras du sol, mi-hauteur, lucarne, au milieu ; toujours vers sa droite, le jeu fera le miroir), dans
+    `docs/videos-ia.md`.
+  - **Dépit** : 2 de ses vidéos codées le même jour (version de test) : **mains sur la tête** (de 1,2 à 4,6 s) et **bras
+    ballants** (de 1 à 4,2 s), 1,4 fois plus vite (environ 2,4 s au lieu de 1,5 s). La 3e vidéo envoyée était un doublon
+    des mains sur la tête : « mains sur le visage » reste dessiné, vidéo à recevoir.
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe

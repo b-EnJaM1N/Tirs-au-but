@@ -38,3 +38,12 @@ Début et fin comme les célébrations, mais « disappointed football player rea
 1. tete : `He stops, puts both hands on his head in disbelief, looks up at the sky, then slowly lowers his head.`
 2. visage : `He stops, covers his face with both hands, bends forward a little, then slowly lowers his hands.`
 3. ballants : `He stops, his arms hang loose, his shoulders drop, he looks down at the grass and slowly shakes his head.`
+
+## Plongeons du gardien (30 décembre, il veut les refaire)
+Filmés de face, depuis le point de penalty. Toujours vers SA droite : le jeu fait le miroir pour l'autre côté. 4 secondes.
+Début commun : `Realistic video of a professional football goalkeeper in a goal, filmed from the front from the penalty spot, at the height of a person, fixed camera that does not move, wide shot, his full body always visible from head to feet during the whole video. He waits on his goal line, knees bent, arms ready, then`
+Fin commune : `Plain green goalkeeper shirt, black shorts and white gloves with no logo, no text and no number, empty stadium, even daylight. One single person, no ball. Natural, fast, realistic athletic movement, 4 seconds.`
+1. ras du sol : `pushes hard on his left leg and dives low to his right, flying almost horizontally just above the grass with both arms stretched towards the bottom corner, lands on his side and stays on the ground for a moment.`
+2. mi-hauteur : `takes a quick step and dives to his right at waist height, his body flying sideways with both arms stretched forward, lands on his side and rolls slightly.`
+3. lucarne : `takes a step and jumps high to his right, his body stretched in the air, one hand reaching up towards the top corner of the goal, then falls back on his side on the grass.`
+4. au milieu : `stays in the middle of the goal, bends his knees and jumps straight up with both arms raised high above his head, then lands on his feet.`
