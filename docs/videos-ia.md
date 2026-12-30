@@ -16,6 +16,7 @@ Milieu, selon la célébration :
 2. index : `He jogs a few steps towards the camera, stops and points both index fingers to the sky, looking up.`
 3. rageur : `He crouches with clenched, shaking fists, then stands up, spreads his arms wide and shouts to the sky.`
 4. glissade : `He runs towards the camera, drops onto his knees and slides on the grass, leaning back with arms wide open. He stays fully in the frame.`
+   (Refusée par l'outil le 30 décembre ; version reformulée donnée dans la conversation : « joyful », « smoothly glides on his knees on the wet grass », pas de « drops ».)
 5. avion : `He runs in a wide curve with both arms stretched out horizontally like airplane wings, leaning to one side then the other. He stays fully in the frame.`
 6. saut : `He crouches, jumps very high with one fist raised to the sky and one knee bent, lands and clenches his fist.`
 7. oreille : `He turns slightly to one side, puts one hand behind his ear as if he cannot hear the crowd, and waves the other arm to call the crowd.`
