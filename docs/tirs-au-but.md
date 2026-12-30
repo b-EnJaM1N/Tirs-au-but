@@ -881,6 +881,13 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   (plat du pied pour les tirs placés en bas, coup de pied pour les tirs puissants et les lucarnes, panenka au milieu),
   de préférence de vraies captures de mouvement (même base libre que la frappe actuelle) plutôt que des vidéos IA ; et
   essayer un rendu rétro (image pixelisée, couleurs franches) sur la version de test, sans rien refaire, pour comparer.
+  **Sa décision (30 décembre)** : d'abord varier les courses d'élan et les frappes (surfaces : coup de pied, intérieur, plat
+  du pied ; et du **pointu** pour certains tireurs puissants mais pas précis, « ce serait marrant »), en gardant la 3D actuelle ;
+  essais en 2D peut-être plus tard. Rappel : le joueur ne choisit pas la puissance, seulement le côté ; la puissance est une
+  note du tireur. Trouvé dans la base libre (Carnegie Mellon) : 5 autres frappes d'un autre joueur (10_01 à 10_06, sauf 10_04),
+  toutes du pied droit, **du plat / de l'intérieur du pied** (pied tourné de 60 à 73°), élans courts (10_01, 10_02), moyens
+  (10_03, 10_05) et longs (10_06) ; la frappe actuelle (11_01) est plus de face. Pas de frappe du cou-de-pied franche ni de
+  pointu dans la base : à faire en retouchant la cheville et le pied sur une capture, ou par vidéo. Règles proposées, en attente.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
