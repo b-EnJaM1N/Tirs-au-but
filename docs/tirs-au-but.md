@@ -870,6 +870,10 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   reçue. Il tombe à genoux, poings serrés, se relève, bras ouverts, et crie au ciel. Gardé de 1 à 5,6 s, joué 1,4 fois plus vite
   (3,3 s ; avant 2,4 s) ; genoux posés au sol pendant qu'il est à genoux. Vidéo de comparaison envoyée. Restent : poing, index,
   glissade, avion, saut, oreille (phrases dans `docs/videos-ia.md`), et la panenka.
+  Puis 2 autres vidéos le même jour, codées (version de test) : **glissade à genoux** (de 1,2 à 5 s, 1,3 fois plus vite ;
+  course et direction gardées du jeu ; bras redressés car le coude est mal repéré) et **main à l'oreille** (de 1,3 à 5,3 s,
+  1,3 fois plus vite). Il a demandé les phrases d'une nouvelle célébration **« chut »** (index sur la bouche ; nom proposé
+  « Chut » / « Shush », à valider quand la vidéo arrivera) et de l'**index levé** (reformulée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
