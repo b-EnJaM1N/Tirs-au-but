@@ -830,7 +830,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     le mur et l'équilibré sont tous deux à 5 + 2) ; les trois styles restent équilibrés à chaque division (écart ≤ 0,1 but) ;
   - les clubs ont un budget de −3 à +3 autour de celui de leur division (`ecartClub`) ;
   - **La coupe** : 32 équipes tirées au sort chaque saison, 5 tours après les journées 1, 2, 4, 5 et 7 ; trophée 🥇 ; Une
-    spéciale « [E] REMPORTE LA COUPE ! » (**textes validés le 30 décembre** ; il teste). Les saisons commencées avant n'ont pas de coupe (elle arrive à
+    spéciale « [E] REMPORTE LA COUPE ! » (**textes validés le 30 décembre**). **Fusionné le 30 décembre** (avec les notes des joueurs, le duel en direct et le retrait des
+    pourcentages) : version officielle. Les saisons commencées avant n'ont pas de coupe (elle arrive à
     la saison suivante).
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
