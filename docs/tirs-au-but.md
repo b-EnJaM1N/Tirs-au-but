@@ -814,6 +814,57 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   squelette image par image, puis on l'applique aux joueurs 3D après nettoyage. Limites : une seule caméra donne des gestes
   un peu tremblants, les plongeons au sol sont les plus durs. Les services payants de capture par vidéo : seulement avec
   son accord (coût). Proposé : un petit essai d'abord (une course d'élan, un gardien qui sautille).
+  30 décembre : il demande s'il existe des outils qui génèrent des vidéos réalistes de penaltys (générateurs de vidéo par
+  IA). Réponse : bien pour la pub ; dans le jeu, plutôt **comme modèle de mouvement** pour les joueurs 3D (les vidéos ne
+  portent pas son maillot, et il faudrait des dizaines de cas). Essai en cours : phrase (en anglais) donnée pour générer
+  un gardien qui sautille sur sa ligne en agitant les bras, à essayer de son côté avec une offre gratuite.
+  **Vidéo reçue le 30 décembre** (6 s, 1920 × 1080, caméra presque fixe, corps entier) : la détection de posture gratuite
+  (MediaPipe, modèle « heavy ») trouve le corps sur les 144 images, squelette précis (bras levés, sauts, écart des jambes).
+  La vidéo elle-même ne va pas dans le dépôt (public) ; seuls les mouvements en seraient tirés. Prochaine étape proposée :
+  appliquer ces mouvements au gardien 3D (animation « sautille » de la déstabilisation).
+  **Accord le 30 décembre ; codé (version de test)** : `SAUTILLE` dans le module 3D = 46 images (de 0,8 à 4,6 s de la vidéo,
+  12 par seconde) avec la direction du buste, des bras et des jambes dans le repère du joueur, le pas de côté et la hauteur
+  du saut (environ 6 Ko de nombres, sans la vidéo). Le pas de côté est doublé (la vidéo bouge peu). L'animation dure 3,75 s
+  (avant : 2,6 s). Vidéo de comparaison envoyée (vidéo à gauche, gardien 3D à droite) : les poses correspondent bien.
+  Outils (hors du jeu) : MediaPipe « pose landmarker heavy », conversion en Python ; à refaire de même pour d'autres gestes.
+  30 décembre : phrase donnée pour une 2e vidéo, **les jambes en spaghetti** (même méthode ; aucun vrai joueur nommé).
+  **Vidéo reçue et codée le jour même (version de test)** : le gardien fléchit les genoux, écarte les bras, se balance et
+  manque de tomber d'un côté puis de l'autre. Squelette détecté sur les 144 images ; on garde de 1,2 à 4,6 s (41 images,
+  12 par seconde), pieds au sol, balancement un peu élargi (× 1,5). Animation 'jambes' = 3,3 s (avant : 2,4 s). Le code
+  est commun aux deux gestes (`MOUVEMENTS` : sautille, jambes). Vidéo de comparaison envoyée : les poses correspondent.
+  30 décembre : phrase donnée pour la 3e vidéo, 'pied' : d'abord filmée de côté, puis **de face à sa demande** (caméra derrière le point de penalty, à la place du tireur ; on voit le gardien arriver de face).
+  **Vidéo reçue et codée le jour même (version de test)** : 8 s, il marche vers la caméra, frotte sa chaussure sur le point
+  (peu marqué dans la vidéo), se retourne, revient dos à la caméra et se remet face. Squelette détecté sur les 192 images,
+  même de dos. En plus des membres : la distance parcourue (taille du gardien à l'écran) et son orientation (ligne des
+  hanches et des épaules). Gardé de 0,2 à 7,4 s, **joué 1,4 fois plus vite** (5,1 s) pour laisser le temps de choisir son
+  plongeon (chrono de 7 s en mode Avancé ; ce geste reste exclu du duel en direct). Les 3 gestes viennent maintenant de vidéos.
+  30 décembre : phrase donnée pour la 4e vidéo, **la course d'élan et la frappe du tireur** (pied droit, filmée de derrière
+  et un peu de côté, comme la caméra du jeu).
+  Vidéo reçue le jour même, **non utilisée** (avis donné) : élan d'un ou deux pas seulement (pas 5-6), tête coupée au début,
+  caméra qui avance au moment de la frappe. La course d'élan et la frappe du jeu sont déjà une vraie capture de mouvement
+  (joueur réel, université Carnegie Mellon), meilleure que cette vidéo. On garde l'existant.
+  30 décembre : ses crédits gratuits de l'outil vidéo sont épuisés ; il se demandait s'il fallait prendre un abonnement payant.
+  Avis donné : **attendre**. Les 3 gestes du gardien sont faits, la frappe est déjà une vraie capture, et les zones de tir ne
+  dépendent pas d'une vidéo. Plus tard, si besoin, un seul mois pour faire d'un coup les célébrations (et peut-être le plongeon).
+  Sa décision : **pas d'abonnement** ; ses crédits gratuits reviennent un peu chaque jour, il fera les célébrations quand il en
+  aura assez. Phrases prêtes dans `docs/videos-ia.md`.
+- **Moment spectacle avant chaque tir (30 décembre, sa demande ; codé, version de test)** : il trouve la mécanique bien et
+  simple, mais veut plus de spectacle. Avant le chrono (7 s), environ 5 s : le tireur arrive en trottinant le ballon dans les
+  mains, s'accroupit pour le poser sur le point, se relève et recule jusqu'à son point d'élan ; **filmé de dos** (sa demande :
+  on voit son nom et son numéro), puis gros plan sur le ballon, puis la caméra reprend sa place. Pendant ce temps, grande
+  fiche du tireur en bas à gauche (« Au tir », numéro, nom, équipe, note /10, précision, puissance, sa phrase s'il vient du
+  marché) et petite fiche du gardien en haut à droite (« Dans les buts », style, main ferme, déstabilisation). **Un toucher
+  passe** directement au tir. Duel en direct : fiches seules, 1,8 s, sans attendre (le chrono du serveur tourne déjà).
+  Contre l'ordi et tir par tir : avant chaque tir (et avant de plonger). Pas dans la revue d'un match en un bloc.
+  Geste « poser le ballon » dessiné à la main pour l'instant ; phrase de vidéo (filmée de dos) donnée pour le remplacer
+  quand il aura des crédits. Textes nouveaux : « Au tir / Taking the kick », « Dans les buts / In goal », « Touche l'écran
+  pour passer / Tap the screen to skip » (**validés le 30 décembre** ; il teste). Il lance la vidéo « préparation du penalty, de dos ».
+  **Vidéo reçue et codée le jour même (version de test)** : 8 s, caméra fixe, il s'éloigne avec le ballon, se penche (jambes
+  tendues) pour le poser, se relève et recule. Squelette sur les 192 images. Gardé de 0,3 à 5,8 s, joué 1,1 fois plus vite
+  (5 s) ; son trajet est ramené sur celui du jeu (arrivée → ballon → point d'élan) ; ballon lâché à 2,1 s. Remplace le geste
+  dessiné à la main. Gros plan reculé (trop près au premier essai). Vidéo du résultat envoyée.
+  Puis, à sa demande, **vue plus éloignée** (suivi de dos et gros plan reculés). Il a demandé les phrases des célébrations
+  et d'une **panenka** (phrases dans `docs/videos-ia.md` ; la façon de jouer la panenka dans le jeu reste à décider).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
@@ -830,7 +881,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     le mur et l'équilibré sont tous deux à 5 + 2) ; les trois styles restent équilibrés à chaque division (écart ≤ 0,1 but) ;
   - les clubs ont un budget de −3 à +3 autour de celui de leur division (`ecartClub`) ;
   - **La coupe** : 32 équipes tirées au sort chaque saison, 5 tours après les journées 1, 2, 4, 5 et 7 ; trophée 🥇 ; Une
-    spéciale « [E] REMPORTE LA COUPE ! » (**textes validés le 30 décembre** ; il teste). Les saisons commencées avant n'ont pas de coupe (elle arrive à
+    spéciale « [E] REMPORTE LA COUPE ! » (**textes validés le 30 décembre**). **Fusionné le 30 décembre** (avec les notes des joueurs, le duel en direct et le retrait des
+    pourcentages) : version officielle. Les saisons commencées avant n'ont pas de coupe (elle arrive à
     la saison suivante).
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
