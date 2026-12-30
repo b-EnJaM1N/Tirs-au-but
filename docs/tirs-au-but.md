@@ -814,6 +814,10 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   squelette image par image, puis on l'applique aux joueurs 3D après nettoyage. Limites : une seule caméra donne des gestes
   un peu tremblants, les plongeons au sol sont les plus durs. Les services payants de capture par vidéo : seulement avec
   son accord (coût). Proposé : un petit essai d'abord (une course d'élan, un gardien qui sautille).
+  30 décembre : il demande s'il existe des outils qui génèrent des vidéos réalistes de penaltys (générateurs de vidéo par
+  IA). Réponse : bien pour la pub ; dans le jeu, plutôt **comme modèle de mouvement** pour les joueurs 3D (les vidéos ne
+  portent pas son maillot, et il faudrait des dizaines de cas). Essai en cours : phrase (en anglais) donnée pour générer
+  un gardien qui sautille sur sa ligne en agitant les bras, à essayer de son côté avec une offre gratuite.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
