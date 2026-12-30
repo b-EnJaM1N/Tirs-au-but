@@ -887,7 +887,19 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   note du tireur. Trouvé dans la base libre (Carnegie Mellon) : 5 autres frappes d'un autre joueur (10_01 à 10_06, sauf 10_04),
   toutes du pied droit, **du plat / de l'intérieur du pied** (pied tourné de 60 à 73°), élans courts (10_01, 10_02), moyens
   (10_03, 10_05) et longs (10_06) ; la frappe actuelle (11_01) est plus de face. Pas de frappe du cou-de-pied franche ni de
-  pointu dans la base : à faire en retouchant la cheville et le pied sur une capture, ou par vidéo. Règles proposées, en attente.
+  pointu dans la base : à faire en retouchant la cheville et le pied sur une capture, ou par vidéo.
+  **Règles validées le 30 décembre et codées (version de test)** :
+  - **6 élans** (11_01 et les 5 nouvelles frappes, transférées sur le joueur, `joueur.json`) ; chaque tireur garde toujours
+    le même, tiré de son nom (`elanDe`). Le pied arrive sur le ballon pour les 6 (vérifié, moins de 12 cm).
+  - **Surface de frappe** (`surfaceDe`, même résultat sur les deux téléphones d'un duel) : précis → surtout intérieur du pied
+    (enroulé), puissant → surtout coup de pied (plus encore en lucarne), moyen → plat du pied ; puissance 4-5 et précision
+    1-2 → pointu 3 fois sur 10 ; vers sa gauche l'intérieur est favorisé, vers sa droite le coup de pied et le plat.
+    La jambe tourne (pied ouvert pour le plat et l'intérieur, dans l'axe pour le coup de pied et le pointu) et la cheville
+    s'allonge pour le coup de pied (`surfacePied`). **Seule l'image change** : mêmes chances de marquer.
+  - **Vol du ballon** selon la surface (`VOL`) : pointu 0,41 s, coup de pied 0,44 s (tendus), intérieur 0,55 s (enroulé :
+    part vers la droite et revient), plat 0,6 s (avant : 0,55 s pour tous).
+  - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
+    Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
