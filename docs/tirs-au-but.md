@@ -875,6 +875,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   1,3 fois plus vite). Il a demandé les phrases d'une nouvelle célébration **« chut »** (index sur la bouche ; nom proposé
   « Chut » / « Shush », à valider quand la vidéo arrivera) et de l'**index levé** (reformulée).
   Puis les phrases des 3 **gestes de dépit** (mains sur la tête, mains sur le visage, bras ballants), dans `docs/videos-ia.md`.
+- **30 décembre, sa remarque importante** : les animations du tireur sont trop minimalistes ; il veut des frappes variées (plat
+  du pied, coup de pied…). **Il préfère l'animation et la cohérence des animations au graphisme** : un style rétro de jeu vidéo
+  lui va, il le préfère à de la 3D mal faite. Pistes proposées (en attente de son choix) : plusieurs frappes selon le tir
+  (plat du pied pour les tirs placés en bas, coup de pied pour les tirs puissants et les lucarnes, panenka au milieu),
+  de préférence de vraies captures de mouvement (même base libre que la frappe actuelle) plutôt que des vidéos IA ; et
+  essayer un rendu rétro (image pixelisée, couleurs franches) sur la version de test, sans rien refaire, pour comparer.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
