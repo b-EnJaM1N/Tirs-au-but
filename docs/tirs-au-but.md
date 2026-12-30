@@ -814,6 +814,13 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   squelette image par image, puis on l'applique aux joueurs 3D après nettoyage. Limites : une seule caméra donne des gestes
   un peu tremblants, les plongeons au sol sont les plus durs. Les services payants de capture par vidéo : seulement avec
   son accord (coût). Proposé : un petit essai d'abord (une course d'élan, un gardien qui sautille).
+- **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
+  coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
+  25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
+  35 % « forte », 33 % « très forte », et les tireurs faibles ratent beaucoup plus) ; ce qui égalise, c'est que les deux
+  gardiens sont pareils. Proposé : en carrière, **le gardien suit la division** (4 points en 4e, 5 en 3e, 6 en 2e, 7 en
+  1re ; Main ferme plafonnée à 5, Déstabilisation à 3), pour le joueur comme pour les clubs → 25 contre 35 : **28 %**,
+  20 contre 35 : 19 %, 25 contre 45 : 17 %. Avec en plus les formules « forte » : 26 %. En attente de son choix.
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
