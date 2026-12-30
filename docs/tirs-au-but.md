@@ -840,6 +840,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   plongeon (chrono de 7 s en mode Avancé ; ce geste reste exclu du duel en direct). Les 3 gestes viennent maintenant de vidéos.
   30 décembre : phrase donnée pour la 4e vidéo, **la course d'élan et la frappe du tireur** (pied droit, filmée de derrière
   et un peu de côté, comme la caméra du jeu).
+  Vidéo reçue le jour même, **non utilisée** (avis donné) : élan d'un ou deux pas seulement (pas 5-6), tête coupée au début,
+  caméra qui avance au moment de la frappe. La course d'élan et la frappe du jeu sont déjà une vraie capture de mouvement
+  (joueur réel, université Carnegie Mellon), meilleure que cette vidéo. On garde l'existant.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
