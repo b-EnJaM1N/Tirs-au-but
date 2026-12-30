@@ -265,8 +265,12 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .points i.r { background: var(--rate); box-shadow: 0 0 6px var(--rate); }
 .score { font: 800 34px/1 var(--titre); font-variant-numeric: tabular-nums; }
 .tableau .score { color: var(--or); text-shadow: 0 0 10px rgba(255,200,61,.55); background: #000; border-radius: 8px; padding: 4px 10px; }
-.consigne { text-align: center; font: 700 22px/1.15 var(--titre); min-height: 26px; }
-.consigne small { display: block; font: 15px var(--texte); color: var(--doux); }
+/* consigne en petit sur l'image (31 décembre, demande du porteur du projet) */
+.consigne { position: absolute; left: 0; right: 0; top: 0; margin: 0; z-index: 11; pointer-events: none; text-align: center;
+  padding: 7px 12px 18px; font: 700 17px/1.1 var(--titre); text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  background: linear-gradient(rgba(4,8,14,.72), rgba(4,8,14,.45) 60%, transparent); }
+.consigne:empty { display: none; }
+.consigne small { display: block; font: 12px/1.25 var(--texte); color: #dbe4f0; margin-top: 2px; }
 
 .scene {
   position: relative; width: 100%; aspect-ratio: 3 / 3.7; border-radius: 16px; overflow: hidden; isolation: isolate;
@@ -274,11 +278,11 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 }
 .scene canvas.trois { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* écran de match plus haut (31 décembre, demande du porteur du projet) : barre du haut plus fine, et en 3D la scène prend la
-   hauteur libre de l'écran (entre 3/3,7 et 3/5,2) ; la caméra garde toute la cage en largeur */
+   hauteur libre de l'écran (entre 3/3,7 et 3/5,7) ; la caméra garde toute la cage en largeur */
 #match { gap: 8px; }
 #match .haut button.petit { min-height: 34px; padding: 4px 12px; font-size: 14px; }
 #match .haut .doux { font-size: 13px; }
-#match .scene:has(> canvas.trois) { aspect-ratio: auto; height: clamp(calc(min(100vw - 32px, 488px) * 1.23), calc(100dvh - 215px), calc(min(100vw - 32px, 488px) * 1.75)); }
+#match .scene:has(> canvas.trois) { aspect-ratio: auto; height: clamp(calc(min(100vw - 32px, 488px) * 1.23), calc(100dvh - 150px), calc(min(100vw - 32px, 488px) * 1.9)); }
 .scene.en3d .camera > :not(.zones) { display: none; }
 .attente3d { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 9; padding: 4px 12px; border-radius: 99px;
   background: rgba(11, 18, 32, .72); color: #fff; font: 600 12px/1.4 system-ui, sans-serif; pointer-events: none; white-space: nowrap; }
@@ -296,7 +300,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   background: radial-gradient(circle, rgba(0,0,0,.18) 0 20%, rgba(255,255,255,.4) 23% 28%, rgba(255,255,255,.12) 40%, transparent 62%);
 }
 .chrono {
-  position: absolute; left: 50%; top: 2.5%; transform: translateX(-50%); z-index: 11; pointer-events: none;
+  position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 11; pointer-events: none;
   display: flex; align-items: center; gap: 8px; background: rgba(4,8,14,.82); border-radius: 999px; padding: 4px 12px 4px 6px;
   box-shadow: 0 0 0 1.5px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.4);
 }
@@ -657,8 +661,8 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <span class="doux" id="j-mode"></span>
   </div>
   <div class="tableau" id="tableau"></div>
-  <p class="consigne" id="consigne" aria-live="polite"></p>
   <div class="scene" id="scene">
+    <p class="consigne" id="consigne" aria-live="polite"></p>
     <div class="camera" id="camera">
     <div class="decor" id="decor"></div>
     <div class="cage" id="cage">
