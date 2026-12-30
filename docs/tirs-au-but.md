@@ -866,6 +866,10 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Puis, à sa demande, **vue plus éloignée** (suivi de dos et gros plan reculés). Il a demandé les phrases des célébrations
   et d'une **panenka** (phrases dans `docs/videos-ia.md` ; la façon de jouer la panenka dans le jeu reste à décider).
   **Fusionné le 30 décembre à sa demande** (« la vue me va, tu peux fusionner ») : demande de fusion n° 13, version officielle en ligne.
+- **Célébration « poings rageurs » tirée d'une vidéo (30 décembre ; codée, version de test)** : 1re vidéo de célébration
+  reçue. Il tombe à genoux, poings serrés, se relève, bras ouverts, et crie au ciel. Gardé de 1 à 5,6 s, joué 1,4 fois plus vite
+  (3,3 s ; avant 2,4 s) ; genoux posés au sol pendant qu'il est à genoux. Vidéo de comparaison envoyée. Restent : poing, index,
+  glissade, avion, saut, oreille (phrases dans `docs/videos-ia.md`), et la panenka.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
