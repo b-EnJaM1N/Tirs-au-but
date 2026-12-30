@@ -906,7 +906,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     `docs/videos-ia.md`.
   - **Dépit** : 2 de ses vidéos codées le même jour (version de test) : **mains sur la tête** (de 1,2 à 4,6 s) et **bras
     ballants** (de 1 à 4,2 s), 1,4 fois plus vite (environ 2,4 s au lieu de 1,5 s). La 3e vidéo envoyée était un doublon
-    des mains sur la tête : « mains sur le visage » reste dessiné, vidéo à recevoir.
+    des mains sur la tête. Puis **mains sur le visage** reçue et codée (de 1 à 4,3 s, 1,4 fois plus vite ; coudes avancés et
+    mains ramenées au visage, car les coudes étaient mal repérés) : les 3 dépits viennent de ses vidéos.
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
