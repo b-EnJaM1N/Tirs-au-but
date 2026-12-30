@@ -952,7 +952,8 @@ const styleDe = (g) => STYLES.findIndex((x) => x.m === g.m);
 const avecId = (x, id) => { const y = x.slice(0, 10); y.length = 10; y[10] = id; return y; }; // (l'id du marché en 11e case)
 const forcesProfil = (j) => [...[0, 1, 2, 3, 4].map((i) => { const x = j?.e?.j?.[i]; return x ? noteDe(avecId(x, j.e.k?.[i])) : NOTE_DEF; }),
   j?.e?.j?.[5] ? gardienDe(avecId(j.e.j[5], j.e.k?.[5])) : GARDIEN_DEF];
-const mesForces = () => (moi?.e ? [...moi.e.o.map((i) => noteDe(moi.e.j[i])), gardienDe(moi.e.j[5])] : [...Array(5).fill(NOTE_DEF), GARDIEN_DEF]);
+const mesForces = () => { const f = moi?.e ? [...moi.e.o.map((i) => noteDe(moi.e.j[i])), gardienDe(moi.e.j[5])] : [...Array(5).fill(NOTE_DEF), GARDIEN_DEF];
+  if (horsCarriere && car) f[5] = gardienDiv(f[5], car.d); return f; };
 const avN = (p) => !!(p?.avance && p.notes);
 const forcesDe = (p, i) => (p.forces ? p.forces[i] : forcesProfil(p.joueurs[i]));
 // [notes du tireur, gardien adverse] pour le tir n° k
@@ -992,6 +993,17 @@ function placerTir(p, k, gardienParDefaut) { placer(...acteurs(p, k, gardienParD
 // niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales ») ;
 // le gardien est toujours à 3 (décision du 17 décembre) ; 15 crédits pour les 5 tireurs alignés
 const BUDGET = 29; // 29 crédits pour les 5 tireurs : un crédit par point de note (29 décembre ; avant : 10 étoiles)
+/* La carrière a sa propre équipe (30 décembre) : 20 crédits en 4e division, 25 en 3e, 30 en 2e, 35 en 1re (à la descente,
+   on revient au budget de la division : transferts si l'équipe coûte trop). Pendant qu'on est dans la carrière, moi.e est
+   l'équipe de carrière, et l'équipe habituelle attend dans horsCarriere (c'est elle qui reste gardée dans 'moi'). */
+let horsCarriere = null;
+const budgetActuel = () => (horsCarriere && car ? BUDGETS_N[car.d] : BUDGET);
+// le gardien suit la division (30 décembre) : 4 points en 4e, 5 en 3e, 6 en 2e, 7 en 1re ; son style garde son penchant
+// (Main ferme de 1 à 5, Déstabilisation de 1 à 3)
+function gardienDiv(g, d) {
+  const P = 7 - d, m = BORNE(g.m + (P - 6), Math.max(1, P - 3), Math.min(5, P - 1));
+  return { m, d: P - m };
+}
 function niveaux(p, k) {
   if (p.egal) return [3, 3];
   const [t] = acteurs(p, k);
@@ -1075,10 +1087,12 @@ const PREFIXE = 'TAB1.';
 /* ---------- Sauvegarde sur le téléphone ---------- */
 const lire = (cle, defaut) => { try { const v = localStorage.getItem('tab-' + cle); return v ? JSON.parse(v) : defaut; } catch { return defaut; } };
 const ecrire = (cle, v) => { try { localStorage.setItem('tab-' + cle, JSON.stringify(v)); } catch { /* rien */ } };
+// (en carrière, l'équipe modifiée est celle de la carrière : on la range dans la carrière, et 'moi' garde l'équipe habituelle)
+const ecrireMoi = () => { if (horsCarriere) { car.e = moi.e; ecrire('carriere', car); ecrire('moi', { ...moi, e: horsCarriere }); } else ecrire('moi', moi); };
 let moi = lire('moi', null);
 if (!moi) {
   moi = { u: Math.random().toString(36).slice(2, 10), nom: '', m: { c1: '#3aa0ff', c2: '#ffffff', c3: '#ffffff', motif: 'rayures', num: 10 } };
-  ecrire('moi', moi);
+  ecrireMoi();
 }
 let sonActif = lire('son', true);
 
@@ -1631,7 +1645,7 @@ function sauverCompte(force) {
   serveur('tab_sauver', { d }).catch(() => { derniereSauvegarde = 0; });
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) sauverCompte(); });
-const publierProfil = () => serveur('tab_moi', { profil: monProfil() }).catch(() => { /* hors ligne */ });
+const publierProfil = () => serveur('tab_moi', { profil: { ...monProfil(), ...(horsCarriere ? { e: alignee(horsCarriere) } : {}) } }).catch(() => { /* hors ligne */ });
 const emailValable = (t) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(t);
 function messageAuth(e) {
   const m = String(e?.message || '').toLowerCase();
@@ -1977,7 +1991,7 @@ function dessinerPhotoEquipe() {
   try { ecrire('photo-equipe', { k: cle, img }); } catch { /* plein : tant pis */ }
   montrerImg(img);
 }
-function vestiaire() { montrer('vestiaire'); dessinerVestiaire(); dessinerPhotoEquipe(); $('v-trophees').innerHTML = trophees(); rafraichirDuels(); }
+function vestiaire() { sortirCarriere(); montrer('vestiaire'); dessinerVestiaire(); dessinerPhotoEquipe(); $('v-trophees').innerHTML = trophees(); rafraichirDuels(); }
 // les menus à dérouler restent comme on les a laissés
 const tiroirs = lire('tiroirs', {});
 document.querySelectorAll('.tiroir').forEach((d) => {
@@ -2009,6 +2023,7 @@ function dessinerAffiche2D() {
   $('affiche').innerHTML = `<div class="fond">${decorSVG({ cage: false, pre: 'a', cadre: 'xMidYMin' })}</div><div class="pers">${personnage(jm, 'dos')}</div><div class="pers">${personnage(jr, 'face')}</div>`;
 }
 function accueil(message) {
+  sortirCarriere();
   partie = null;
   montrer('accueil');
   $('carriere-resume').textContent = resumeCarriere();
@@ -2203,7 +2218,7 @@ $('m-retour').addEventListener('click', () => { const suite = apresAtelier === v
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
   if (!nom) { window.scrollTo(0, 0); $('m-coach').focus(); $('m-coach').placeholder = L('Écris ton nom d\'entraîneur', 'Type your coach name'); return; }
-  const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrire('moi', moi);
+  const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrireMoi();
   const suite = apresAtelier; apresAtelier = null;
   if (suite) suite(); else accueil();
 });
@@ -2216,7 +2231,7 @@ const avecMaillot = (suite) => (moi.nom ? suite() : atelier(suite));
 function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessinerJoueurs) {
   const gardien = place === 5, x = e.j[place] || [], aligne = e.o.includes(place);
   const autres = e.o.filter((i) => i !== place);
-  const libres = BUDGET - autres.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 2), 0), deja = new Set([...e.o, 5].map((i) => e.j[i]?.[10]).filter(Boolean));
+  const libres = budgetActuel() - autres.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 2), 0), deja = new Set([...e.o, 5].map((i) => e.j[i]?.[10]).filter(Boolean));
   // tri par note (les précis avant les puissants) ; 3 catégories : stars (8 à 10), confirmés (5 à 7), espoirs (2 à 4) ;
   // les gardiens, par style (le mur, l'équilibré, le provocateur)
   const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => (gardien ? styleType(a) - styleType(b) : prixNote(noteType(b)) - prixNote(noteType(a)) || noteType(b).p - noteType(a).p) || a[1].localeCompare(b[1]));
@@ -2273,7 +2288,7 @@ function equipeAuHasard(e) {
       const t = choix[hasard(choix.length)]; pris.add(t[0]); j[q] = recrue(t, q);
     }
     const total = e.o.reduce((s2, i) => s2 + j[i][7], 0);
-    if (total <= BUDGET && total >= BUDGET - 3) return { ...e, j };
+    if (total <= budgetActuel() && total >= budgetActuel() - 3) return { ...e, j };
   }
   return { ...e, j: equipeDeDepart().j.map((x, q) => e.j[q] || x) };
 }
@@ -2288,7 +2303,7 @@ function composerEquipe(transferts = false) {
         <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x && q !== 5 ? `<i>${x[7]}<small>/10</small></i>` : x ? `<i class="style">${STYLE_NOMS()[styleDe(gardienDe(x))]}</i>` : ''}</span></button>${x ? boutonCarte(ficheJoueur(e, q, { ...(q === 5 ? maillotGardien(moi.m) : maillotSur(moi.m)), num: x[9] ?? (q === 5 ? 1 : q + 2) })) : ''}${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
     };
     return `<div class="compo"><div class="fi-ban"><b>${transferts ? L('Transferts', 'Transfers') : L('Compose ton équipe', 'Build your team')}</b><small>${transferts ? L('Touche un joueur pour le remplacer par un autre du marché', 'Tap a player to replace them with another from the market') : L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
-      <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par point de note (note sur 10)', '1 credit per rating point (rating out of 10)')}</small></p>
+      <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${utilises} / ${budgetActuel()}</b><br><small class="doux">${L('1 crédit par point de note (note sur 10)', '1 credit per rating point (rating out of 10)')}</small></p>
       <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${e.o.map((q, k) => ligne(q, k)).join('')}
       <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5, 5)}
       <div class="fi-bas"><button class="second" data-d="retour" aria-label="${L('Retour', 'Back')}" style="flex:0 0 52px">◂</button>${transferts && plein ? '' : `<button class="second" data-d="hasard">🎲 ${plein ? L('Tout au hasard', 'All at random') : L('Compléter au hasard', 'Fill at random')}</button>`}<button data-d="ok"${plein ? '' : ' disabled'}>${transferts ? L('Valider ✓', 'Done ✓') : L('C\'est mon équipe ✓', 'That\'s my team ✓')}</button></div></div>`;
@@ -2301,13 +2316,14 @@ function composerEquipe(transferts = false) {
       Object.assign(e, equipeAuHasard(e)); el.innerHTML = dessiner(); return;
     }
     if (b.dataset.d === 'ok') { fermer(); adopterEquipe(e); }
-    if (b.dataset.d === 'retour') { fermer(); if (lire('equipe-choisie', false)) vestiaire(); else proposerEquipe(); }
+    if (b.dataset.d === 'retour') { fermer(); if (horsCarriere) carriere(); else if (lire('equipe-choisie', false)) vestiaire(); else proposerEquipe(); }
   });
   ouvrir();
 }
 function adopterEquipe(e) {
   const deja = lire('equipe-choisie', false);
-  moi = { ...moi, e: effectifSur(e, moi) }; ecrire('moi', moi); ecrire('equipe-choisie', true);
+  moi = { ...moi, e: effectifSur(e, moi) }; ecrireMoi(); if (!horsCarriere) ecrire('equipe-choisie', true);
+  if (horsCarriere) { carriere(); return; }
   if (deja) { vestiaire(); return; }
   accueil(L('Ton équipe est prête ! Retrouve-la dans le Vestiaire, avec sa photo.', 'Your team is ready! Find it in the Locker room, with its photo.'));
 }
@@ -2642,7 +2658,9 @@ const CLUBS = [ // [nom, surnom, surnom anglais, habitude, division de départ, 
 ];
 const MOI_C = -1; // mon équipe, dans les divisions
 const BUDGETS = [12, 10, 8, 6]; // (anciennes étoiles, gardées pour les anciens duels)
-const BUDGETS_N = [35, 30, 25, 20]; // notes des 5 tireurs, de la 1re à la 4e division (moi : 29 crédits ; 29 décembre)
+const BUDGETS_N = [35, 30, 25, 20]; // crédits des 5 tireurs, de la 1re à la 4e division (29 décembre ; mon équipe aussi depuis le 30)
+// chaque club a un budget un peu à lui autour de celui de sa division (de −3 à +3), pour avoir des forts et des faibles
+const ecartClub = (id) => (graine('budget' + id + CLUBS[id][0]) % 7) - 3;
 const FORCE = [.35, .45, .55, .8]; // poids de l'habitude dans les choix de l'ordi, de la 1re à la 4e division
 const divNom = (d) => L(`${d + 1}${d ? 'e' : 're'} division`, `Division ${d + 1}`);
 const surnomClub = (id) => L(CLUBS[id][1], CLUBS[id][2]);
@@ -2663,12 +2681,13 @@ function cartesClub(id, d) {
 }
 /* Les forces d'un club (29 décembre) : les notes de ses 5 tireurs, selon sa division ; ils alternent plutôt précis et plutôt
    puissant, sauf « des tireurs très précis » (tLuc) ; « des tireurs vedettes » : les notes se concentrent sur les premiers.
-   Son gardien a un style tiré de son numéro (le gardien « impossible à lire », gVedette : le mur). */
+   Son gardien a un style tiré de son numéro (le gardien « impossible à lire », gVedette : le mur), et des points selon la
+   division (30 décembre). */
 function forcesClub(id, d) {
-  const h = CLUBS[id][3], B = BUDGETS_N[d], n = [0, 1, 2, 3, 4].map((i) => Math.floor(B / 5) + (i < B % 5 ? 1 : 0));
+  const h = CLUBS[id][3], B = BUDGETS_N[d] + ecartClub(id), n = [0, 1, 2, 3, 4].map((i) => Math.floor(B / 5) + (i < B % 5 ? 1 : 0));
   if (h === 'tVedettes') [[0, 4, 3], [1, 3, 2]].forEach(([i, j, x]) => { const m = Math.min(x, 10 - n[i], n[j] - 2); n[i] += m; n[j] -= m; });
   const t = n.map((v, i) => { const pr = h === 'tLuc' ? v - 1 : i % 2 === 0 ? Math.ceil(v / 2) : Math.floor(v / 2), p = BORNE(pr, Math.max(1, v - 5), Math.min(5, v - 1)); return { p, f: v - p }; });
-  return [...t, STYLES[h === 'gVedette' ? 0 : graine('style' + id) % 3]];
+  return [...t, gardienDiv(STYLES[h === 'gVedette' ? 0 : graine('style' + id) % 3], d)];
 }
 // les niveaux des 5 tireurs d'un club (nouveau mode Avancé, 18 décembre) : ses étoiles ; les ★★ alternent précis et
 // puissant, sauf « des tireurs très précis » (tLuc) : tous précis
@@ -2726,8 +2745,8 @@ function penchant3(p, k, m) {
   return { tir, plongeon };
 }
 // un match simulé entre deux équipes de l'ordi : renvoie les buts [a, b]
-function simulerMatch(a, b, d) {
-  const p = { avance: true, notes: true, forces: [forcesClub(a, d), forcesClub(b, d)], tirs: [] };
+function simulerMatch(a, b, d, db = d) { // (db : la division de b, s'il n'est pas dans celle de a : la coupe)
+  const p = { avance: true, notes: true, forces: [forcesClub(a, d), forcesClub(b, db)], tirs: [] };
   while (!bilan(p.tirs).fini) {
     const k = p.tirs.length, [nt, g] = forcesDuTir(p, k), dest = ordiDestab(p, k), m = melangeN(nt, g, dest);
     const s = auPoids(m.tir), dd = auPoids(m.plongeon);
@@ -2735,7 +2754,29 @@ function simulerMatch(a, b, d) {
   }
   return bilan(p.tirs).buts;
 }
-const resultatDe = (a, b, d) => { const [ba, bb] = simulerMatch(a, b, d); return { a, b, ba, bb }; };
+const resultatDe = (a, b, d, db = d) => { const [ba, bb] = simulerMatch(a, b, d, db); return { a, b, ba, bb }; };
+/* La coupe (30 décembre, nom provisoire) : les 32 équipes des 4 divisions, à élimination directe, tirées au sort à chaque
+   saison ; 5 tours joués entre les journées du championnat (après les journées 1, 2, 4, 5 et 7). Un petit peut battre un
+   gros, mais moins souvent (le gardien suit aussi la division). */
+const COUPE_QUAND = [1, 2, 4, 5, 7];
+const divDe = (id) => car.divs.findIndex((l) => l.includes(id));
+const tourCoupeNom = (r) => [L('16es de finale', 'Round of 32'), L('8es de finale', 'Round of 16'), L('Quarts de finale', 'Quarter-finals'), L('Demi-finales', 'Semi-finals'), L('Finale', 'Final')][r];
+function nouvelleCoupe() {
+  const t = car.divs.flat().sort(() => Math.random() - .5), paires = [];
+  for (let i = 0; i < t.length; i += 2) paires.push([t[i], t[i + 1]]);
+  return { r: 0, tours: [paires], res: [[]], vainq: null };
+}
+const coupeDue = () => car.coupe && car.coupe.vainq === null && car.etat === 'saison' && car.tour >= COUPE_QUAND[car.coupe.r];
+const maPaireCoupe = () => { const c = car.coupe; return c && c.vainq === null ? c.tours[c.r].find((x) => x.includes(MOI_C)) : null; };
+// le tour de coupe en cours se finit (mon match déjà joué, ou je suis éliminé) : les autres matchs, puis le tour suivant
+function finirTourCoupe() {
+  const c = car.coupe, res = c.res[c.r];
+  for (const x of c.tours[c.r]) if (!res.some((r) => r.a === x[0] && r.b === x[1])) res.push(resultatDe(x[0], x[1], divDe(x[0]), divDe(x[1])));
+  const g = c.tours[c.r].map((x) => gagnantDe(res.find((r) => r.a === x[0] && r.b === x[1])));
+  if (g.length === 1) { c.vainq = g[0]; if (g[0] === MOI_C) { car.tro.lc = (car.tro.lc || 0) + 1; car.lcGagnee = true; } return; }
+  const paires = []; for (let i = 0; i < g.length; i += 2) paires.push([g[i], g[i + 1]]);
+  c.tours.push(paires); c.res.push([]); c.r++;
+}
 // le calendrier d'une saison (8 équipes, 7 journées, méthode du cercle)
 function calendrier(ids) {
   const t = [...ids].sort(() => Math.random() - .5), tours = [];
@@ -2757,16 +2798,37 @@ function classement(ids, res) {
 }
 let car = lire('carriere', null);
 if (car && !car.ids) car.ids = [...car.divs[car.d]];
+// l'équipe de départ de la carrière : 5 tireurs pour 19 crédits (de quoi en recruter un un peu meilleur), Morel dans les buts
+function equipeCarriere() {
+  const champ = ['haddad', 'mori', 'belkir', 'lapin', 'petric', 'bidault', 'marchi'], places = [0, 1, 2, 3, 4, 6, 7], j = [];
+  places.forEach((q, i) => { j[q] = recrue(typeDe(champ[i]), q); });
+  j[5] = recrue(typeDe('morel'), 5);
+  return effectifSur({ n: (horsCarriere || moi.e)?.n || '', j, o: [0, 1, 2, 3, 4] }, moi);
+}
+function entrerCarriere() {
+  if (horsCarriere || !car) return;
+  if (!car.e) { car.e = equipeCarriere(); ecrire('carriere', car); }
+  horsCarriere = moi.e || effectifSur(equipeParDefaut(moi), moi);
+  moi = { ...moi, e: effectifSur({ ...car.e, n: horsCarriere.n }, moi) || equipeCarriere() };
+}
+function sortirCarriere() {
+  if (!horsCarriere) return;
+  car.e = moi.e; ecrire('carriere', car);
+  moi = { ...moi, e: horsCarriere }; horsCarriere = null;
+}
 function nouvelleCarriere() {
   const divs = [1, 2, 3, 4].map((n) => CLUBS.map((c, i) => (c[4] === n ? i : null)).filter((i) => i !== null));
   divs[3].push(MOI_C);
-  car = { v: 1, saison: 1, divs, tro: { champion: 0, coupe: 0, montee: 0, po: 0 }, hist: [], joues: [] };
+  const e = horsCarriere ? null : equipeCarriere(); // (déjà dans la carrière : l'équipe repart de zéro aussi)
+  car = { v: 1, saison: 1, divs, tro: { champion: 0, coupe: 0, montee: 0, po: 0, lc: 0 }, hist: [], joues: [], e };
+  if (horsCarriere) { moi = { ...moi, e: equipeCarriere() }; car.e = moi.e; }
   nouvelleSaison();
 }
 const maDiv = () => car.divs.findIndex((l) => l.includes(MOI_C));
 function nouvelleSaison() {
   const d = maDiv();
-  Object.assign(car, { d, ids: [...car.divs[d]], tours: calendrier(car.divs[d]), tour: 0, res: [], po: null, etat: 'saison', evt: null });
+  Object.assign(car, { d, ids: [...car.divs[d]], tours: calendrier(car.divs[d]), tour: 0, res: [], po: null, etat: 'saison', evt: null, lcGagnee: false });
+  car.coupe = nouvelleCoupe();
   ecrire('carriere', car);
 }
 // playoffs : les places 2 à 5 (en 1re division, 1 à 4, pour la Coupe des Étoiles)
@@ -2778,6 +2840,7 @@ const gagnantDe = (r) => (r.ba > r.bb ? r.a : r.b);
 // le prochain match à jouer (ou null) : { adv, quoi, paire }
 function prochainMatch() {
   if (!car) return null;
+  if (coupeDue()) { const paire = maPaireCoupe(); if (paire) return { adv: paire[0] === MOI_C ? paire[1] : paire[0], quoi: 'coupe', paire, r: car.coupe.r }; }
   if (car.etat === 'saison') { const paire = car.tours[car.tour].find((x) => x.includes(MOI_C)); return { adv: paire[0] === MOI_C ? paire[1] : paire[0], quoi: 'j', paire }; }
   if (car.etat === 'po') {
     const po = car.po;
@@ -2789,6 +2852,7 @@ function prochainMatch() {
 // fait avancer la saison tant que je n'ai pas de match à jouer
 function avancer() {
   for (;;) {
+    if (coupeDue()) { if (maPaireCoupe()) return; finirTourCoupe(); continue; } // (je suis éliminé : la coupe continue sans moi)
     if (car.etat === 'saison') {
       if (car.tour < 7) return;
       car.etat = 'po'; car.po = playoffs(classement(car.ids, car.res).map((x) => x.id), car.d); continue;
@@ -2827,7 +2891,7 @@ function finirSaison() {
     : monte[d][0] === MOI_C ? 'montee' : monte[d][1] === MOI_C ? 'po' : nd > d ? 'descente' : d < 3 ? 'maintien' : 'rien';
   if (evt === 'champion' || evt === 'coupe' || evt === 'montee' || evt === 'po') car.tro[evt]++;
   if (evt === 'champion' && coupe === MOI_C) car.tro.coupe++;
-  car.hist.unshift({ s: car.saison, d, r: monRang, evt });
+  car.hist.unshift({ s: car.saison, d, r: monRang, evt, ...(car.lcGagnee ? { lc: 1 } : {}) });
   car.etat = 'bilan'; car.evt = evt; car.nd = nd;
 }
 // titres validés le 17 décembre ([E] : mon équipe ; [D] : la nouvelle division)
@@ -2860,39 +2924,57 @@ function matchCarriere(p) {
     car.res.push(r);
     for (const x of car.tours[car.tour]) if (!x.includes(MOI_C)) car.res.push(resultatDe(x[0], x[1], car.d));
     car.tour++;
+  } else if (pm.quoi === 'coupe') {
+    car.coupe.res[car.coupe.r].push(r); const finale = car.coupe.r === 4; finirTourCoupe();
+    if (finale && car.coupe.vainq === MOI_C) { p.uneSpeciale = L('[E] REMPORTE LA COUPE !', '[E] WIN THE CUP!').replace('[E]', nomEquipe(moi).toUpperCase()); p.evtCarriere = L('🏆 Vainqueur de La coupe !', '🏆 Cup winners!'); }
   } else if (pm.quoi === 'demi') car.po.rd[car.po.demi.indexOf(pm.paire)] = r;
   else car.po.rf = r;
   avancer();
-  if (car.etat === 'bilan') { p.uneSpeciale = titreEvenement(car.evt, car.nd); p.evtCarriere = texteEvenement(car.evt, car.nd); }
+  if (car.etat === 'bilan') { p.uneSpeciale = p.uneSpeciale || titreEvenement(car.evt, car.nd); p.evtCarriere = [p.evtCarriere, texteEvenement(car.evt, car.nd)].filter(Boolean).join(' '); }
   ecrire('carriere', car);
 }
 async function partieCarriere() {
   const pm = prochainMatch(); if (!pm) { carriere(); return; }
-  await partieOrdi({ id: pm.adv, d: car.d, quoi: pm.quoi, tour: car.tour });
+  await partieOrdi({ id: pm.adv, d: pm.quoi === 'coupe' ? divDe(pm.adv) : car.d, quoi: pm.quoi, tour: pm.quoi === 'coupe' ? pm.r : car.tour });
 }
 function resumeCarriere() {
   if (!car) return L('4 divisions, montées et descentes : vise le titre', '4 divisions, promotion and relegation: go for the title');
   const r = classement(car.ids, car.res).findIndex((x) => x.id === MOI_C) + 1;
   return L(`Saison ${car.saison} · ${divNom(car.d)} · ${r}${r === 1 ? 'er' : 'e'}`, `Season ${car.saison} · ${divNom(car.d)} · ${['1st', '2nd', '3rd'][r - 1] || r + 'th'}`);
 }
-const quoiNom = (q, tour) => (q === 'j' ? L(`Journée ${tour + 1} sur 7`, `Matchday ${tour + 1} of 7`) : q === 'demi' ? L('Demi-finale des playoffs', 'Playoff semi-final') : L('Finale des playoffs', 'Playoff final'));
+const quoiNom = (q, tour) => (q === 'coupe' ? `${L('La coupe', 'The Cup')} · ${tourCoupeNom(tour)}` : q === 'j' ? L(`Journée ${tour + 1} sur 7`, `Matchday ${tour + 1} of 7`) : q === 'demi' ? L('Demi-finale des playoffs', 'Playoff semi-final') : L('Finale des playoffs', 'Playoff final'));
 function carriere() {
   partie = null;
   if (!car) nouvelleCarriere();
+  entrerCarriere();
   montrer('carriere');
   const d = car.d, cl = classement(car.ids, car.res), pm = prochainMatch();
-  const etoiles = (id) => { const f = forcesClub(id, d); return L(`note moyenne ${(f.slice(0, 5).reduce((a, n) => a + prixNote(n), 0) / 5).toFixed(1).replace('.', ',')}`, `average rating ${(f.slice(0, 5).reduce((a, n) => a + prixNote(n), 0) / 5).toFixed(1)}`); };
+  const etoiles = (id) => { const f = forcesClub(id, divDe(id)); return L(`note moyenne ${(f.slice(0, 5).reduce((a, n) => a + prixNote(n), 0) / 5).toFixed(1).replace('.', ',')}`, `average rating ${(f.slice(0, 5).reduce((a, n) => a + prixNote(n), 0) / 5).toFixed(1)}`); };
   const nomCourt = (id) => echap(id === MOI_C ? nomEquipe(moi) : CLUBS[id][0]);
   let h = `<div class="c-tete"><b>${L(`Saison ${car.saison}`, `Season ${car.saison}`)} · ${divNom(d)}</b><small>${car.etat === 'saison' ? quoiNom('j', car.tour) : car.etat === 'po' ? L('Playoffs', 'Playoffs') : L('Saison terminée', 'Season over')}</small></div>`;
   if (car.etat === 'bilan') {
-    h += `<div class="c-carte c-bilan"><p>${texteEvenement(car.evt, car.nd)}</p><button id="c-suivante">${L('Saison suivante ▸', 'Next season ▸')}</button></div>`;
+    const nb = BUDGETS_N[car.nd], cout = etoilesAlignees(moi.e);
+    const budget = car.nd < car.d ? L(`💰 Ton budget passe à ${nb} crédits : renforce ton équipe avec des transferts.`, `💰 Your budget goes up to ${nb} credits: strengthen your team with transfers.`)
+      : car.nd > car.d ? L(`💰 Ton budget redescend à ${nb} crédits.${cout > nb ? ` Ton équipe en coûte ${cout} : il faudra des transferts.` : ''}`, `💰 Your budget goes down to ${nb} credits.${cout > nb ? ` Your team costs ${cout}: you will need transfers.` : ''}`) : '';
+    h += `<div class="c-carte c-bilan"><p>${texteEvenement(car.evt, car.nd)}</p>${car.lcGagnee ? `<p>${L('🏆 Et vainqueur de La coupe !', '🏆 And Cup winners!')}</p>` : ''}${budget ? `<p>${budget}</p>` : ''}<button id="c-suivante">${L('Saison suivante ▸', 'Next season ▸')}</button></div>`;
   } else if (pm) {
-    const c = CLUBS[pm.adv], ra = cl.findIndex((x) => x.id === pm.adv) + 1, sur = surnomClub(pm.adv);
-    h += `<div class="c-carte c-match"><h3>${pm.quoi === 'j' ? L('Prochain match', 'Next match') : quoiNom(pm.quoi)}</h3>
-      <div class="c-adv">${svgMaillot(maillotClub(pm.adv), { dos: true, nom: '' })}<div><b>${echap(c[0])}</b><small>${sur ? echap(sur) + ' · ' : ''}${ra}${L(ra === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][ra - 1] || 'th')} · <span class="niv">${etoiles(pm.adv)}</span></small></div></div>
-      <p class="c-rapport">🔎 <b>${L('Rapport', 'Scouting report')}${L(' : ', ': ')}</b>${echap(L(c[5], c[6]))}${d === 0 ? ' ' + L('Ils retiennent tes zones pendant le match.', 'They remember your spots during the match.') : ''}</p>
+    const c = CLUBS[pm.adv], ra = cl.findIndex((x) => x.id === pm.adv) + 1, sur = surnomClub(pm.adv), da = divDe(pm.adv);
+    const place = pm.quoi === 'coupe' ? divNom(da) : `${ra}${L(ra === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][ra - 1] || 'th')}`;
+    h += `<div class="c-carte c-match"><h3>${pm.quoi === 'j' ? L('Prochain match', 'Next match') : quoiNom(pm.quoi, pm.r)}</h3>
+      <div class="c-adv">${svgMaillot(maillotClub(pm.adv), { dos: true, nom: '' })}<div><b>${echap(c[0])}</b><small>${sur ? echap(sur) + ' · ' : ''}${place} · <span class="niv">${etoiles(pm.adv)}</span></small></div></div>
+      <p class="c-rapport">🔎 <b>${L('Rapport', 'Scouting report')}${L(' : ', ': ')}</b>${echap(L(c[5], c[6]))}${da === 0 ? ' ' + L('Ils retiennent tes zones pendant le match.', 'They remember your spots during the match.') : ''}</p>
       <button id="c-jouer">${L('Jouer le match ▸', 'Play the match ▸')}</button></div>`;
   }
+  if (car.coupe) {
+    const cp = car.coupe, sorti = cp.vainq === null ? !cp.tours[cp.r].some((x) => x.includes(MOI_C)) : cp.vainq !== MOI_C;
+    const miens = cp.res.flat().filter((r) => r.a === MOI_C || r.b === MOI_C);
+    const etat = cp.vainq !== null ? (cp.vainq === MOI_C ? L('🏆 Tu as gagné La coupe !', '🏆 You won the Cup!') : L(`Vainqueur : ${nomCourt(cp.vainq)}`, `Winner: ${nomCourt(cp.vainq)}`))
+      : sorti ? L(`Éliminé · en cours : ${tourCoupeNom(cp.r)}`, `Knocked out · now: ${tourCoupeNom(cp.r)}`)
+        : L(`Qualifié pour les ${tourCoupeNom(cp.r).toLowerCase()} (après la journée ${COUPE_QUAND[cp.r]})`, `Through to the ${tourCoupeNom(cp.r).toLowerCase()} (after matchday ${COUPE_QUAND[cp.r]})`);
+    h += `<div class="c-carte"><h3>🏆 ${L('La coupe', 'The Cup')}</h3><p class="c-po">${etat}${miens.map((r) => { const je = r.a === MOI_C, g = je ? r.ba > r.bb : r.bb > r.ba, op = je ? r.b : r.a; return `<br><span class="${g ? 'gagne' : 'perdu'}">${g ? L('V', 'W') : L('D', 'L')}</span> ${nomCourt(r.a)} <b>${r.ba} – ${r.bb}</b> ${nomCourt(r.b)} <small class="doux">(${divNom(divDe(op))})</small>`; }).join('')}</p></div>`;
+  }
+  { const cout = etoilesAlignees(moi.e), nb = BUDGETS_N[d];
+    h += `<div class="c-carte"><h3>${L('Mon équipe de carrière', 'My career team')}</h3><p class="c-po">${L(`Crédits des 5 tireurs : <b>${cout} / ${nb}</b> (${divNom(d)}) · gardien : ${7 - d} points`, `Credits of the 5 takers: <b>${cout} / ${nb}</b> (${divNom(d)}) · keeper: ${7 - d} points`)}${cout > nb ? `<br><span class="co-msg">${L('Trop cher pour ta division : fais des transferts.', 'Too expensive for your division: make transfers.')}</span>` : ''}</p><button class="second" id="c-equipe">🔄 ${L('Transferts', 'Transfers')}</button></div>`; }
   const zone = (i) => (d > 0 && i === 0 ? 'monte' : (d > 0 ? i >= 1 && i <= 4 : i <= 3) ? 'po' : d < 3 && i >= 6 ? 'descend' : '');
   h += `<div class="c-carte"><h3>${L('Classement', 'Table')}</h3><table class="c-table"><tr><th></th><th>${L('Équipe', 'Team')}</th><th>${L('J', 'P')}</th><th>${L('V', 'W')}</th><th>${L('Diff.', 'GD')}</th><th>Pts</th></tr>
     ${cl.map((x, i) => `<tr class="${zone(i)}${x.id === MOI_C ? ' moi' : ''}"><td>${i + 1}</td><td>${nomCourt(x.id)}</td><td>${x.j}</td><td>${x.v}</td><td>${x.diff > 0 ? '+' : ''}${x.diff}</td><td><b>${x.pts}</b></td></tr>`).join('')}</table>
@@ -2905,17 +2987,18 @@ function carriere() {
   }
   if (mes.length) h += `<div class="c-carte"><h3>${L('Mes matchs', 'My matches')}</h3><p class="c-po">${mes.map((r) => { const je = r.a === MOI_C, g = je ? r.ba > r.bb : r.bb > r.ba; return `<span class="${g ? 'gagne' : 'perdu'}">${g ? L('V', 'W') : L('D', 'L')}</span> ${nomCourt(r.a)} <b>${r.ba} – ${r.bb}</b> ${nomCourt(r.b)}`; }).join('<br>')}</p></div>`;
   h += `<div class="c-carte"><h3>${L('Trophées', 'Trophies')}</h3>${trophees()}
-    ${car.hist.length ? `<p class="c-po">${car.hist.slice(0, 10).map((x) => `${L('Saison', 'Season')} ${x.s} · ${divNom(x.d)} · ${x.r}${L(x.r === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][x.r - 1] || 'th')}${x.evt !== 'rien' ? ' · ' + { montee: '⬆️', po: '⬆️', descente: '⬇️', maintien: '=', champion: '🏆', coupe: '🏆' }[x.evt] : ''}`).join('<br>')}</p>` : ''}</div>
+    ${car.hist.length ? `<p class="c-po">${car.hist.slice(0, 10).map((x) => `${L('Saison', 'Season')} ${x.s} · ${divNom(x.d)} · ${x.r}${L(x.r === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][x.r - 1] || 'th')}${x.evt !== 'rien' ? ' · ' + { montee: '⬆️', po: '⬆️', descente: '⬇️', maintien: '=', champion: '🏆', coupe: '🏆' }[x.evt] : ''}${x.lc ? ' · 🏆 ' + L('La coupe', 'the Cup') : ''}`).join('<br>')}</p>` : ''}</div>
     <button class="second" id="c-zero">${L('Recommencer une carrière', 'Start a new career')}</button>`;
   $('c-corps').innerHTML = h;
   $('c-jouer')?.addEventListener('click', () => { audio(); partieCarriere(); });
+  $('c-equipe')?.addEventListener('click', () => { audio(); composerEquipe(true); });
   $('c-suivante')?.addEventListener('click', () => { audio(); car.saison++; nouvelleSaison(); carriere(); });
   $('c-zero').addEventListener('click', () => { if (confirm(L('Recommencer ta carrière en 4e division ? Ta carrière actuelle sera effacée.', 'Start your career again in Division 4? Your current career will be erased.'))) { nouvelleCarriere(); carriere(); } });
 }
 function trophees() {
   const t = car?.tro || { champion: 0, coupe: 0, montee: 0, po: 0 };
   const tuile = (i, n, txt) => `<div class="stat${n ? ' or' : ''}"><b>${i} ${n}</b><span>${txt}</span></div>`;
-  return `<div class="stats">${tuile('🏆', t.champion, L('titres de champion', 'league titles'))}${tuile('⭐', t.coupe, L('Coupes des Étoiles', 'Star Cups'))}${tuile('⬆️', t.montee + t.po, L('montées', 'promotions'))}</div>`;
+  return `<div class="stats">${tuile('🏆', t.champion, L('titres de champion', 'league titles'))}${tuile('⭐', t.coupe, L('Coupes des Étoiles', 'Star Cups'))}${tuile('🥇', t.lc || 0, L('La coupe', 'Cups'))}${tuile('⬆️', t.montee + t.po, L('montées', 'promotions'))}</div>`;
 }
 
 /* ---------- Fiches de match (16 décembre, demande du porteur du projet, sur le modèle de HandSlam) ----------
@@ -2954,7 +3037,7 @@ function lignesFace(p) {
    échanger. Les étoiles des 6 joueurs alignés (gardien compris) ne dépassent pas 18. Répond true si on valide. */
 function choisirCompo(avantMatch) {
   return new Promise((fini) => {
-    if (!moi.e) { moi = { ...moi, e: effectifSur(equipeParDefaut(moi), moi) }; ecrire('moi', moi); }
+    if (!moi.e) { moi = { ...moi, e: effectifSur(equipeParDefaut(moi), moi) }; ecrireMoi(); }
     const el = $('fiche'), chez = el.parentNode, e = moi.e, P = [...e.o, ...banc(e)];
     document.body.appendChild(el); // l'écran du match n'est pas encore ouvert
     let pris = null, msg = '';
@@ -2963,7 +3046,7 @@ function choisirCompo(avantMatch) {
       const [t, b] = n === 5 ? [stats.subis, stats.arrets] : stats.j[n];
       return `<div class="draft-l"><button class="fi-tir${n === 5 ? ' gk' : ''}${pris === k ? ' pris' : ''}"${n === 5 ? ' disabled' : ` data-k="${k}"`}>
         <span class="no">${n === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>${svgMaillot(q.m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
-        <span class="q"><b>${echap(nom)}</b><i>${n === 5 ? STYLE_NOMS()[styleDe(gardienDe(e.j[5]))] : `${e.j[n][7]}<small>/10</small>`}</i></span>
+        <span class="q"><b>${echap(nom)}</b><i>${n === 5 ? STYLE_NOMS()[styleDe(gardienDe(e.j[5]))] + (horsCarriere ? ` · ${L(`${7 - car.d} pts`, `${7 - car.d} pts`)}` : '') : `${e.j[n][7]}<small>/10</small>`}</i></span>
         <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></button>${boutonCarte({ ...ficheJoueur(e, n, q.m), nom })}</div>`;
     };
     const dessiner = () => {
@@ -2971,17 +3054,18 @@ function choisirCompo(avantMatch) {
       el.innerHTML = `<div class="compo"><div class="fi-ban"><b>${L('Ma compo', 'My line-up')}</b><small>${pris === null ? L('Touche deux joueurs pour les échanger · 🃏 : sa carte', 'Tap two players to swap them · 🃏: their card') : L('Touche le joueur à mettre à sa place', 'Tap the player to put in their place')}</small></div>
         <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${P.slice(0, 5).map((n, k) => ligne(n, k)).join('')}
         <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5)}
-        <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${total} / ${BUDGET}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
-        <div class="fi-bas">${avantMatch ? `<button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button>` : ''}${total > BUDGET ? `<button class="second" data-f="transferts">🔄 ${L('Transferts', 'Transfers')}</button>` : ''}<button data-f="ok">${avantMatch ? L('C\'est parti ▸', 'Let\'s go ▸') : L('Valider', 'Done')}</button></div></div>`;
+        <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${total} / ${budgetActuel()}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
+        <div class="fi-bas">${avantMatch ? `<button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button>` : ''}${total > budgetActuel() ? `<button class="second" data-f="transferts">🔄 ${L('Transferts', 'Transfers')}</button>` : ''}<button data-f="ok">${avantMatch ? L('C\'est parti ▸', 'Let\'s go ▸') : L('Valider', 'Done')}</button></div></div>`;
     };
     el.onclick = (ev) => {
       const b = ev.target.closest('button'); if (!b || b.disabled) return; audio();
-      if (b.dataset.f === 'ok' && avantMatch && etoilesAlignees(e, P.slice(0, 5)) > BUDGET) { // notes d'avant le 29 décembre : trop cher
-        msg = L(`Ton équipe coûte ${etoilesAlignees(e, P.slice(0, 5))} crédits, ${BUDGET} au plus : les notes des joueurs ont changé. Fais un transfert pour jouer.`, `Your team costs ${etoilesAlignees(e, P.slice(0, 5))} credits, ${BUDGET} at most: player ratings have changed. Make a transfer to play.`);
+      if (b.dataset.f === 'ok' && avantMatch && etoilesAlignees(e, P.slice(0, 5)) > budgetActuel()) { // notes d'avant le 29 décembre : trop cher
+        msg = horsCarriere ? L(`En ${divNom(car.d)}, tu as ${budgetActuel()} crédits : ton équipe en coûte ${etoilesAlignees(e, P.slice(0, 5))}. Fais un transfert pour jouer.`, `In ${divNom(car.d)}, you have ${budgetActuel()} credits: your team costs ${etoilesAlignees(e, P.slice(0, 5))}. Make a transfer to play.`)
+          : L(`Ton équipe coûte ${etoilesAlignees(e, P.slice(0, 5))} crédits, ${budgetActuel()} au plus : les notes des joueurs ont changé. Fais un transfert pour jouer.`, `Your team costs ${etoilesAlignees(e, P.slice(0, 5))} credits, ${budgetActuel()} at most: player ratings have changed. Make a transfer to play.`);
         dessiner(); return;
       }
       if (b.dataset.f) {
-        if (b.dataset.f === 'ok') { moi = { ...moi, e: { ...e, o: P.slice(0, 5) } }; ecrire('moi', moi); }
+        if (b.dataset.f === 'ok') { moi = { ...moi, e: { ...e, o: P.slice(0, 5) } }; ecrireMoi(); }
         if (b.dataset.f === 'transferts') { el.hidden = true; el.innerHTML = ''; el.onclick = null; chez.appendChild(el); fini(false); setTimeout(() => composerEquipe(true)); return; }
         el.hidden = true; el.innerHTML = ''; el.onclick = null; chez.appendChild(el); fini(b.dataset.f === 'ok'); return;
       }
@@ -2990,7 +3074,7 @@ function choisirCompo(avantMatch) {
       else {
         const Q = [...P]; [Q[pris], Q[k]] = [Q[k], Q[pris]];
         const t = etoilesAlignees(e, Q.slice(0, 5));
-        if (t > BUDGET && etoilesAlignees(e, P.slice(0, 5)) <= BUDGET) msg = L(`Pas possible : ${t} crédits pour ${BUDGET} au plus. Aligne un joueur moins fort.`, `Not possible: ${t} credits, ${BUDGET} at most. Pick a weaker player.`); else P.splice(0, P.length, ...Q);
+        if (t > budgetActuel() && etoilesAlignees(e, P.slice(0, 5)) <= budgetActuel()) msg = L(`Pas possible : ${t} crédits pour ${budgetActuel()} au plus. Aligne un joueur moins fort.`, `Not possible: ${t} credits, ${budgetActuel()} at most. Pick a weaker player.`); else P.splice(0, P.length, ...Q);
         pris = null;
       }
       dessiner();
@@ -3003,7 +3087,7 @@ function presenterMatch(p, secondes = null) {
   return new Promise((fini) => {
     const el = $('fiche'), cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]), sts = cotes.map((i) => statsDe(p, i));
     const coul = js.map((j) => couleurEquipe(maillotSur(j.m))), f = stats.adv[cleAdversaire(p)] || [0, 0];
-    const bandeau = p.club ? [L('Carrière', 'Career'), `${divNom(p.club.d)} · ${quoiNom(p.club.quoi, p.club.tour)}`] : p.mode === 'ordi' ? [L('Contre l\'ordi', 'Against the computer'), `${nomMode(p)} · ${L('5 tirs chacun, puis mort subite', '5 kicks each, then sudden death')}`]
+    const bandeau = p.club ? [L('Carrière', 'Career'), p.club.quoi === 'coupe' ? quoiNom('coupe', p.club.tour) : `${divNom(p.club.d)} · ${quoiNom(p.club.quoi, p.club.tour)}`] : p.mode === 'ordi' ? [L('Contre l\'ordi', 'Against the computer'), `${nomMode(p)} · ${L('5 tirs chacun, puis mort subite', '5 kicks each, then sudden death')}`]
       : [L('Duel entre amis', 'Duel between friends'), `${p.enLigne ? L('En ligne', 'Online') : L('Par codes', 'With codes')} · ${L('5 tirs chacun', '5 kicks each')}${p.zones === 3 ? ' · ' + nomMode(p) : p.egal ? L(' · à armes égales', ' · level playing field') : ''}`];
     const bilanTxt = (s) => (s && s.m ? L(`${s.v} V – ${s.m - s.v} D · ${pcNum(s.v, s.m)} % de victoires`, `${s.v} W – ${s.m - s.v} L · ${pcNum(s.v, s.m)}% wins`) : L('Premier match', 'First match'));
     const equipe = (j, s, c) => `<div class="fi-eq" style="--c:${c}"><div class="fi-rond">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' })}</div>

@@ -820,7 +820,18 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   35 % « forte », 33 % « très forte », et les tireurs faibles ratent beaucoup plus) ; ce qui égalise, c'est que les deux
   gardiens sont pareils. Proposé : en carrière, **le gardien suit la division** (4 points en 4e, 5 en 3e, 6 en 2e, 7 en
   1re ; Main ferme plafonnée à 5, Déstabilisation à 3), pour le joueur comme pour les clubs → 25 contre 35 : **28 %**,
-  20 contre 35 : 19 %, 25 contre 45 : 17 %. Avec en plus les formules « forte » : 26 %. En attente de son choix.
+  20 contre 35 : 19 %, 25 contre 45 : 17 %. Avec en plus les formules « forte » : 26 %.
+  **Validé le 30 décembre (« le gardien qui suit la division, tu peux coder »). Codé le 30 décembre (version de test)** :
+  - la carrière a **sa propre équipe** (`car.e`), qui part à 19 crédits (Haddad, Mori, Belkir, Lapin, Petric ; Morel dans
+    les buts) ; budget de la division (20 / 25 / 30 / 35), bouton « 🔄 Transferts » sur l'écran de la carrière ; trop cher
+    pour la division (après une descente) : il faut un transfert avant de jouer. L'équipe habituelle (contre l'ordi, duels)
+    ne change pas (`horsCarriere`, `ecrireMoi`) ;
+  - **le gardien suit la division** (`gardienDiv`) : 4 / 5 / 6 / 7 points, le style garde son penchant (en 1re division,
+    le mur et l'équilibré sont tous deux à 5 + 2) ; les trois styles restent équilibrés à chaque division (écart ≤ 0,1 but) ;
+  - les clubs ont un budget de −3 à +3 autour de celui de leur division (`ecartClub`) ;
+  - **La coupe** : 32 équipes tirées au sort chaque saison, 5 tours après les journées 1, 2, 4, 5 et 7 ; trophée 🥇 ; Une
+    spéciale « [E] REMPORTE LA COUPE ! » (textes à valider). Les saisons commencées avant n'ont pas de coupe (elle arrive à
+    la saison suivante).
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
