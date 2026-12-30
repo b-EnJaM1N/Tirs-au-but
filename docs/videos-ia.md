@@ -32,3 +32,9 @@ Milieu, selon la célébration :
 
 ## Index levé (reformulée le 30 décembre)
 `Realistic video of a happy football player celebrating a goal, filmed from the front at a distance, at the height of a person, fixed camera that does not move, wide shot, his full body always visible from head to feet during the whole video. He jogs joyfully towards the camera, stops in the middle of the frame, raises one arm straight up and points his index finger to the sky, looking up with a big smile, then raises the other arm too and points both index fingers to the sky. Plain pink football shirt and black shorts with no logo, no text and no number, empty stadium, even daylight. One single person, no ball. Natural, smooth, realistic movement, 6 seconds.`
+
+## Gestes de dépit (tir manqué), 30 décembre
+Début et fin comme les célébrations, mais « disappointed football player reacting to a missed penalty kick » et 5 secondes.
+1. tete : `He stops, puts both hands on his head in disbelief, looks up at the sky, then slowly lowers his head.`
+2. visage : `He stops, covers his face with both hands, bends forward a little, then slowly lowers his hands.`
+3. ballants : `He stops, his arms hang loose, his shoulders drop, he looks down at the grass and slowly shakes his head.`

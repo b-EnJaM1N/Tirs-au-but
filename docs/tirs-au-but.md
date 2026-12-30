@@ -874,6 +874,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   course et direction gardées du jeu ; bras redressés car le coude est mal repéré) et **main à l'oreille** (de 1,3 à 5,3 s,
   1,3 fois plus vite). Il a demandé les phrases d'une nouvelle célébration **« chut »** (index sur la bouche ; nom proposé
   « Chut » / « Shush », à valider quand la vidéo arrivera) et de l'**index levé** (reformulée).
+  Puis les phrases des 3 **gestes de dépit** (mains sur la tête, mains sur le visage, bras ballants), dans `docs/videos-ia.md`.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
