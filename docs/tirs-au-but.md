@@ -833,7 +833,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   12 par seconde), pieds au sol, balancement un peu élargi (× 1,5). Animation 'jambes' = 3,3 s (avant : 2,4 s). Le code
   est commun aux deux gestes (`MOUVEMENTS` : sautille, jambes). Vidéo de comparaison envoyée : les poses correspondent.
   Reste en dessin à la main : 'pied' (le gardien qui va au point de penalty).
-  30 décembre : phrase donnée pour la 3e vidéo, 'pied' (filmée de côté, pour voir tout le trajet ligne → point → ligne).
+  30 décembre : phrase donnée pour la 3e vidéo, 'pied' : d'abord filmée de côté, puis **de face à sa demande** (caméra derrière le point de penalty, à la place du tireur ; on voit le gardien arriver de face).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
