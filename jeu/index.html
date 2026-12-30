@@ -273,6 +273,12 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   background: #0a1424; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08);
 }
 .scene canvas.trois { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* écran de match plus haut (31 décembre, demande du porteur du projet) : barre du haut plus fine, et en 3D la scène prend la
+   hauteur libre de l'écran (entre 3/3,7 et 3/5,2) ; la caméra garde toute la cage en largeur */
+#match { gap: 8px; }
+#match .haut button.petit { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+#match .haut .doux { font-size: 13px; }
+#match .scene:has(> canvas.trois) { aspect-ratio: auto; height: clamp(calc(min(100vw - 32px, 488px) * 1.23), calc(100dvh - 215px), calc(min(100vw - 32px, 488px) * 1.75)); }
 .scene.en3d .camera > :not(.zones) { display: none; }
 .attente3d { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 9; padding: 4px 12px; border-radius: 99px;
   background: rgba(11, 18, 32, .72); color: #fff; font: 600 12px/1.4 system-ui, sans-serif; pointer-events: none; white-space: nowrap; }
@@ -358,7 +364,12 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .spectacle { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 .sp-carte { position: absolute; border-radius: 12px; overflow: hidden; background: rgba(10,20,34,.9); box-shadow: 0 6px 20px rgba(0,0,0,.5);
   border: 1px solid rgba(255,200,61,.35); transition: transform .45s cubic-bezier(.2,.8,.3,1), opacity .3s; opacity: 0; }
-.sp-tir { left: 10px; bottom: 30px; width: min(58%, 250px); transform: translateX(-120%); }
+.sp-tir { left: 10px; bottom: 30px; max-width: min(64%, 240px); transform: translateX(-120%); background: rgba(10,20,34,.62); box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.sp-tir .sp-haut .num { min-width: 34px; font-size: 22px; padding: 0 6px; }
+.sp-tir .sp-haut .qui { padding: 4px 9px; }
+.sp-tir .sp-haut small { font-size: 9px; }
+.sp-tir .sp-haut b { font-size: 17px; }
+.sp-notes { font-size: 11px !important; opacity: .9 !important; } .sp-notes .pts { margin: 0 6px 0 1px; letter-spacing: 0; }
 .sp-gar { right: 10px; top: 12px; width: min(44%, 180px); transform: translateX(120%); transition-delay: .25s; }
 .spectacle.vue .sp-carte { transform: none; opacity: 1; }
 .sp-haut { display: flex; align-items: stretch; }
@@ -2398,6 +2409,9 @@ function presenter(j) {
    n'attend pas (duel en direct : le chrono du serveur tourne déjà ; fiches seulement). */
 function ficheSpectacle(j, gardien, f) {
   const m = maillotSur(j.m), nom = nomDe(j), equipe = j.e?.n || (nom ? '' : j.nom) || '', t = typeDe(j.perso?.[10]);
+  if (!gardien) return `<div class="sp-carte sp-tir"><div class="sp-haut"><span class="num" style="background:${m.c1};color:${m.c3}">${m.num}</span>`
+    + `<span class="qui"><small>${L('Au tir', 'Taking the kick')}</small><b>${echap(nom || L('N° ', 'No. ') + m.num)}</b>`
+    + (f ? `<i class="sp-notes" aria-label="${L('Précision', 'Accuracy')} ${f.p}/5, ${L('Puissance', 'Power')} ${f.f}/5">🎯 ${points(f.p)} 💥 ${points(f.f)}</i>` : equipe ? `<i>${echap(equipe)}</i>` : '') + '</span></div></div>';
   return `<div class="sp-carte ${gardien ? 'sp-gar' : 'sp-tir'}"><div class="sp-haut"><span class="num" style="background:${m.c1};color:${m.c3}">${m.num}</span>`
     + `<span class="qui"><small>${gardien ? L('Dans les buts', 'In goal') : L('Au tir', 'Taking the kick')}</small><b>${echap(nom || L('N° ', 'No. ') + m.num)}</b>${equipe ? `<i>${echap(equipe)}</i>` : ''}</span></div>`
     + (f || t ? `<div class="sp-corps">${f ? (gardien ? gardienCarte(f) : notesCarte(f)) : ''}${t && !gardien ? `<span class="sp-phrase">« ${echap(L(t[4], t[5]))} »</span>` : ''}</div>` : '') + '</div>';
@@ -2406,7 +2420,8 @@ async function spectacle(p, k, court = false) {
   const e = $('spectacle'); if (!e || !p?.joueurs[k % 2]) return;
   const [jt, jg] = acteurs(p, k), [nt, g] = avN(p) ? forcesDuTir(p, k) : [null, null];
   clearTimeout(presenter.t); $('presente').classList.remove('vue');
-  e.innerHTML = ficheSpectacle(jt, false, nt) + (jg && jg.nom !== '?' ? ficheSpectacle(jg, true, g) : '') + (court ? '' : `<small class="sp-passer">${L('Touche l\'écran pour passer', 'Tap the screen to skip')}</small>`);
+  // 31 décembre : plus de fiche du gardien (on la voit avant le match), et une fiche du tireur plus discrète
+  e.innerHTML = ficheSpectacle(jt, false, nt) + (court ? '' : `<small class="sp-passer">${L('Touche l\'écran pour passer', 'Tap the screen to skip')}</small>`);
   clearTimeout(spectacle.t); e.hidden = false; void e.offsetWidth; e.classList.add('vue');
   const fermer = () => { e.classList.remove('vue'); spectacle.t = setTimeout(() => { e.hidden = true; }, 450); };
   if (court) { spectacle.t = setTimeout(fermer, 1800); return; }
@@ -4811,7 +4826,9 @@ async function demarrer() {
   let dernier = [null, null];
   function taille() {
     const r = scene3.getBoundingClientRect(); if (!r.width) return;
-    rendu.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); zones();
+    rendu.setSize(r.width, r.height, false); camera.aspect = r.width / r.height;
+    camera.fov = Math.max(30, 2 * Math.atan(.2 / camera.aspect) * 180 / Math.PI); // scène plus haute : la cage reste entière en largeur
+    camera.updateProjectionMatrix(); zones();
   }
   new ResizeObserver(taille).observe(scene3);
   function boucle(ms) {

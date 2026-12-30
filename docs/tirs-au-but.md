@@ -913,6 +913,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     miroir pour l'autre côté. **À sa demande, il va plus loin que dans la vidéo** (« il faudra le faire se coucher plus
     loin ») : la distance et la hauteur restent celles du jeu, jusqu'au ballon. Sert pour tous les plongeons pour l'instant
     (y compris lucarne, en attendant ses vidéos mi-hauteur et lucarne) ; au milieu, le saut reste dessiné.
+- **31 décembre, écran de match** (sa demande, après essai) : « ça marche plutôt pas mal », mais l'affichage avant le tir est
+  trop chargé. **Fiche du gardien retirée** du moment spectacle (on la voit avant le match) ; **fiche du tireur plus discrète**
+  (petite, semi-transparente : numéro, « Au tir », nom, précision et puissance en points sur une ligne). **Écran plus haut** :
+  barre du haut plus fine, et en 3D la scène prend la hauteur libre de l'écran (de 3/3,7 jusqu'à 3/5,2) ; la caméra élargit
+  un peu son angle pour garder toute la cage.
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
