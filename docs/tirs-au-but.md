@@ -801,6 +801,20 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   quand il la demande. (Ce soir-là, le projet Supabase gratuit était en pause, faute d'usage depuis une semaine : relancé
   par lui avec « Resume project », sans payer ; ça peut se reproduire tant que le jeu sert peu.)
 
+## Idées du 30 décembre (porteur du projet, rien de codé, propositions en attente de son avis)
+- **Carrière : des crédits qui montent avec la division.** Proposé : 20 crédits en 4e division, 25 en 3e, 30 en 2e, 35 en
+  1re (montée : +5 ; descente : retour au budget de la division, transferts obligatoires si l'équipe coûte trop). Les clubs
+  de l'ordi varient autour du budget de leur division (plus faibles et plus forts).
+- **Carrière : une coupe** avec les 32 équipes des 4 divisions, à élimination directe (5 tours), jouée entre les matchs du
+  championnat. Simulation (version accentuée, mélange optimal) : 25 crédits battent 35 crédits **38 %** du temps, 20 contre
+  35 : 31 %, 25 contre 45 : 27 % ; à égalité : 50 %. Les exploits du petit contre le gros arrivent donc souvent. Nom à
+  choisir (la « Coupe des Étoiles » existe déjà pour les 4 premiers de 1re division).
+- **Animations plus travaillées, à partir de vraies vidéos.** Possible : on filme une personne (lui ou des amis, jamais des
+  images de vrais matchs ni de vrais joueurs : droits et ressemblance), un logiciel libre de détection de posture en tire le
+  squelette image par image, puis on l'applique aux joueurs 3D après nettoyage. Limites : une seule caméra donne des gestes
+  un peu tremblants, les plongeons au sol sont les plus durs. Les services payants de capture par vidéo : seulement avec
+  son accord (coût). Proposé : un petit essai d'abord (une course d'élan, un gardien qui sautille).
+
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être
   monétiser ce jeu. **Jamais de pub qui interrompt le jeu** (rédhibitoire pour toutes ses applis).
