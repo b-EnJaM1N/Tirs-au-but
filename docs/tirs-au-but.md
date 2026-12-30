@@ -898,6 +898,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     s'allonge pour le coup de pied (`surfacePied`). **Seule l'image change** : mêmes chances de marquer.
   - **Vol du ballon** selon la surface (`VOL`) : pointu 0,41 s, coup de pied 0,44 s (tendus), intérieur 0,55 s (enroulé :
     part vers la droite et revient), plat 0,6 s (avant : 0,55 s pour tous).
+  - **Gauchers** (sa remarque du même jour : « il n'y a pas de gaucher ») : les 6 frappes existent aussi en miroir (clips
+    `_G`, pied gauche) ; environ un tireur sur quatre est gaucher, toujours le même (tiré de son nom). Pour lui, le côté
+    naturel de l'intérieur du pied est vers sa droite, et l'enroulé part dans l'autre sens.
+  - Il trouve aussi les **« points jaunes » du gardien « pas terribles »** : à préciser avec lui (aspect des points de la
+    fiche, ou les notes elles-mêmes).
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe

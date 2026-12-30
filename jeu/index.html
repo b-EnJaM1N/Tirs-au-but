@@ -4045,15 +4045,17 @@ async function demarrer() {
      mesurés par rapport à 11_01. */
   const ELANS = [['Frappe', 1.48, -.98, 2.22, -.13, 1], ['Frappe_10_01', 1.28, -1.09, .93, -.258, .966], ['Frappe_10_02', 1.31, -1.13, .96, -.252, .968],
     ['Frappe_10_03', 1.08, -1.17, 1.98, -.18, .984], ['Frappe_10_05', 1.68, -1.17, 1.92, -.361, .933], ['Frappe_10_06', 1.81, -1.31, 2.35, -.108, .994]];
-  const CAPTURES = ELANS.map(([clip, contact, bx, bz, dx, dz]) => {
+  // gauchers (demande du 30 décembre) : les mêmes frappes en miroir (clips « _G »), environ un tireur sur quatre
+  const CAPTURES = [false, true].flatMap((gaucher) => ELANS.map(([clip, contact, bx, bz, dx, dz]) => {
+    if (gaucher) { clip += '_G'; bx = -bx; dx = -dx; }
     const angle = Math.PI - Math.atan2(dx, dz), b = new T.Vector3(bx, 0, bz).applyAxisAngle(new T.Vector3(0, 1, 0), angle);
     // l'élan grandit ou rétrécit avec le tireur (échelle e au sol) : il part de plus près s'il est plus petit
-    return { clip, contact, angle, depart: (e) => new T.Vector3(SPOT.x - b.x * e, 0, SPOT.z - b.z * e) };
-  });
+    return { clip, contact, gaucher, angle, depart: (e) => new T.Vector3(SPOT.x - b.x * e, 0, SPOT.z - b.z * e) };
+  }));
   const CAPTURE = CAPTURES[0];
   // petit nombre tiré d'un texte, toujours le même pour le même texte (les deux téléphones d'un duel voient la même chose)
   const hacher = (t) => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
-  const elanDe = (j) => CAPTURES[Math.floor(hacher('elan' + (TAB.nomDe(j) || j?.nom || '')) * CAPTURES.length)];
+  const elanDe = (j) => { const n = TAB.nomDe(j) || j?.nom || ''; return CAPTURES[Math.floor(hacher('elan' + n) * ELANS.length) + (hacher('pied' + n) < .25 ? ELANS.length : 0)]; };
   const MOTIF_N = { uni: 0, rayures: 1, cerceaux: 2, moitie: 3, echarpe: 4, damier: 5, manches: 6, chevron: 7 };
   function textureDos(j) {
     const m = TAB.maillotSur(j?.m), nom = TAB.nomDe(j).toUpperCase();
@@ -4197,10 +4199,10 @@ async function demarrer() {
   /* Surface de frappe (30 décembre, règles validées par le porteur du projet). Le joueur ne choisit que la zone ; la surface
      vient des notes du tireur et du côté : un tireur précis frappe surtout de l'intérieur du pied (enroulé), un puissant du
      coup de pied (lacets), un moyen du plat du pied ; un tireur puissant mais pas précis tire parfois du pointu. Nos tireurs
-     sont droitiers : vers leur gauche, l'intérieur est naturel ; vers leur droite, plutôt coup de pied ou plat ouvert.
+     sont droitiers ou gauchers : vers le côté opposé au pied de frappe, l'intérieur est naturel ; vers l'autre, plutôt coup de pied ou plat ouvert.
      Seule l'image change : les chances de marquer restent les mêmes. */
-  function surfaceDe(j, z, cible) {
-    const n = TAB.noteTireur(j), c = TAB.COTE[z], h = hacher([TAB.nomDe(j) || j?.nom, z, cible.x.toFixed(2), cible.y.toFixed(2)].join('|'));
+  function surfaceDe(j, z, cible, gaucher) {
+    const n = TAB.noteTireur(j), c = TAB.COTE[z] * (gaucher ? -1 : 1), h = hacher([TAB.nomDe(j) || j?.nom, z, cible.x.toFixed(2), cible.y.toFixed(2)].join('|'));
     if (n.f >= 4 && n.p <= 2 && h < .3) return 'pointu';
     const w = { interieur: (n.p - .5) ** 1.6 * (c < 0 ? 1.6 : c > 0 ? .5 : 1), coup: (n.f - .5) ** 1.6 * (c > 0 ? 1.5 : c < 0 ? .7 : 1) * (TAB.LUCARNE[z] ? 1.4 : 1), plat: 3.2 * (c > 0 ? 1.2 : 1) };
     let x = hacher(h + 'surface') * (w.interieur + w.coup + w.plat);
@@ -4216,12 +4218,13 @@ async function demarrer() {
   // tourne un os dans le monde (rotation q) en gardant son parent
   function tournerOs(o, q) { o.parent.getWorldQuaternion(_qb); o.quaternion.premultiply(_qb).premultiply(q).premultiply(_qb.invert()); o.updateMatrixWorld(true); }
   function surfacePied(t) {
-    const a = t.actions.Frappe, su = SURFACES[t.surface], { thigh_r: cuisse, foot_r: pied, ball_r: bout } = t.os;
+    const a = t.actions.Frappe, su = SURFACES[t.surface], g = t.fr.gaucher, cote = g ? '_l' : '_r';
+    const cuisse = t.os['thigh' + cote], pied = t.os['foot' + cote], bout = t.os['ball' + cote];
     if (!su || !a || !cuisse || !pied || !bout) return;
     const s = a.time, k = t.fr.contact, w = rampe(s, k - .42, k - .12) * (1 - rampe(s, k + .12, k + .42)) * a.getEffectiveWeight();
     if (w <= .001) return;
     t.corps.updateMatrixWorld(true);
-    VERS_CAGE.set(-SPOT.x, 0, -SPOT.z).normalize(); DROITE.crossVectors(VERS_CAGE, HAUT);
+    VERS_CAGE.set(-SPOT.x, 0, -SPOT.z).normalize(); DROITE.crossVectors(VERS_CAGE, HAUT); if (g) DROITE.negate(); // « dehors » : du côté du pied de frappe
     // 1. la jambe tourne autour de la ligne hanche-cheville (le pied reste où il est) : pied ouvert ou dans l'axe
     cuisse.getWorldPosition(_a); pied.getWorldPosition(_b); bout.getWorldPosition(_c);
     _u.subVectors(_b, _a).normalize(); _f.subVectors(_c, _b);
@@ -4653,7 +4656,7 @@ async function demarrer() {
     const camDepart = camera.position.clone(), camFin = new T.Vector3(.05, 2.55, 20.2);
     // élan et frappe enregistrés sur un vrai joueur (capture de mouvement)
     if (tireur.capture) {
-      tireur.surface = surfaceDe(tireur.j, s, cible);
+      tireur.surface = surfaceDe(tireur.j, s, cible, tireur.fr.gaucher);
       tireur.jouer('Frappe', .3);
       await tache(tireur.fr.contact, (x) => { if (!TAB.calme) { camera.position.lerpVectors(camDepart, camFin, lisse(x)); camera.lookAt(CAM.vise); } });
     } else {
@@ -4686,7 +4689,7 @@ async function demarrer() {
       const e = 1 - (1 - x) * (1 - x) * .35;
       ballon.position.lerpVectors(p0, cible, Math.min(1, x * e + x * (1 - e)));
       ballon.position.y += Math.sin(Math.PI * x) * (VOL[surf]?.[1] ?? .35);
-      if (surf === 'interieur') ballon.position.x += Math.sin(Math.PI * x) * .32; // enroulé : part à droite et revient
+      if (surf === 'interieur') ballon.position.x += Math.sin(Math.PI * x) * (tireur.fr.gaucher ? -.32 : .32); // enroulé : part à droite et revient
       ballon.rotation.x -= .5; ballon.rotation.z += .2;
       if (tireur.capture) { /* l'enregistrement continue tout seul */ } else if (tireur.modele) tireur.frappe = 1 + x; else tireur.hanched.rotation.x = -1.3 + x * .9;
       plonge(x);
