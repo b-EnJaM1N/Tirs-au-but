@@ -748,7 +748,90 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     serveur passés à la nouvelle échelle d'étoiles). **Carrière (choix de Claude, à lui montrer)** : étoiles des clubs 12, 10, 8
     et 6 de la 1re à la 4e division (1 à 3 par tireur), les ★★ alternent précis et puissant, « tireurs très précis » : tous
     précis ; le « gardien impossible à lire » n'a plus de bonus (même niveau pour tous) mais joue toujours sans habitude ; les
-    habitudes des clubs portent sur les côtés (une lucarne gauche compte comme un tir à gauche). **Étape 19 collée dans Supabase le 18 décembre (« Success »).** Reste : ses essais, puis la fusion quand il la demande.
+    habitudes des clubs portent sur les côtés (une lucarne gauche compte comme un tir à gauche). **Étape 19 collée dans Supabase le 18 décembre (« Success »).** Textes raccourcis et choix de carrière validés ; **fusionné (version officielle) le 18 décembre** à sa demande.
+  - **Après ses essais (18 décembre, soir)** : « l'ensemble est pas mal », mais **plus de pourcentages ni de statistiques
+    sur la cage** (que ça reste un jeu, pas que de la stratégie) : quand un joueur s'élance, on montre seulement son niveau
+    (★, ★★ Précis ou Puissant, ★★★), et on se limite à ça pour l'instant. Fait sur la version de test (le temps pour tirer
+    reste à 7 s en Avancé ; les cartes du marché et du vestiaire gardent leur phrase avec les chances). **Ensuite : projet en
+    pause** (il s'occupe de la sortie de HandSlam sur le Play Store) ; lui redemander avant de reprendre ou de fusionner.
+- **19 décembre : le vrai duel en direct (essai avec un ami « catastrophique »)** : le direct était saccadé, avec des
+  attentes, on ne savait pas quand l'autre allait tirer, et on choisissait son tir suivant à l'avance. Décisions : un
+  **nouveau format « En direct »** dans « Défier un ami » (à côté de « Tir par tir », qui devient un jeu en différé sans
+  promesse de direct, et de « En un bloc ») ; **le même tir au même moment sur les deux téléphones, avec le même chrono**
+  (donné par le serveur) : le tireur choisit son tir pendant que le gardien choisit son plongeon, puis les deux voient le tir
+  ensemble ; **pas de coup choisi à l'avance** ; **si un joueur ne choisit pas à temps, le hasard choisit pour lui** et le
+  match continue (abandonné 24 h : fini au hasard, sans forfait). Rythme : 5 s pour choisir (7 en Avancé), 5 s pour voir le
+  tir ; avant le 1er tir, la feuille de match (1 minute au plus, on commence 3 s après que les deux sont prêts).
+  Serveur **étape 20** (`serveur/etape-20-direct.sql` : `tab_direct_creer`, `tab_direct_pret`, `tab_direct_coup`,
+  `tab_direct_voir`), jeu : `tourDirect`. Version de test ; **étape 20 collée dans Supabase le 19 décembre (« Success »)**. Reste : son essai avec un ami, puis la fusion quand il la demande.
+
+- **Notes des joueurs (29 décembre, idée du porteur du projet, codé le 29 décembre)** : pour simplifier le mode Avancé, **plus de
+  lucarnes, 3 côtés** pour le tireur et le gardien. Tireur : **Précision /5 + Puissance /5** (note générale = la somme).
+  Gardien : **Réflexes /5** (contre la puissance) et **Déstabilisation /5 = nombre de tireurs qu'il peut déstabiliser
+  pendant la séance** (bouton avant le tir adverse, le tireur le voit ; proposition : −3 en précision sur ce tir, +1 en mort
+  subite). Il a dit « Oui ça me va, prépare le mémo » : mémo des chiffres envoyé le 29 décembre (ratés selon la précision,
+  tirs devinés qui passent selon Puissance − Réflexes, réussite de 57 à 80 %, budget proposé 35 points pour 5 tireurs et le
+  gardien). **En attente de sa validation** (notes de 1 à 5, nom « Réflexes », −3, mort subite, budget) avant de coder.
+  **Choix du porteur du projet (29 décembre) : le gardien a toujours 6 points et coûte 6 crédits** ; on choisit son style au
+  recrutement : Réflexes 5 + 1 déstabilisation, 4 + 2 ou 3 + 3 (**déstabilisation plafonnée à 3**). Calcul : les trois styles se
+  valent (3,05 à 3,09 buts encaissés sur 5 tirs contre une équipe moyenne). Budget proposé pour les 5 tireurs : 29 crédits.
+  Mémo mis à jour ; reste à valider : notes de 1 à 5, nom (« Réflexes » ou « Arrêt de puissance »), −3, mort subite, budget.
+  Vérifié le 29 décembre : un gardien à 5 points changerait peu (environ +0,1 but par séance) ; **il garde 6 points**. Aucune
+  formule gagnante : tirer toujours au même endroit fait tomber à 15–40 % ; au marché, chaque point de note vaut à peu près
+  pareil (deux stars à 10 + trois à 3 ≈ cinq à 6) ; précis et puissants de même note se valent à 1 % près.
+  **Validé le 29 décembre** : notes de 1 à 5 ; la note du gardien contre la puissance s'appelle **« Main ferme »**
+  (« Strong hands ») ; −3 en précision quand il est déstabilisé ; 29 crédits pour les 5 tireurs ; +1 déstabilisation en mort
+  subite ; **version « accentuée »** (les notes comptent plus) : ratés côté 34 % − 7 %×précision (milieu la moitié), tir
+  deviné qui passe côté 45 % + 13 %×(puissance − main ferme), milieu 30 % + 10 %×écart. Séance simulée : 29 crédits contre
+  25 / 20 / 12 → 55 / 60 / 68 % de victoires. Question posée : tir puissant au choix ou puissance dans tous les tirs.
+  **Réponse (29 décembre) : la puissance compte dans tous les tirs** (pas de « frappe en force » à choisir ; idée à garder
+  pour plus tard). Animations de déstabilisation demandées, inspirées de gardiens qui gesticulent : **jambes qui flageolent
+  comme des spaghettis**, **le gardien qui marche jusqu'au point de penalty face au tireur et y frotte sa chaussure**, **le
+  gardien qui sautille de gauche à droite sur sa ligne en agitant les bras** (une des trois au hasard ; en direct, pas
+  celle du point de penalty, trop longue). Aucun vrai joueur nommé dans le jeu.
+  **Codé le 29 décembre (version de test)** : jeu (`NOTES`, `issueN`, `melangeN`, marché, compo, carrière, animations
+  `destabiliser` en 3D et `destab-*` en 2D, bouton « 😵 Déstabiliser ») et serveur **étape 21**
+  (`serveur/etape-21-notes.sql` : colonne `notes`, `tab_marche_n`, `tab_force`, `tab_issue_n`, `tab_destab_reste`,
+  `tab_jouer` et `tab_direct_coup` avec `destab`, plan « en un bloc » avec `x`). Contre l'ordi, carrière, tir par tir, en
+  un bloc (le gardien coche 😵 sur les tirs à déstabiliser ; en mort subite, automatique s'il lui en reste), en direct (le
+  tireur le voit pendant qu'il choisit) et par code (version 6). Anciens défis en cours : gardent leurs règles. Les
+  anciens tests du serveur sont mis à jour (tireurs sans joueur du marché à 5, depuis l'étape 21). Vérifié : tests du
+  serveur (dont 1200 tirs identiques jeu/serveur), matchs dans un navigateur sans erreur (ordi, carrière, direct, bloc,
+  tir par tir). **Étape 21 collée dans Supabase le 29 décembre (« Success »)** ; reste : son essai, la validation des textes, la fusion
+  quand il la demande. (Ce soir-là, le projet Supabase gratuit était en pause, faute d'usage depuis une semaine : relancé
+  par lui avec « Resume project », sans payer ; ça peut se reproduire tant que le jeu sert peu.)
+
+## Idées du 30 décembre (porteur du projet, rien de codé, propositions en attente de son avis)
+- **Carrière : des crédits qui montent avec la division.** Proposé : 20 crédits en 4e division, 25 en 3e, 30 en 2e, 35 en
+  1re (montée : +5 ; descente : retour au budget de la division, transferts obligatoires si l'équipe coûte trop). Les clubs
+  de l'ordi varient autour du budget de leur division (plus faibles et plus forts).
+- **Carrière : une coupe** avec les 32 équipes des 4 divisions, à élimination directe (5 tours), jouée entre les matchs du
+  championnat. Simulation (version accentuée, mélange optimal) : 25 crédits battent 35 crédits **38 %** du temps, 20 contre
+  35 : 31 %, 25 contre 45 : 27 % ; à égalité : 50 %. Les exploits du petit contre le gros arrivent donc souvent. Nom à
+  choisir (la « Coupe des Étoiles » existe déjà pour les 4 premiers de 1re division).
+- **Animations plus travaillées, à partir de vraies vidéos.** Possible : on filme une personne (lui ou des amis, jamais des
+  images de vrais matchs ni de vrais joueurs : droits et ressemblance), un logiciel libre de détection de posture en tire le
+  squelette image par image, puis on l'applique aux joueurs 3D après nettoyage. Limites : une seule caméra donne des gestes
+  un peu tremblants, les plongeons au sol sont les plus durs. Les services payants de capture par vidéo : seulement avec
+  son accord (coût). Proposé : un petit essai d'abord (une course d'élan, un gardien qui sautille).
+- **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
+  coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
+  25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
+  35 % « forte », 33 % « très forte », et les tireurs faibles ratent beaucoup plus) ; ce qui égalise, c'est que les deux
+  gardiens sont pareils. Proposé : en carrière, **le gardien suit la division** (4 points en 4e, 5 en 3e, 6 en 2e, 7 en
+  1re ; Main ferme plafonnée à 5, Déstabilisation à 3), pour le joueur comme pour les clubs → 25 contre 35 : **28 %**,
+  20 contre 35 : 19 %, 25 contre 45 : 17 %. Avec en plus les formules « forte » : 26 %.
+  **Validé le 30 décembre (« le gardien qui suit la division, tu peux coder »). Codé le 30 décembre (version de test)** :
+  - la carrière a **sa propre équipe** (`car.e`), qui part à 19 crédits (Haddad, Mori, Belkir, Lapin, Petric ; Morel dans
+    les buts) ; budget de la division (20 / 25 / 30 / 35), bouton « 🔄 Transferts » sur l'écran de la carrière ; trop cher
+    pour la division (après une descente) : il faut un transfert avant de jouer. L'équipe habituelle (contre l'ordi, duels)
+    ne change pas (`horsCarriere`, `ecrireMoi`) ;
+  - **le gardien suit la division** (`gardienDiv`) : 4 / 5 / 6 / 7 points, le style garde son penchant (en 1re division,
+    le mur et l'équilibré sont tous deux à 5 + 2) ; les trois styles restent équilibrés à chaque division (écart ≤ 0,1 but) ;
+  - les clubs ont un budget de −3 à +3 autour de celui de leur division (`ecartClub`) ;
+  - **La coupe** : 32 équipes tirées au sort chaque saison, 5 tours après les journées 1, 2, 4, 5 et 7 ; trophée 🥇 ; Une
+    spéciale « [E] REMPORTE LA COUPE ! » (**textes validés le 30 décembre** ; il teste). Les saisons commencées avant n'ont pas de coupe (elle arrive à
+    la saison suivante).
 
 ## Premium et publicité (réflexion du 17 décembre, rien de codé, aucun détail commercial ici)
 - Envie du porteur du projet : contrairement à HandSlam (appli passion), essayer une **formule premium** et peut-être

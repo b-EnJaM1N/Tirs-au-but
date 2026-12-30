@@ -72,6 +72,8 @@ button.hub.choisi { box-shadow: inset 0 0 0 2px var(--or); } /* le mode choisi l
 .plan .doux { margin: 0 0 4px; font-size: 13px; }
 .plan-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); }
 .plan-ligne span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .plan-ligne span b { color: var(--doux); margin-right: 4px; }
+.plan-x { flex: none; min-width: 0; width: 44px; height: 44px; padding: 0; font-size: 1.2rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); filter: grayscale(1); opacity: .7; }
+.plan-x[aria-pressed="true"] { filter: none; opacity: 1; background: rgba(255,170,40,.25); border-color: #ffb43c; } .plan-x:disabled { opacity: .25; }
 .mini-cage { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; width: 138px; height: 50px; gap: 3px; padding: 3px;
   border: 3px solid #f5f7fa; border-bottom: 0; border-radius: 4px 4px 0 0; }
 .mini-cage button { min-height: 0; min-width: 0; height: auto; padding: 0; margin: 0; border-radius: 3px; background: rgba(255,255,255,.13); box-shadow: none; }
@@ -327,6 +329,16 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .gardien { position: absolute; left: 37.5%; width: 25%; bottom: 49.4%; transform-origin: 50% 85%; z-index: 3; }
 .gardien .anim { animation: guette 1.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes guette { 0% { transform: translateX(-4%) rotate(-1.5deg); } 100% { transform: translateX(4%) rotate(1.5deg); } }
+.gardien .anim.destab-jambes { animation: d-jambes .16s ease-in-out infinite alternate; }
+@keyframes d-jambes { 0% { transform: skewX(-9deg) scaleY(.96); } 100% { transform: skewX(9deg) scaleY(1); } }
+.gardien .anim.destab-sautille { animation: d-sautille .9s ease-in-out infinite alternate; }
+@keyframes d-sautille { 0% { transform: translate(-60%, 0); } 25% { transform: translate(-30%, -10%); } 50% { transform: translate(0, 0); } 75% { transform: translate(30%, -10%); } 100% { transform: translate(60%, 0); } }
+.gardien .anim.destab-pied { animation: d-pied 2.6s ease-in-out; }
+@keyframes d-pied { 0% { transform: none; } 35%, 65% { transform: translateY(55%) scale(1.5); } 45%, 55% { transform: translateY(55%) scale(1.5) rotate(4deg); } 100% { transform: none; } }
+.scene .destab { position: absolute; right: 8px; bottom: 14px; max-width: 36%; z-index: 12; min-height: 44px; padding: 6px 12px; font-size: 14px; line-height: 1.15; border-radius: 16px; font-weight: 800; background: var(--or); color: #1a1300; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.scene .destab small { display: block; font-weight: 600; opacity: .75; font-size: 12px; }
+.scene .destab.pris { background: #fff; opacity: 1; pointer-events: none; }
+.scene:has(.destab) .presente { max-width: 60%; }
 .gardien.plonge .anim { animation: none; }
 .tireur { position: absolute; left: 5%; width: 37%; top: 53%; z-index: 6; }
 .tireur .anim { animation: souffle 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -412,7 +424,10 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   border-radius: 16px; background: linear-gradient(160deg, rgba(255,200,61,.22), rgba(255,255,255,.04) 55%); box-shadow: inset 0 0 0 1px rgba(255,200,61,.45); }
 .mc.gk { background: linear-gradient(160deg, rgba(47,143,70,.35), rgba(255,255,255,.04) 55%); box-shadow: inset 0 0 0 1px #2f8f46; } .mc.ici { box-shadow: inset 0 0 0 3px var(--or); }
 .mc-mai svg { width: 92px; height: auto; } .mc-nom { font: 800 24px/1 var(--titre); text-transform: uppercase; letter-spacing: .03em; }
-.mc-et { font-style: normal; color: var(--or); letter-spacing: 1px; } .mc-et span { opacity: .25; } .mc-txt { color: var(--doux); min-height: 2.4em; font-size: 13px; line-height: 1.2; }
+.mc-et { font-style: normal; color: var(--or); letter-spacing: 1px; } .mc-et span { opacity: .25; }
+.mc-note { font: 800 34px/1 var(--titre, inherit); font-style: normal; color: var(--or); } .mc-note small { font-size: 14px; opacity: .7; }
+.mc-lig { display: block; font-size: 13px; margin: 2px 0; } .pts { color: var(--or); letter-spacing: 1px; margin-left: 4px; } .pts span { opacity: .25; }
+.fi-tir .q i small, .niv small, .draft-l i small { opacity: .7; font-size: .8em; } .mc-txt { color: var(--doux); min-height: 2.4em; font-size: 13px; line-height: 1.2; }
 .mc-notes { display: flex; flex-direction: column; gap: 2px; font: 600 15px var(--texte); margin: 4px 0 6px; } .mc button { width: 100%; }
 .mc-pts { display: flex; justify-content: center; gap: 6px; } .mc-pts i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); } .mc-pts i.vu { background: var(--or); }
 .marche-c > .fi-tir.gk { display: none; }
@@ -424,7 +439,6 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .fi-tir.gk { background: rgba(47,143,70,.25); outline: 1px solid #2f8f46; }
 .fi-tir .q .bref { color: var(--doux); font-size: 12px; letter-spacing: 0; }
 .fi-chrono { text-align: center; margin: 4px 0 0; color: var(--doux); font-size: 14px; } .fi-chrono b { color: var(--or); font-variant-numeric: tabular-nums; }
-.zones .pz { display: block; font: 600 11px/1.2 var(--texte); font-style: normal; color: #ffe9a8; margin-top: 2px; } .zones .pz[hidden] { display: none; }
 .ff-cartes h4 { margin: 6px 0 4px; font: 700 14px var(--titre); } .ff-cartes .fi-tir { min-height: 0; margin-bottom: 4px; }
 .compo h4 { margin: 14px 0 6px; font: 600 12px var(--texte); color: var(--doux); text-transform: uppercase; letter-spacing: .08em; }
 .compo button.fi-tir { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -783,8 +797,9 @@ function issue3(s, d, r1, r2, c, g) {
 }
 /* Le mélange optimal à 3 zones, pour une carte de tireur et une de gardien : on cherche les zones où l'on tire vraiment
    (une zone trop souvent ratée peut ne jamais valoir le coup), puis l'équilibre sur celles-ci. */
-function melange3(c, g) {
-  const { x, pass } = chancesZones(c, g), y = pass.map((p) => 1 - p);
+function melange3(c, g) { return melangeXP(chancesZones(c, g)); }
+function melangeXP({ x, pass }) {
+  const y = pass.map((p) => 1 - p);
   for (const S of [[0, 1, 2], [0, 1], [1, 2], [0, 2], [0], [1], [2]]) {
     const W = S.reduce((a, i) => a + 1 / (x[i] * y[i]), 0), v = (S.reduce((a, i) => a + 1 / y[i], 0) - 1) / W;
     if (S.some((i) => (1 - v / x[i]) / y[i] < -1e-9) || [0, 1, 2].some((i) => !S.includes(i) && x[i] > v + 1e-9)) continue;
@@ -806,13 +821,13 @@ const carteClair = (c) => (c.length === 4
 // mes 5 tireurs alignés (dans l'ordre de passage) puis mon gardien
 const mesCartes = () => (moi?.e ? [...moi.e.o, 5].map((i) => carteDe(moi.e.j[i], i === 5)) : [...Array(5).fill(carteNiveau(3)), GARDIEN_MOYEN]);
 // les 6 cartes d'un profil de match (duels) : joueurs du marché (k), sinon tirées des étoiles
-const cartesProfil = (j) => [0, 1, 2, 3, 4, 5].map((i) => { const x = j?.e?.j?.[i]; return carteDe(x ? [...x.slice(0, 10), j.e.k?.[i]] : null, i === 5); });
+const cartesProfil = (j) => [0, 1, 2, 3, 4, 5].map((i) => { const x = j?.e?.j?.[i]; return carteDe(x ? avecId(x, j.e.k?.[i]) : null, i === 5); });
 // [carte du tireur, carte du gardien] pour le tir n° k
 const cartesDuTir = (p, k) => { const c = p.cartes || p.joueurs.map(cartesProfil); return [c[k % 2][Math.floor(k / 2) % 5], c[1 - (k % 2)][5]]; };
 // le résultat d'un tir de duel à 3 zones (mode Avancé : tiré du numéro du duel, le même sur les deux téléphones)
 const issueDuel3 = (p, k, s, d) => (p.avance ? issue3(s, d, ...jetsFixes(p.id, k), ...cartesDuTir(p, k)) : s !== d ? 'b' : 'a');
 // mode Avancé : les cartes comptent (et se montrent)
-const avecCartes = (p) => avance5(p); // (nom gardé) : les niveaux se montrent dans le nouveau mode Avancé
+const avecCartes = (p) => avance5(p) || avN(p); // (nom gardé) : les notes se montrent dans le mode Avancé
 // les 6 cartes de l'équipe i (0 ou 1, place dans le duel)
 const cartesEquipe = (p, i) => (p.cartes ? p.cartes[i] : cartesProfil(p.joueurs[i]));
 // sous le nom d'un joueur : ses notes (précision et puissance, gauche et droite)
@@ -822,10 +837,10 @@ const ligneCarte = (c) => `<small class="bref">${carteBref(c).replace(' — ', '
 const CARTES_VUES = new Map(); let carteVueN = 0;
 function attrCarte(o) { CARTES_VUES.set(++carteVueN, o); if (CARTES_VUES.size > 400) CARTES_VUES.delete(CARTES_VUES.keys().next().value); return ` data-voir="${carteVueN}"`; }
 // la fiche d'un joueur de l'effectif e (place n, 5 = gardien), avec son maillot m
-// (nouveau mode Avancé, 18 décembre : la carte montre les étoiles, le profil et les chances ; nv null pour un gardien)
+// (notes du 29 décembre : nt, la précision et la puissance d'un tireur ; g, le style d'un gardien)
 function ficheJoueur(e, n, m, avecK) {
-  const x = e?.j?.[n], gardien = n === 5, k = avecK ?? x?.[10], t = typeDe(k);
-  return { nom: x?.[0] || (gardien ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + (m?.num ?? '')), m, nv: gardien ? null : nivDe(x ? [...x.slice(0, 10), k] : null),
+  const x = e?.j?.[n], gardien = n === 5, k = avecK ?? x?.[10], t = typeDe(k), xk = x ? avecId(x, k) : null;
+  return { nom: x?.[0] || (gardien ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + (m?.num ?? '')), m, ...(gardien ? { g: gardienDe(xk) } : { nt: noteDe(xk) }),
     phrase: t ? L(t[4], t[5]) : '' };
 }
 // étoiles (sur 3) et profil d'un ★★, en grand sur une carte
@@ -834,10 +849,10 @@ const boutonCarte = (o) => `<button class="second voir"${attrCarte(o)} aria-labe
 function voirCarte(o) {
   document.querySelector('.carte-pop')?.remove();
   const d = document.createElement('div'); d.className = 'carte-pop'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', o.nom);
-  const gk = !o.nv;
+  const gk = !o.nt;
   d.innerHTML = `<div class="mc${gk ? ' gk' : ''}"><div class="mc-mai">${o.m ? svgMaillot(o.m, { dos: true, nom: '' }) : ''}</div><b class="mc-nom">${echap(o.nom)}</b>
-    ${gk ? '' : etoilesCarte(o.nv)}${o.phrase ? `<small class="mc-txt">${echap(o.phrase)}</small>` : ''}
-    ${gk ? '' : `<small class="mc-pc">${nivClair(o.nv)}</small>`}
+    ${o.nt ? notesCarte(o.nt) : o.g ? gardienCarte(o.g) : ''}${o.phrase ? `<small class="mc-txt">${echap(o.phrase)}</small>` : ''}
+    ${o.g ? `<small class="mc-pc">${gardienClair(o.g)}</small>` : ''}
     <button data-fermer>${L('Fermer', 'Close')}</button></div>`;
   d.addEventListener('click', (ev) => { if (ev.target === d || ev.target.closest('[data-fermer]')) { audio(); d.remove(); } });
   document.body.appendChild(d); d.querySelector('[data-fermer]').focus();
@@ -848,24 +863,14 @@ document.addEventListener('click', (ev) => {
   ev.stopPropagation(); ev.preventDefault(); audio(); voirCarte(CARTES_VUES.get(Number(v.dataset.voir)));
 }, true);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') document.querySelector('.carte-pop')?.remove(); });
-/* Pendant le match (nouveau mode Avancé, 18 décembre) : quand on tire, chaque case de la cage montre les chances du tireur :
-   « cadré » (ni poteau, ni au-dessus) et, pour les lucarnes, « passe » (le ballon rentre même si le gardien a deviné). */
-let chancesDuTir = null;
+/* Pendant le match (mode Avancé) : quand un joueur s'élance, on montre seulement ses notes sous son nom, face à la main
+   ferme du gardien (29 décembre). Pas de pourcentages (décision du 18 décembre : que ça reste un jeu, pas que de la stratégie). */
 function carteTir(p, k) {
-  chancesDuTir = avance5(p) && k != null && p.joueurs[k % 2] ? chances5(...nivDuTir(p, k)) : null;
-  // le niveau du tireur, sous son nom quand il se présente
-  const q = $('presente')?.querySelector('.qui'); if (chancesDuTir && q) q.insertAdjacentHTML('beforeend', `<small class="niv-t">${nivBref(nivDuTir(p, k)[0])}</small>`);
-}
-function montrerChances(nb) {
-  const pc = (v) => Math.round(v * 100) + L(' %', '%');
-  $('zones').querySelectorAll('.pz').forEach((e) => { e.hidden = true; });
-  if (!chancesDuTir || nb !== 5) return;
-  [0, 1, 2, 3, 4].forEach((z) => {
-    const c = $('zones').querySelector(`[data-z="${z}"] ${z === 0 || z === 2 ? '.l5' : 'span'}`);
-    let e = c.querySelector('.pz'); if (!e) { e = document.createElement('em'); e.className = 'pz'; c.append(e); }
-    e.hidden = false;
-    e.innerHTML = `${L('cadré', 'on target')} ${pc(chancesDuTir.x[z])}${z >= 3 ? `<br>${L('passe', 'beats keeper')} ${pc(chancesDuTir.pass[z])}` : ''}`;
-  });
+  if (!((avance5(p) || avN(p)) && k != null && p.joueurs[k % 2])) return;
+  const q = $('presente')?.querySelector('.qui'); if (!q) return;
+  if (avance5(p)) { q.insertAdjacentHTML('beforeend', `<small class="niv-t">${nivBref(nivDuTir(p, k)[0])}</small>`); return; }
+  const [nt, g] = forcesDuTir(p, k);
+  q.insertAdjacentHTML('beforeend', `<small class="niv-t">${noteBref(nt)} · ${L('face à Main ferme', 'vs Strong hands')} ${g.m}</small>`);
 }
 /* Le nouveau mode Avancé (décision du 18 décembre) : le tireur a 5 choix (0 bas gauche, 1 milieu, 2 bas droite,
    3 lucarne gauche, 4 lucarne droite), le gardien 3 (0 gauche, 1 milieu, 2 droite : un côté couvre le bas et la lucarne).
@@ -907,7 +912,7 @@ function melange5(nv, gv) {
 // le niveau d'un joueur de l'effectif : celui du joueur recruté au marché, sinon tiré de ses étoiles (profil précis)
 function nivDe(x) { const t = typeDe(x?.[10]); return t && !t[3] ? NIV(t[2], t[13]) : x ? NIV(Math.min(3, Math.max(1, x[7] ?? 2)), 'p') : NIV_MOYEN; }
 // les niveaux des 5 tireurs d'un profil de match (duels), dans l'ordre de passage
-const nivProfil = (j) => [0, 1, 2, 3, 4].map((i) => { const x = j?.e?.j?.[i]; return x ? nivDe([...x.slice(0, 10), j.e.k?.[i]]) : NIV_MOYEN; });
+const nivProfil = (j) => [0, 1, 2, 3, 4].map((i) => { const x = j?.e?.j?.[i]; return x ? nivDe(avecId(x, j.e.k?.[i])) : NIV_MOYEN; });
 const mesNiveaux = () => (moi?.e ? moi.e.o.map((i) => nivDe(moi.e.j[i])) : Array(5).fill(NIV_MOYEN));
 // [niveau du tireur, gardien vedette] pour le tir n° k
 const nivDuTir = (p, k) => [(p.niveaux ? p.niveaux[k % 2] : nivProfil(p.joueurs[k % 2]))[Math.floor(k / 2) % 5], !!p.vedette?.[1 - (k % 2)]];
@@ -918,11 +923,87 @@ const pc5 = (v) => Math.round(v * 100) + ' %';
 const nivClair = (nv) => { const r = nv.p ? RATE5.p : RATE5.n, pa = nv.f ? PASSE5.f : PASSE5.n;
   return L(`Rate en bas ${pc5(r[0])}, au milieu ${pc5(r[1])}, en lucarne ${pc5(r[3])} · lucarne devinée : passe quand même ${pc5(pa)}`,
     `Misses low ${pc5(r[0])}, middle ${pc5(r[1])}, top corner ${pc5(r[3])} · top corner guessed: still goes in ${pc5(pa)}`); };
+/* ---------- Les notes des joueurs (29 décembre, choix validés par le porteur du projet, version « accentuée ») ----------
+   Mode Avancé : 3 côtés pour le tireur et le gardien (plus de lucarnes). Un tireur a une Précision et une Puissance de 1 à 5
+   (sa note = la somme, de 2 à 10 : c'est aussi son prix au marché ; 29 crédits pour les 5 tireurs). Un gardien a 6 points
+   répartis entre Main ferme (contre la puissance) et Déstabilisation (1 à 3) : son style se choisit en le recrutant
+   (le mur 5 + 1, l'équilibré 4 + 2, le provocateur 3 + 3). La déstabilisation est un pouvoir : le gardien peut gêner autant
+   de tireurs adverses pendant les 5 tirs (1 de plus pour toute la mort subite) ; le tireur déstabilisé perd 3 points de
+   précision sur ce tir. Règles : la précision décide des tirs ratés (côté : 34 % − 7 % par point, milieu : la moitié) ;
+   gardien du mauvais côté : but ; gardien qui a deviné : le tir passe quand même selon Puissance − Main ferme (côté : 45 %
+   + 13 % par point d'écart, milieu : 30 % + 10 %). Le serveur (étape 21) suit exactement les mêmes règles. */
+const BORNE = (v, a, b) => Math.min(b, Math.max(a, v));
+const NOTE_DEF = { p: 3, f: 2 }; // un tireur sans fiche du marché (note 5)
+const STYLES = [{ m: 5, d: 1 }, { m: 4, d: 2 }, { m: 3, d: 3 }]; // le mur, l'équilibré, le provocateur
+const STYLE_NOMS = () => [L('Le mur', 'The wall'), L('L\'équilibré', 'The all-rounder'), L('Le provocateur', 'The provoker')];
+const GARDIEN_DEF = STYLES[1];
+// les notes du marché : [précision, puissance] des tireurs, style (0 à 2) des gardiens
+const NOTES = { varga: [5, 4], barka: [4, 5], ferraz: [5, 5], ndour: [4, 2], holm: [4, 2], tanabe: [5, 1], visser: [3, 2], kessler: [4, 2],
+  chiffon: [4, 3], ferrand: [3, 3], ortega: [2, 3], costa: [2, 4], parpaing: [2, 5], lukolis: [1, 5], haddad: [2, 2], lind: [2, 1],
+  mori: [2, 2], belkir: [3, 1], krantz: [1, 2], petric: [2, 1], marchi: [1, 2], bidault: [1, 1], lapin: [1, 3], moon: [1, 3],
+  brask: 0, reyes: 0, lund: 1, morel: 1, potier: 2, tuck: 2 };
+const noteType = (t) => { const v = NOTES[t?.[0]]; return Array.isArray(v) ? { p: v[0], f: v[1] } : NOTE_DEF; };
+const styleType = (t) => (Number.isInteger(NOTES[t?.[0]]) ? NOTES[t[0]] : 1);
+const prixNote = (nt) => nt.p + nt.f;
+const noteDe = (x) => { const t = typeDe(x?.[10]); return t && !t[3] ? noteType(t) : NOTE_DEF; };
+const gardienDe = (x) => { const t = typeDe(x?.[10]); return STYLES[t && t[3] ? styleType(t) : 1]; };
+const styleDe = (g) => STYLES.findIndex((x) => x.m === g.m);
+// les forces d'une équipe de match : [5 tireurs dans l'ordre de passage, le gardien]
+const avecId = (x, id) => { const y = x.slice(0, 10); y.length = 10; y[10] = id; return y; }; // (l'id du marché en 11e case)
+const forcesProfil = (j) => [...[0, 1, 2, 3, 4].map((i) => { const x = j?.e?.j?.[i]; return x ? noteDe(avecId(x, j.e.k?.[i])) : NOTE_DEF; }),
+  j?.e?.j?.[5] ? gardienDe(avecId(j.e.j[5], j.e.k?.[5])) : GARDIEN_DEF];
+const mesForces = () => { const f = moi?.e ? [...moi.e.o.map((i) => noteDe(moi.e.j[i])), gardienDe(moi.e.j[5])] : [...Array(5).fill(NOTE_DEF), GARDIEN_DEF];
+  if (horsCarriere && car) f[5] = gardienDiv(f[5], car.d); return f; };
+const avN = (p) => !!(p?.avance && p.notes);
+const forcesDe = (p, i) => (p.forces ? p.forces[i] : forcesProfil(p.joueurs[i]));
+// [notes du tireur, gardien adverse] pour le tir n° k
+const forcesDuTir = (p, k) => [forcesDe(p, k % 2)[Math.floor(k / 2) % 5], forcesDe(p, 1 - (k % 2))[5]];
+// déstabilisations qui restent au gardien de l'équipe g avant le tir n° k (5 tirs : sa note ; mort subite : 1 de plus en tout)
+function destabRestantes(p, g, k) {
+  const tirs = p.tirs.slice(0, k), gardes = (i) => i % 2 !== g, faites = tirs.filter((t, i) => gardes(i) && t.x).length;
+  return Math.max(0, forcesDe(p, g)[5].d + (k >= 10 ? 1 : 0) - faites);
+}
+function chancesN(nt, g, dest) {
+  const pr = nt.p - (dest ? 3 : 0), e = nt.f - g.m;
+  const rc = BORNE(.34 - .07 * pr, .02, .55), rm = BORNE(.17 - .035 * pr, .01, .30), pc = BORNE(.45 + .13 * e, 0, .85), pm = BORNE(.30 + .10 * e, 0, .65);
+  return { x: [1 - rc, 1 - rm, 1 - rc], pass: [pc, pm, pc] };
+}
+// 'b' but, 'a' arrêt, 'p' poteau, 'h' hors cadre (r1, r2 : deux nombres au hasard entre 0 et 1)
+function issueN(s, d, r1, r2, nt, g, dest) {
+  const { x, pass } = chancesN(nt, g, dest);
+  if (r1 >= x[s]) return s === 1 || r2 < .5 ? 'h' : 'p';
+  return s !== d ? 'b' : r2 < pass[s] ? 'b' : 'a';
+}
+// le mélange optimal (équilibre du jeu de devinette) : l'ordi tire et plonge ainsi, sans méthode gagnante
+const MELN = new Map();
+function melangeN(nt, g, dest) {
+  const cle = `${nt.p}${nt.f}${g.m}${!!dest}`; if (MELN.has(cle)) return MELN.get(cle);
+  const m = melangeXP(chancesN(nt, g, dest)); MELN.set(cle, m); return m;
+}
+// une note en points (●●●○○)
+const points = (n, max = 5) => `<span class="pts" aria-label="${n}/${max}">${'●'.repeat(n)}<span>${'●'.repeat(max - n)}</span></span>`;
+const noteBref = (nt) => L(`Précision ${nt.p} · Puissance ${nt.f}`, `Accuracy ${nt.p} · Power ${nt.f}`);
+const gardienBref = (g) => L(`Main ferme ${g.m} · Déstabilisation ${g.d}`, `Strong hands ${g.m} · Distraction ${g.d}`);
+// la carte : note sur 10 en grand, puis les deux notes en points (tireur) ; style, main ferme et déstabilisations (gardien)
+const notesCarte = (nt) => `<i class="mc-note">${prixNote(nt)}<small>/10</small></i><span class="mc-lig">🎯 ${L('Précision', 'Accuracy')} ${points(nt.p)}</span><span class="mc-lig">💥 ${L('Puissance', 'Power')} ${points(nt.f)}</span>`;
+const gardienCarte = (g) => `<b class="mc-prof">${STYLE_NOMS()[styleDe(g)]}</b><span class="mc-lig">🧤 ${L('Main ferme', 'Strong hands')} ${points(g.m)}</span><span class="mc-lig">😵 ${L('Déstabilisation', 'Distraction')} ${points(g.d, 3)}</span>`;
+const gardienClair = (g) => L(`Peut déstabiliser ${g.d} tireur${g.d > 1 ? 's' : ''} pendant la séance.`, `Can distract ${g.d} taker${g.d > 1 ? 's' : ''} during the shootout.`);
 // placer les joueurs du tir n° k, avec leurs notes en mode Avancé
 function placerTir(p, k, gardienParDefaut) { placer(...acteurs(p, k, gardienParDefaut)); carteTir(p, k); }
 // niveaux du tireur et du gardien pour le tir n° k (3 sans équipe réglée, ou dans un duel « à armes égales ») ;
 // le gardien est toujours à 3 (décision du 17 décembre) ; 15 crédits pour les 5 tireurs alignés
-const BUDGET = 10; // 10 crédits pour les 5 tireurs (nouveau mode Avancé, 18 décembre ; avant : 15)
+const BUDGET = 29; // 29 crédits pour les 5 tireurs : un crédit par point de note (29 décembre ; avant : 10 étoiles)
+/* La carrière a sa propre équipe (30 décembre) : 20 crédits en 4e division, 25 en 3e, 30 en 2e, 35 en 1re (à la descente,
+   on revient au budget de la division : transferts si l'équipe coûte trop). Pendant qu'on est dans la carrière, moi.e est
+   l'équipe de carrière, et l'équipe habituelle attend dans horsCarriere (c'est elle qui reste gardée dans 'moi'). */
+let horsCarriere = null;
+const budgetActuel = () => (horsCarriere && car ? BUDGETS_N[car.d] : BUDGET);
+// le gardien suit la division (30 décembre) : 4 points en 4e, 5 en 3e, 6 en 2e, 7 en 1re ; son style garde son penchant
+// (Main ferme de 1 à 5, Déstabilisation de 1 à 3)
+function gardienDiv(g, d) {
+  const P = 7 - d, m = BORNE(g.m + (P - 6), Math.max(1, P - 3), Math.min(5, P - 1));
+  return { m, d: P - m };
+}
 function niveaux(p, k) {
   if (p.egal) return [3, 3];
   const [t] = acteurs(p, k);
@@ -934,6 +1015,13 @@ const resultat = (t) => t.r || (t.s !== t.d ? 'b' : 'a');
 const estBut = (t) => resultat(t) === 'b';
 // anciens duels à 3 zones : une lucarne compte comme le côté
 const zoneDuDuel = (p, z) => (p.zones === 3 ? [0, 1, 2, 0, 2][z] : z);
+// le résultat d'un tir de duel joué sur le téléphone (duels par code), selon le mode ; x : tireur déstabilisé
+function issueDuel(p, k, s, d, x) {
+  if (avN(p)) return issueN(s, d, ...jetsFixes(p.id, k), ...forcesDuTir(p, k), !!x);
+  if (avance5(p)) return issue5(s, d, ...jetsFixes(p.id, k), ...nivDuTir(p, k));
+  if (p.zones === 5) return issue(s, d, ...jetsFixes(p.id, k), ...niveaux(p, k));
+  return issueDuel3(p, k, s, d);
+}
 /* Adversaires de l'ordi : un univers inventé, aucun vrai club ni joueur. */
 const RIVAUX = [
   { nom: 'MOUSTIK', m: { c1: '#ffc83d', c2: '#111827', c3: '#111827', motif: 'rayures', num: 7 } },
@@ -985,8 +1073,8 @@ const MARCHE = [
 ];
 const typeDe = (id) => MARCHE.find((t) => t[0] === id);
 // un joueur recruté : [nom, taille, poids, coiffure, cheveux, peau, célébration, étoiles, place, numéro, type]
-const recrue = (t, place, num) => [t[1], t[6], t[7], t[8], t[9], t[10], t[11], t[3] ? 3 : t[2], place, num, t[0]]; // gardien : toujours 3
-// l'équipe d'un nouveau joueur : 5 tireurs ★★ (10 crédits pile ; 18 décembre), Morel dans les buts ; les places 6 et 7
+const recrue = (t, place, num) => [t[1], t[6], t[7], t[8], t[9], t[10], t[11], t[3] ? 3 : prixNote(noteType(t)), place, num, t[0]]; // tireur : sa note (son prix) ; gardien : 3
+// l'équipe d'un nouveau joueur : 5 tireurs (28 crédits ; 29 décembre), Morel (l'équilibré) dans les buts ; les places 6 et 7
 // (anciens remplaçants) ne servent plus
 function equipeDeDepart() {
   const champ = ['visser', 'ortega', 'kessler', 'costa', 'holm', 'haddad', 'lind'], places = [0, 1, 2, 3, 4, 6, 7], j = [];
@@ -999,10 +1087,12 @@ const PREFIXE = 'TAB1.';
 /* ---------- Sauvegarde sur le téléphone ---------- */
 const lire = (cle, defaut) => { try { const v = localStorage.getItem('tab-' + cle); return v ? JSON.parse(v) : defaut; } catch { return defaut; } };
 const ecrire = (cle, v) => { try { localStorage.setItem('tab-' + cle, JSON.stringify(v)); } catch { /* rien */ } };
+// (en carrière, l'équipe modifiée est celle de la carrière : on la range dans la carrière, et 'moi' garde l'équipe habituelle)
+const ecrireMoi = () => { if (horsCarriere) { car.e = moi.e; ecrire('carriere', car); ecrire('moi', { ...moi, e: horsCarriere }); } else ecrire('moi', moi); };
 let moi = lire('moi', null);
 if (!moi) {
   moi = { u: Math.random().toString(36).slice(2, 10), nom: '', m: { c1: '#3aa0ff', c2: '#ffffff', c3: '#ffffff', motif: 'rayures', num: 10 } };
-  ecrire('moi', moi);
+  ecrireMoi();
 }
 let sonActif = lire('son', true);
 
@@ -1112,8 +1202,8 @@ const CELEBRATIONS_NOMS = [['', L('Au hasard', 'Random')], ['poing', L('Poing se
 function entier(v, max, defaut) { return Number.isInteger(v) && v >= 0 && v <= max ? v : defaut; }
 function texteSur(t, n) { return String(t ?? '').replace(/[<>&"]/g, '').trim().slice(0, n); }
 function joueurSur(x) {
-  const a = Array.isArray(x) ? x : [], niv = Math.min(3, entier(a[7], 5, 2)); // 1 à 3 étoiles (18 décembre ; avant : 1 à 5)
-  return [texteSur(a[0], 12), mesure(a[1], TAILLE_MIN, TAILLE_MAX), mesure(a[2], POIDS_MIN, POIDS_MAX), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 1 ? 3 : niv];
+  const a = Array.isArray(x) ? x : [], niv = entier(a[7], 10, 5); // le prix du joueur (sa note, 2 à 10 ; recalculé d'après sa fiche du marché)
+  return [texteSur(a[0], 12), mesure(a[1], TAILLE_MIN, TAILLE_MAX), mesure(a[2], POIDS_MIN, POIDS_MAX), entier(a[3], 6, 0), entier(a[4], 6, 0), entier(a[5], 4, 0), entier(a[6], 7, 0), niv < 2 ? 5 : niv];
 }
 const numeroSur = (v) => (Number.isInteger(v) && v >= 1 && v <= 99 ? v : 0);
 /* L'équipe d'un profil (celle d'un match) : les 6 joueurs alignés, 5 tireurs dans l'ordre de passage puis le gardien ;
@@ -1121,15 +1211,15 @@ const numeroSur = (v) => (Number.isInteger(v) && v >= 1 && v <= 99 ? v : 0);
 function equipeSure(e) {
   if (!e || typeof e !== 'object' || !Array.isArray(e.j) || e.j.length < 6) return null;
   const j = e.j.slice(0, 6).map(joueurSur);
-  // niveaux : 10 crédits pour les 5 tireurs ; au-delà, ils reviennent tous à 2 ; le gardien est toujours à 3
-  if (j.slice(0, 5).reduce((t, x) => t + x[7], 0) > BUDGET) j.forEach((x) => { x[7] = 2; });
-  j[5][7] = 3;
+  // prix : la note du joueur du marché (sinon un tireur à 5) ; le gardien : 3 (sans prix)
+  j.forEach((x, i) => { x[7] = i === 5 ? 3 : prixNote(NOTE_DEF); });
   const places = e.j.slice(0, 6).map((x) => (Array.isArray(x) ? entier(x[8], 7, -1) : -1));
   const ok = places.every((q, i) => q >= 0 && (i === 5) === (q === 5)) && new Set(places).size === 6;
   j.forEach((x, i) => { const num = numeroSur(e.j[i]?.[9]); if (ok || num) x.push(ok ? places[i] : null); if (num) x.push(num); });
-  // joueurs du marché (mode Avancé) : un id connu, à la bonne place (gardien en 6e) ; il apporte ses étoiles
+  // joueurs du marché (mode Avancé) : un id connu, à la bonne place (gardien en 6e) ; il apporte ses notes ; plus de
+  // 29 crédits pour les 5 tireurs : ils redeviennent des tireurs à 5 (Précision 3, Puissance 2), comme sur le serveur
   const k = Array.isArray(e.k) ? [0, 1, 2, 3, 4, 5].map((i) => { const t = typeDe(e.k[i]); return t && !t[3] === (i !== 5) ? t[0] : null; }) : null;
-  if (k) { k.forEach((id, i) => { if (id && i < 5) j[i][7] = typeDe(id)[2]; }); if (j.slice(0, 5).reduce((t, x) => t + x[7], 0) > BUDGET) { j.forEach((x, i) => { if (i < 5) { x[7] = 2; k[i] = null; } }); } }
+  if (k) { k.forEach((id, i) => { if (id && i < 5) j[i][7] = prixNote(noteType(typeDe(id))); }); if (j.slice(0, 5).reduce((t, x) => t + x[7], 0) > BUDGET) { j.forEach((x, i) => { if (i < 5) { x[7] = prixNote(NOTE_DEF); k[i] = null; } }); } }
   return { n: texteSur(e.n, 16), j, ...(k ? { k } : {}) };
 }
 /* L'effectif (sur le téléphone, décision du 16 décembre) : 8 joueurs, 7 de champ (places 0 à 4, 6 et 7) et le gardien
@@ -1151,11 +1241,9 @@ function effectifSur(e, qui) {
   });
   j.forEach((x, i) => { const t = typeDe(e.j[i]?.[10]); if (t && !t[3] === (i !== 5)) { x[10] = t[0]; if (x[0].endsWith(' ' + t[1])) x[0] = t[1]; } }); // joueur recruté au marché (nom de famille seulement, 18 décembre)
   const o = Array.isArray(e.o) && e.o.length === 5 && new Set(e.o).size === 5 && e.o.every((q) => TERRAIN.includes(q)) ? [...e.o] : [0, 1, 2, 3, 4];
-  // un joueur du marché a ses étoiles (1 à 3 depuis le 18 décembre) ; 10 crédits pour les 5 tireurs alignés : au-delà
-  // (anciennes équipes), ils redeviennent des tireurs ★★ sans joueur du marché ; le gardien est toujours à 3
-  j.forEach((x, i) => { const t = typeDe(x[10]); if (t && i !== 5) x[7] = t[2]; });
-  if (o.reduce((t, i) => t + j[i][7], 0) > BUDGET) o.forEach((i) => { j[i][7] = 2; j[i].length = 10; });
-  j[5][7] = 3;
+  // le prix d'un tireur : sa note (29 décembre) ; une équipe qui dépasse les 29 crédits (notes d'avant) reste telle
+  // quelle : avant un match en mode Avancé, « Ma compo » demande de faire un transfert
+  j.forEach((x, i) => { x[7] = i === 5 ? 3 : prixNote(noteDe(x)); });
   return { n: texteSur(e.n, 16), j, o };
 }
 // k : le joueur du marché de chacun des 6 (sa carte, pour le mode Avancé ; le serveur vérifie)
@@ -1404,7 +1492,9 @@ function brouiller(octets) { return octets.map((o, i) => o ^ CLE.charCodeAt(i % 
 function versCode(duel) {
   // v 1 : anciens duels à 3 zones ; v 2 : 5 zones (résultat recalculé à l'arrivée) ; v 3 : 5 zones, résultat gardé dans
   // chaque tir (fixé au plongeon, avec les niveaux du moment) et option « à armes égales »
-  const brut = JSON.stringify({ v: duel.zones === 5 ? (duel.avance ? 5 : 3) : duel.avance ? 4 : 1, ...(duel.egal ? { eg: 1 } : {}), id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}), ...(x.s ? { s: x.s } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [-1, -1]), ...(t.r ? [t.r] : [])]) });
+  // v 6 : mode Avancé à notes (29 décembre), 3 zones ; le tir déstabilisé garde un 1 en dernier
+  const v6 = avN(duel);
+  const brut = JSON.stringify({ v: v6 ? 6 : duel.zones === 5 ? (duel.avance ? 5 : 3) : duel.avance ? 4 : 1, ...(duel.egal ? { eg: 1 } : {}), id: duel.id, j: duel.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: x.m, ...(x.e ? { e: x.e } : {}), ...(x.s ? { s: x.s } : {}) }), t: duel.tirs.map((t) => [t.s, t.d ?? -1, ...(t.p ? t.p.map((v) => Math.round(v * 100)) : [-1, -1]), ...(t.r ? [t.r] : v6 && t.x ? [''] : []), ...(v6 && t.x ? [1] : [])]) });
   const octets = brouiller([...new TextEncoder().encode(brut)]);
   let bin = ''; octets.forEach((o) => { bin += String.fromCharCode(o); });
   return PREFIXE + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1417,15 +1507,16 @@ function depuisCode(texte) {
     const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
     const octets = brouiller([...bin].map((c) => c.charCodeAt(0)));
     const o = JSON.parse(new TextDecoder().decode(new Uint8Array(octets)));
-    if (![1, 2, 3, 4, 5].includes(o.v) || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
+    if (![1, 2, 3, 4, 5, 6].includes(o.v) || typeof o.id !== 'string' || !Array.isArray(o.j) || !Array.isArray(o.t)) return null;
     const zones = [2, 3, 5].includes(o.v) ? 5 : 3, zoneOk = (z) => Number.isInteger(z) && z >= 0 && z < zones;
     const centieme = (v) => Number.isInteger(v) && v >= 0 && v <= 100;
-    const tirs = o.t.map(([s, d, px, py, r]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null, ...(o.v >= 3 && ['b', 'a', 'p', 'h'].includes(r) ? { r } : {}) }));
+    const tirs = o.t.map(([s, d, px, py, r, x]) => ({ s, d: d === -1 ? null : d, p: centieme(px) && centieme(py) ? [px / 100, py / 100] : null, ...(o.v >= 3 && ['b', 'a', 'p', 'h'].includes(r) ? { r } : {}), ...(o.v === 6 && x === 1 ? { x: true } : {}) }));
     if (!tirs.every((t, i) => zoneOk(t.s) && (zoneOk(t.d) || (t.d === null && i === tirs.length - 1)))) return null;
     const joueurs = o.j.slice(0, 2).map((x) => x && { u: String(x.u || '').slice(0, 12), nom: String(x.nom || 'Joueur').slice(0, 12), m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) });
     while (joueurs.length < 2) joueurs.push(null);
-    const q = { id: o.id.slice(0, 16), zones, joueurs, tirs, egal: o.eg === 1, avance: o.v === 4 || o.v === 5 }; // v 4 : 3 zones, Avancé à cartes ; v 5 : 5 tirs, Avancé à niveaux
-    if (avance5(q)) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issue5(t.s, t.d, ...jetsFixes(q.id, k), ...nivDuTir(q, k)); });
+    const q = { id: o.id.slice(0, 16), zones, joueurs, tirs, egal: o.eg === 1, avance: o.v >= 4, notes: o.v === 6 }; // v 4 : 3 zones, Avancé à cartes ; v 5 : 5 tirs, Avancé à niveaux ; v 6 : Avancé à notes
+    if (avN(q)) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issueDuel(q, k, t.s, t.d, t.x); });
+    else if (avance5(q)) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issue5(t.s, t.d, ...jetsFixes(q.id, k), ...nivDuTir(q, k)); });
     else if (q.avance) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issueDuel3(q, k, t.s, t.d); });
     else if (zones === 5) tirs.forEach((t, k) => { if (t.d !== null && !t.r) t.r = issue(t.s, t.d, ...jetsFixes(q.id, k), ...niveaux(q, k)); });
     return q;
@@ -1481,10 +1572,10 @@ const monProfil = () => ({ u: moi.u, nom: moi.nom, m: moi.m, ...(moi.e ? { e: al
 const enCentiemes = (pt) => (pt ? pt.map((v) => Math.round(v * 100)) : [null, null]);
 /* Un duel tel que le serveur le montre (le tir en attente de l'autre est caché) → partie du jeu. */
 const depuisServeur = (v) => ({
-  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, avance: !!v.avance, bloc: !!v.bloc, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
+  mode: 'ami', enLigne: true, zones: v.zones === 5 ? 5 : 3, egal: !!v.egal, avance: !!v.avance, bloc: !!v.bloc, direct: !!v.direct, notes: !!v.notes, destab: !!v.destab, reste: Number.isFinite(v.reste) ? v.reste : null, recu: Date.now(), choisi: !!v.choisi, pret: !!v.pret, id: v.id, moi: v.moi, fini: v.fini, forfait: v.forfait, gagnant: v.gagnant, tour: v.tour,
   amiLa: !!v.ami_la, pour: v.pour ? { nom: v.pour.nom, m: maillotSur(v.pour.m) } : null, pourMoi: !!v.pour_moi, sig: JSON.stringify([v.tirs, v.joueurs, v.fini]),
   joueurs: v.joueurs.map((x) => x && { u: x.u, nom: x.nom, m: maillotSur(x.m), e: equipeSure(x.e), s: statsSures(x.s) }),
-  tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}) })),
+  tirs: v.tirs.map((t) => ({ s: t.s, d: t.d, p: t.p ? t.p.map((x) => x / 100) : null, ...(['b', 'a', 'p', 'h'].includes(t.r) ? { r: t.r } : {}), ...(t.x === true ? { x: true } : {}) })),
 });
 let duelsEnLigne = lire('duels-en-ligne', []);
 function rafraichirDuels() {
@@ -1554,7 +1645,7 @@ function sauverCompte(force) {
   serveur('tab_sauver', { d }).catch(() => { derniereSauvegarde = 0; });
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) sauverCompte(); });
-const publierProfil = () => serveur('tab_moi', { profil: monProfil() }).catch(() => { /* hors ligne */ });
+const publierProfil = () => serveur('tab_moi', { profil: { ...monProfil(), ...(horsCarriere ? { e: alignee(horsCarriere) } : {}) } }).catch(() => { /* hors ligne */ });
 const emailValable = (t) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(t);
 function messageAuth(e) {
   const m = String(e?.message || '').toLowerCase();
@@ -1881,7 +1972,7 @@ function dessinerVestiaire() {
     const [t, b] = n === 5 ? [st.subis, arrets] : st.j[n];
     const detail = n === 5 ? L(`Gardien · ${arrets} arrêt${arrets > 1 ? 's' : ''} sur ${st.subis} tirs`, `Keeper · ${arrets} save${arrets !== 1 ? 's' : ''} from ${st.subis} kicks`)
       : `${role(r)} · ${L(`${b} but${b > 1 ? 's' : ''} sur ${t} tir${t > 1 ? 's' : ''}`, `${b} goal${b !== 1 ? 's' : ''} from ${t} kick${t !== 1 ? 's' : ''}`)}`;
-    return `<div class="js-l"><button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} ${n === 5 ? '' : `<span class="niv">${'★'.repeat(e.j[n][7] ?? 3)}</span>`}</b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? L('arrêts', 'saves') : L('réussite', 'scored')}</small></span></button>${boutonCarte({ ...ficheJoueur(e, n, j.m), nom })}</div>`;
+    return `<div class="js-l"><button class="joueur-stats" data-perso="${n}">${svgMaillot(j.m, { dos: true, nom: '' })}<span><b>${echap(nom)} ${n === 5 ? '' : `<span class="niv">${e.j[n][7]}<small>/10</small></span>`}</b><small>${detail}</small></span><span class="pc">${pc(b, t)}<small>${n === 5 ? L('arrêts', 'saves') : L('réussite', 'scored')}</small></span></button>${boutonCarte({ ...ficheJoueur(e, n, j.m), nom })}</div>`;
   }).join('');
 }
 /* La photo d'équipe : faite en 3D une fois, gardée sur le téléphone tant que l'équipe (joueurs, maillot) ne change pas. */
@@ -1900,7 +1991,7 @@ function dessinerPhotoEquipe() {
   try { ecrire('photo-equipe', { k: cle, img }); } catch { /* plein : tant pis */ }
   montrerImg(img);
 }
-function vestiaire() { montrer('vestiaire'); dessinerVestiaire(); dessinerPhotoEquipe(); $('v-trophees').innerHTML = trophees(); rafraichirDuels(); }
+function vestiaire() { sortirCarriere(); montrer('vestiaire'); dessinerVestiaire(); dessinerPhotoEquipe(); $('v-trophees').innerHTML = trophees(); rafraichirDuels(); }
 // les menus à dérouler restent comme on les a laissés
 const tiroirs = lire('tiroirs', {});
 document.querySelectorAll('.tiroir').forEach((d) => {
@@ -1932,6 +2023,7 @@ function dessinerAffiche2D() {
   $('affiche').innerHTML = `<div class="fond">${decorSVG({ cage: false, pre: 'a', cadre: 'xMidYMin' })}</div><div class="pers">${personnage(jm, 'dos')}</div><div class="pers">${personnage(jr, 'face')}</div>`;
 }
 function accueil(message) {
+  sortirCarriere();
   partie = null;
   montrer('accueil');
   $('carriere-resume').textContent = resumeCarriere();
@@ -1959,9 +2051,9 @@ function dessinerDuels() {
   const enLigne = duelsEnLigne.map((v) => {
     const recu = v.moi === null, moiI = recu ? 1 : v.moi; // recu : un défi qu'un membre de mon cercle m'a réservé
     const adv = v.joueurs[1 - moiI] || (v.pour ? { nom: v.pour.nom, m: v.pour.m } : null), t = v.tirs.map((x) => ({ s: x.s, d: x.d, r: x.r }));
-    return ['L' + v.id, { enLigne: true, recu, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && (recu ? !!v.pour_moi : !v.bloc && v.tour === v.moi), fini: v.fini,
+    return ['L' + v.id, { enLigne: true, recu, adv: adv ? adv.nom : null, advM: adv ? adv.m : null, aMoi: !v.fini && (recu ? !!v.pour_moi : v.direct ? !!v.joueurs[1 - moiI] : !v.bloc && v.tour === v.moi), fini: v.fini,
       quand: Date.parse(v.maj) || 0, buts: bilan(t).buts, nb: t.length, attente: !v.joueurs[1 - moiI], forfait: v.forfait, annule: v.fini && !v.joueurs[1], parMoi: v.fini && !v.joueurs[1] && Date.parse(v.maj) < Date.parse(v.limite), la: !v.fini && !v.bloc && !!v.ami_la,
-      bloc: v.bloc, aVoir: v.bloc && v.fini && !!adv && (lire('vus', {})[v.id] ?? -1) < t.length - 1 }];
+      bloc: v.bloc, direct: v.direct, aVoir: v.bloc && v.fini && !!adv && (lire('vus', {})[v.id] ?? -1) < t.length - 1 }];
   });
   const duels = [...enLigne, ...Object.entries(lire('duels', {}))].sort((a, b) => rang(a[1]) - rang(b[1]) || b[1].quand - a[1].quand).slice(0, 15);
   const aJouer = duels.filter(([, d]) => !d.fini && d.aMoi).length, enCours = duels.filter(([, d]) => !d.fini).length;
@@ -1979,7 +2071,7 @@ function dessinerDuels() {
 function ligneDuel([id, d]) {
   {
     const b = d.enLigne ? null : depuisCode(d.code), sc = d.enLigne ? d.buts : b ? bilan(b.tirs).buts : [0, 0], nb = d.enLigne ? d.nb : b ? b.tirs.length : 0;
-    const etat = (d.bloc ? L('En un bloc · ', 'All at once · ') : '') + (d.recu && !d.fini ? L('Défi pour toi · à toi de jouer', 'Challenge for you · your turn') : d.recu && d.annule ? L('Défi annulé', 'Challenge cancelled') : d.aVoir ? L('Le match est joué : viens le voir !', 'The match has been played: come and watch!') : d.annule ? (d.parMoi ? L('Annulé', 'Cancelled') : L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time')) : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
+    const etat = (d.bloc ? L('En un bloc · ', 'All at once · ') : d.direct ? L('En direct · ', 'Live · ') : '') + (d.recu && !d.fini ? L('Défi pour toi · à toi de jouer', 'Challenge for you · your turn') : d.recu && d.annule ? L('Défi annulé', 'Challenge cancelled') : d.aVoir ? L('Le match est joué : viens le voir !', 'The match has been played: come and watch!') : d.annule ? (d.parMoi ? L('Annulé', 'Cancelled') : L('Annulé : ton ami n\'est pas venu à temps', 'Cancelled: your friend did not come in time')) : d.fini ? (d.forfait ? L('Terminé (forfait)', 'Over (forfeit)') : L('Terminé', 'Over')) : d.aMoi ? L('À toi de jouer', 'Your turn') : L(`En attente de ${echap(d.adv || 'ton ami')}`, `Waiting for ${echap(d.adv || 'your friend')}`)) + (d.la ? L(' · 🟢 il est là', ' · 🟢 they are here') : '');
     return `<div class="duel"><div class="mini">${svgMaillot(d.advM || { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 0 })}</div>
       <div class="infos"><b>${echap(d.adv || L('Ami (pas encore venu)', 'Friend (not here yet)'))}</b><span>${etat}${nb ? ` · ${sc[0]} – ${sc[1]}` : ''}</span></div>
       ${d.recu && !d.fini ? `<button class="second petit" data-refuser="${echap(id.slice(1))}" aria-label="${L('Refuser le défi', 'Decline the challenge')}">✕</button>`
@@ -2018,7 +2110,7 @@ function dessinerJoueurs() {
   $('j-liste').innerHTML = [...e.o, 5, ...banc(e)].map((n) => {
     const j = joueurDuBrouillon(n), nom = n === 5 ? nomDe(j) || L('Gardien', 'Keeper') : nomDe(j) || L('N° ', 'No. ') + j.m.num, r = e.o.indexOf(n);
     const sonRole = n === 5 ? L('Gardien', 'Keeper') : role(r);
-    return `<button data-joueur="${n}" aria-expanded="${n === choisi}"${r < 0 && n !== 5 ? ' class="remp"' : ''}>${svgMaillot(j.m, { dos: true, nom: '' })}<span><b class="nom">${echap(nom)}</b>${n === 5 ? '' : ` <b class="niv">${'★'.repeat(e.j[n][7])}</b>`}<small>${sonRole}</small></span></button>`;
+    return `<button data-joueur="${n}" aria-expanded="${n === choisi}"${r < 0 && n !== 5 ? ' class="remp"' : ''}>${svgMaillot(j.m, { dos: true, nom: '' })}<span><b class="nom">${echap(nom)}</b>${n === 5 ? '' : ` <b class="niv">${e.j[n][7]}<small>/10</small></b>`}<small>${sonRole}</small></span></button>`;
   }).join('');
   EDITEUR.hidden = choisi === null;
   if (choisi === null) { $('j-liste').after(EDITEUR); return; }
@@ -2032,11 +2124,11 @@ function dessinerJoueurs() {
     : L('· remplaçant : ses étoiles ne comptent que s\'il est aligné', '· substitute: their stars only count when in the line-up');
   // les étoiles viennent du joueur recruté (marché, 17 décembre) : on change de joueur, pas d'étoiles
   const t = typeDe(x[10]);
-  $('j-niv').innerHTML = gardien ? '' : `<span class="niv-fixe">${'★'.repeat(x[7])}<span>${'★'.repeat(5 - x[7])}</span></span>`;
+  $('j-niv').innerHTML = gardien ? `<span class="niv-fixe">${gardienCarte(gardienDe(x))}</span>` : `<span class="niv-fixe">${notesCarte(noteDe(x))}</span>`;
   $('j-recrue').innerHTML = (t ? `<small class="doux recrue">${L(`Recruté : ${echap(t[1])} · « ${echap(t[4])} »`, `Signed: ${echap(t[1])} · “${echap(t[5])}”`)}</small>` : '')
     + `<button class="second large" data-marche="${choisi}">🔄 ${L('Recruter un autre joueur', 'Sign another player')}</button>`;
   { const fj = { ...ficheJoueur({ j: { [choisi]: x } }, choisi, joueurDuBrouillon(choisi).m), nom: x[0] || (gardien ? L('Gardien', 'Keeper') : L('N° ', 'No. ') + joueurDuBrouillon(choisi).m.num) };
-    $('j-niv-effet').innerHTML = `${gardien ? '' : `${nivBref(fj.nv)} · ${nivClair(fj.nv)} `}${boutonCarte(fj).replace('class="second voir"', 'class="second voir petit"').replace('>🃏<', `>🃏 ${L('Voir sa carte', 'See their card')}<`)}`; } // la carte du joueur (18 décembre)
+    $('j-niv-effet').innerHTML = `${gardien ? gardienClair(fj.g) + ' ' : ''}${boutonCarte(fj).replace('class="second voir"', 'class="second voir petit"').replace('>🃏<', `>🃏 ${L('Voir sa carte', 'See their card')}<`)}`; } // la carte du joueur (18 décembre)
   $('j-num').value = choisi === 0 ? brouillon.m.num : x[9];
   $('j-num-msg').textContent = messageNumero; $('j-num-msg').hidden = !messageNumero;
   $('j-t').value = x[1]; $('j-po').value = x[2]; afficherMesures();
@@ -2126,7 +2218,7 @@ $('m-retour').addEventListener('click', () => { const suite = apresAtelier === v
 $('m-ok').addEventListener('click', () => {
   const nom = brouillon.nom.trim();
   if (!nom) { window.scrollTo(0, 0); $('m-coach').focus(); $('m-coach').placeholder = L('Écris ton nom d\'entraîneur', 'Type your coach name'); return; }
-  const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrire('moi', moi);
+  const m = maillotSur(brouillon.m); moi = { ...moi, nom, m, e: effectifSur(brouillon.e, { ...moi, nom, m }) }; ecrireMoi();
   const suite = apresAtelier; apresAtelier = null;
   if (suite) suite(); else accueil();
 });
@@ -2139,21 +2231,22 @@ const avecMaillot = (suite) => (moi.nom ? suite() : atelier(suite));
 function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessinerJoueurs) {
   const gardien = place === 5, x = e.j[place] || [], aligne = e.o.includes(place);
   const autres = e.o.filter((i) => i !== place);
-  const libres = BUDGET - autres.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 1), 0), deja = new Set([...e.o, 5].map((i) => e.j[i]?.[10]).filter(Boolean));
-  // tri par étoiles (les ★★ précis avant les puissants) ; 3 catégories (18 décembre) : stars (★★★), confirmés (★★), espoirs (★)
-  const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => b[2] - a[2] || (a[13] === 'f') - (b[13] === 'f') || noteGlobale(b[12]) - noteGlobale(a[12]) || a[1].localeCompare(b[1]));
-  const etat = (t) => { const ici = x[10] === t[0], pris = !ici && deja.has(t[0]), cher = aligne && t[2] > libres; return { ici, pris, cher, ok: !ici && !pris && !cher }; };
+  const libres = budgetActuel() - autres.reduce((t, i) => t + (e.j[i] ? e.j[i][7] : 2), 0), deja = new Set([...e.o, 5].map((i) => e.j[i]?.[10]).filter(Boolean));
+  // tri par note (les précis avant les puissants) ; 3 catégories : stars (8 à 10), confirmés (5 à 7), espoirs (2 à 4) ;
+  // les gardiens, par style (le mur, l'équilibré, le provocateur)
+  const liste = MARCHE.filter((t) => !t[3] === !gardien).sort((a, b) => (gardien ? styleType(a) - styleType(b) : prixNote(noteType(b)) - prixNote(noteType(a)) || noteType(b).p - noteType(a).p) || a[1].localeCompare(b[1]));
+  const etat = (t) => { const ici = x[10] === t[0], pris = !ici && deja.has(t[0]), cher = !gardien && aligne && prixNote(noteType(t)) > libres; return { ici, pris, cher, ok: !ici && !pris && !cher }; };
   const carte = (t) => {
     const { ici, pris, cher } = etat(t), m = { ...(gardien ? maillotGardien(m0) : maillotSur(m0)), num: x[9] ?? (gardien ? 1 : place + 2) };
-    const prix = gardien ? L('gratuit', 'free') : L(`${t[2]} crédit${t[2] > 1 ? 's' : ''}`, `${t[2]} credit${t[2] > 1 ? 's' : ''}`);
+    const n = prixNote(noteType(t)), prix = gardien ? L('compris', 'included') : L(`${n} crédits`, `${n} credits`);
     return `<div class="mc${ici ? ' ici' : ''}${gardien ? ' gk' : ''}" role="group" aria-label="${echap(t[1])}">
-      <div class="mc-mai">${svgMaillot(m, { dos: true, nom: '' })}</div><b class="mc-nom">${echap(t[1])}</b>${gardien ? '' : etoilesCarte(NIV(t[2], t[13]))}
-      <small class="mc-txt">${echap(L(t[4], t[5]))}</small>${gardien ? '' : `<small class="mc-pc">${nivClair(NIV(t[2], t[13]))}</small>`}
+      <div class="mc-mai">${svgMaillot(m, { dos: true, nom: '' })}</div><b class="mc-nom">${echap(t[1])}</b>${gardien ? gardienCarte(STYLES[styleType(t)]) : notesCarte(noteType(t))}
+      <small class="mc-txt">${echap(L(t[4], t[5]))}</small>${gardien ? `<small class="mc-pc">${gardienClair(STYLES[styleType(t)])}</small>` : ''}
       <button data-t="${t[0]}"${ici || pris || cher ? ' disabled' : ''}>${ici ? L('Dans l\'équipe', 'In the team') : pris ? L('Déjà recruté', 'Already signed') : cher ? L(`Trop cher (${prix})`, `Too expensive (${prix})`) : L(`Recruter (${prix})`, `Sign (${prix})`)}</button></div>`;
   };
   const carrousel = (l) => `<div class="mc-defile">${l.map(carte).join('')}</div><div class="mc-pts" aria-hidden="true">${l.map((_, k) => `<i${k ? '' : ' class="vu"'}></i>`).join('')}</div>`;
-  const CATS = [[L('Les stars', 'Stars'), '★★★', (n) => n === 3], [L('Les confirmés', 'Regulars'), '★★', (n) => n === 2], [L('Les espoirs', 'Prospects'), '★', (n) => n === 1]]
-    .map(([nom, et, f]) => ({ nom, et, l: liste.filter((t) => f(t[2])) }));
+  const CATS = [[L('Les stars', 'Stars'), L('notes 8 à 10', 'ratings 8 to 10'), (n) => n >= 8], [L('Les confirmés', 'Regulars'), L('notes 5 à 7', 'ratings 5 to 7'), (n) => n >= 5 && n < 8], [L('Les espoirs', 'Prospects'), L('notes 2 à 4', 'ratings 2 to 4'), (n) => n < 5]]
+    .map(([nom, et, f]) => ({ nom, et, l: liste.filter((t) => f(prixNote(noteType(t)))) }));
   // ouverte d'office : celle du joueur actuel, sinon la meilleure qu'on peut se payer
   const ouverte = gardien ? -1 : Math.max(0, CATS.findIndex((c) => c.l.some((t) => t[0] === x[10])) >= 0 ? CATS.findIndex((c) => c.l.some((t) => t[0] === x[10])) : CATS.findIndex((c) => c.l.some((t) => etat(t).ok)));
   const abordable = CATS.findIndex((c) => c.l.some((t) => etat(t).ok));
@@ -2161,7 +2254,7 @@ function ouvrirMarche(place, e = brouillon.e, m0 = brouillon.m, apres = dessiner
       <button class="mc-tete" data-cat="${k}" aria-expanded="${k === ouverte}"><b>${c.nom}</b><small>${c.et} · ${L(`${c.l.length} joueurs`, `${c.l.length} players`)}${c.l.some((t) => etat(t).ok) ? '' : L(' · trop chers', ' · too expensive')}</small><span aria-hidden="true">▾</span></button>
       <div class="mc-corps">${carrousel(c.l)}</div></section>`).join('');
   ouvrirFicheSeule(`<div class="compo marche-c"><div class="fi-ban"><b>${gardien ? L('Recruter un gardien', 'Sign a keeper') : L('Recruter un joueur', 'Sign a player')}</b>
-    <small>${gardien ? L('Gardiens gratuits : tous ont le même niveau', 'Free keepers: all at the same level') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par étoile)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per star)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
+    <small>${gardien ? L('Le gardien est compris : choisis son style', 'The keeper is included: pick their style') : aligne ? L(`Aligné : ${libres} crédit${libres > 1 ? 's' : ''} pour ce joueur (1 par point de note)`, `In the line-up: ${libres} credit${libres !== 1 ? 's' : ''} for this player (1 per rating point)`) : L('Remplaçant : ses étoiles ne comptent que s\'il est aligné', 'Substitute: their stars only count when in the line-up')}</small></div>
     ${cats}<div class="fi-bas"><button class="second" data-t="">◂ ${L('Retour', 'Back')}</button></div></div>`,
   null, L('Le marché', 'The market'), (b, fermer, el) => {
     if (b.dataset.cat !== undefined) { // une catégorie à la fois
@@ -2195,7 +2288,7 @@ function equipeAuHasard(e) {
       const t = choix[hasard(choix.length)]; pris.add(t[0]); j[q] = recrue(t, q);
     }
     const total = e.o.reduce((s2, i) => s2 + j[i][7], 0);
-    if (total <= BUDGET && total >= BUDGET - 1) return { ...e, j };
+    if (total <= budgetActuel() && total >= budgetActuel() - 3) return { ...e, j };
   }
   return { ...e, j: equipeDeDepart().j.map((x, q) => e.j[q] || x) };
 }
@@ -2207,10 +2300,10 @@ function composerEquipe(transferts = false) {
     const ligne = (q, k) => {
       const x = e.j[q], t = x && typeDe(x[10]), titre = q === 5 ? L('Gardien', 'Keeper') : k < 5 ? role(k) : L('Remplaçant', 'Substitute');
       return `<div class="draft-l"><button class="fi-tir${x ? '' : ' vide'}${q === 5 ? ' gk' : ''}" data-place="${q}"><span class="no">${q === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>
-        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x && q !== 5 ? `<i>${'★'.repeat(x[7])}</i>` : ''}</span></button>${x ? boutonCarte(ficheJoueur(e, q, { ...(q === 5 ? maillotGardien(moi.m) : maillotSur(moi.m)), num: x[9] ?? (q === 5 ? 1 : q + 2) })) : ''}${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
+        <span class="q"><b>${x ? echap(x[0]) : '＋ ' + L('Choisir', 'Pick')}</b><small>${echap(titre)}${t ? ' · ' + echap(L(t[4], t[5])) : ''}</small>${x && q !== 5 ? `<i>${x[7]}<small>/10</small></i>` : x ? `<i class="style">${STYLE_NOMS()[styleDe(gardienDe(x))]}</i>` : ''}</span></button>${x ? boutonCarte(ficheJoueur(e, q, { ...(q === 5 ? maillotGardien(moi.m) : maillotSur(moi.m)), num: x[9] ?? (q === 5 ? 1 : q + 2) })) : ''}${x ? `<button class="second retirer" data-retirer="${q}" aria-label="${L(`Retirer ${echap(x[0])}`, `Remove ${echap(x[0])}`)}">✕</button>` : ''}</div>`;
     };
     return `<div class="compo"><div class="fi-ban"><b>${transferts ? L('Transferts', 'Transfers') : L('Compose ton équipe', 'Build your team')}</b><small>${transferts ? L('Touche un joueur pour le remplacer par un autre du marché', 'Tap a player to replace them with another from the market') : L('Touche une place pour recruter un joueur', 'Tap a spot to sign a player')}</small></div>
-      <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${utilises} / ${BUDGET}</b><br><small class="doux">${L('1 crédit par étoile', '1 credit per star')}</small></p>
+      <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${utilises} / ${budgetActuel()}</b><br><small class="doux">${L('1 crédit par point de note (note sur 10)', '1 credit per rating point (rating out of 10)')}</small></p>
       <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${e.o.map((q, k) => ligne(q, k)).join('')}
       <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5, 5)}
       <div class="fi-bas"><button class="second" data-d="retour" aria-label="${L('Retour', 'Back')}" style="flex:0 0 52px">◂</button>${transferts && plein ? '' : `<button class="second" data-d="hasard">🎲 ${plein ? L('Tout au hasard', 'All at random') : L('Compléter au hasard', 'Fill at random')}</button>`}<button data-d="ok"${plein ? '' : ' disabled'}>${transferts ? L('Valider ✓', 'Done ✓') : L('C\'est mon équipe ✓', 'That\'s my team ✓')}</button></div></div>`;
@@ -2223,19 +2316,20 @@ function composerEquipe(transferts = false) {
       Object.assign(e, equipeAuHasard(e)); el.innerHTML = dessiner(); return;
     }
     if (b.dataset.d === 'ok') { fermer(); adopterEquipe(e); }
-    if (b.dataset.d === 'retour') { fermer(); if (lire('equipe-choisie', false)) vestiaire(); else proposerEquipe(); }
+    if (b.dataset.d === 'retour') { fermer(); if (horsCarriere) carriere(); else if (lire('equipe-choisie', false)) vestiaire(); else proposerEquipe(); }
   });
   ouvrir();
 }
 function adopterEquipe(e) {
   const deja = lire('equipe-choisie', false);
-  moi = { ...moi, e: effectifSur(e, moi) }; ecrire('moi', moi); ecrire('equipe-choisie', true);
+  moi = { ...moi, e: effectifSur(e, moi) }; ecrireMoi(); if (!horsCarriere) ecrire('equipe-choisie', true);
+  if (horsCarriere) { carriere(); return; }
   if (deja) { vestiaire(); return; }
   accueil(L('Ton équipe est prête ! Retrouve-la dans le Vestiaire, avec sa photo.', 'Your team is ready! Find it in the Locker room, with its photo.'));
 }
 function proposerEquipe() {
   ouvrirFicheSeule(`<div><div class="fi-ban"><b>${L('Ton premier match est joué !', 'Your first match is done!')}</b><small>${L('Maintenant, à toi de faire ton équipe', 'Now it\'s time to build your team')}</small></div>
-    <p>${L(`Tu as joué avec une équipe toute faite. Compose la tienne : 6 joueurs à recruter au marché, avec ${BUDGET} crédits pour les 5 tireurs (1 crédit par étoile ; le gardien est gratuit).`, `You played with a ready-made team. Build your own: 6 players to sign on the market, with ${BUDGET} credits for the 5 takers (1 credit per star; the keeper is free).`)}</p>
+    <p>${L(`Tu as joué avec une équipe toute faite. Compose la tienne : 6 joueurs à recruter au marché, avec ${BUDGET} crédits pour les 5 tireurs (1 crédit par point de note ; le gardien est compris).`, `You played with a ready-made team. Build your own: 6 players to sign on the market, with ${BUDGET} credits for the 5 takers (1 credit per rating point; the keeper is included).`)}</p>
     <div class="menu format">
       <button class="hub" data-p="composer"><span class="hub-i" aria-hidden="true">🧩</span><span><b>${L('Composer mon équipe', 'Build my team')}</b><small>${L('Je choisis chaque joueur', 'I pick every player')}</small></span></button>
       <button class="hub" data-p="hasard"><span class="hub-i" aria-hidden="true">🎲</span><span><b>${L('Au hasard', 'At random')}</b><small>${L('Le jeu tire mes joueurs au sort, dans le budget', 'The game draws my players at random, within the budget')}</small></span></button>
@@ -2319,9 +2413,10 @@ function choisir(z) {
 /* Endroit exact touché dans la cage (de 0 à 1, de gauche à droite et de haut en bas) : le ballon part là. Seule la case
    compte pour le résultat ; null si le temps est écoulé (case tirée au hasard). */
 let pointChoisi = null;
-const choisirZone = (nb = zonesTir(partie)) => new Promise((r) => {
-  zonesActives(true, nb); choixEnAttente = r; pointChoisi = null; montrerChances(nb);
-  const delai = partie?.avance ? DELAI_AVANCE : DELAI; // mode Avancé : 2 secondes de plus pour lire les chances
+const choisirZone = (nb = zonesTir(partie), ms = null) => new Promise((r) => {
+  zonesActives(true, nb); choixEnAttente = r; pointChoisi = null;
+  // mode Avancé : 2 secondes de plus (5 zones de tir) ; en direct, le temps qui reste au chrono du serveur (ms)
+  const normal = partie?.avance ? DELAI_AVANCE : DELAI, delai = ms != null ? Math.min(normal, Math.max(1, Math.ceil(ms / 1000 - .3))) : normal;
   let reste = delai; const c = $('chrono'), chiffre = c.querySelector('b');
   c.hidden = false; c.classList.remove('urgent'); chiffre.textContent = reste;
   c.querySelector('i').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: delai * 1000, easing: 'linear', fill: 'forwards' });
@@ -2434,15 +2529,61 @@ function choisirMode(titre) {
   });
 }
 const nomMode = (p) => (p.cartes || p.avance ? L('Mode Avancé', 'Advanced mode') : L('Mode Normal', 'Normal mode'));
+/* La déstabilisation (29 décembre, inspirée des gardiens qui gesticulent sur leur ligne) : trois façons de faire, tirées
+   au hasard : les jambes qui flageolent comme des spaghettis ; il marche jusqu'au point de penalty, face au tireur, et y
+   frotte sa chaussure ; il sautille de gauche à droite sur sa ligne en agitant les bras dans tous les sens. */
+const DESTABS = ['jambes', 'pied', 'sautille'];
+async function animDestab(type = DESTABS[hasard(3)], court = false) {
+  if (court && type === 'pied') type = hasard(2) ? 'jambes' : 'sautille'; // en direct : pas le temps d'aller jusqu'au point
+  if (window.S3?.destab) { await window.S3.destab(type); return; }
+  const g = $('gardien').querySelector('.anim'); if (!g || calme) { await attendre(900); return; }
+  g.classList.add('destab-' + type); await attendre(type === 'pied' ? 2600 : 2200); g.classList.remove('destab-' + type);
+}
+// l'ordi gardien garde ses déstabilisations pour les meilleurs tireurs qui restent (au dernier tir, il ne garde rien) ;
+// en mort subite, il s'en sert tout de suite
+function ordiDestab(p, k) {
+  const reste = destabRestantes(p, 1 - (k % 2), k); if (!reste) return false;
+  if (k >= 10) return true;
+  const n = Math.floor(k / 2), restants = forcesDe(p, k % 2).slice(n, 5).map((x, i) => [prixNote(x) + x.p / 100, i]);
+  restants.sort((a, b) => b[0] - a[0]);
+  return restants.slice(0, reste).some(([, i]) => i === 0);
+}
+// le bouton du gardien (moi) : « Déstabiliser », avant de choisir son plongeon ; o.pris dit s'il l'a touché
+function boutonDestab(p, k, court = false, quandPris = null) {
+  const reste = destabRestantes(p, 1 - (k % 2), k), o = { pris: false, dispo: !!reste, retirer: () => {} };
+  if (!reste) return o;
+  const b = document.createElement('button'); b.className = 'destab';
+  b.innerHTML = `😵 ${L('Déstabiliser', 'Distract')} <small>${L(`${reste} restante${reste > 1 ? 's' : ''}`, `${reste} left`)}</small>`;
+  b.addEventListener('click', (ev) => {
+    ev.stopPropagation(); if (o.pris) return; audio(); vibrer(30);
+    o.pris = true; b.disabled = true; b.classList.add('pris'); b.innerHTML = `😵 ${L('Tu le déstabilises !', 'You distract them!')}`;
+    animDestab(undefined, court); quandPris?.();
+  });
+  $('scene').appendChild(b); o.retirer = () => b.remove();
+  return o;
+}
+// le tireur (moi) est déstabilisé : le gardien gesticule, et on le dit
+async function subirDestab(court = false) {
+  vibrer([20, 30, 20]);
+  await Promise.all([animDestab(undefined, court), annonce(L('😵 IL TE DÉSTABILISE !', '😵 DISTRACTION!'), 'o', court ? 1200 : 1600)]);
+}
+// un tir déjà joué où le tireur a été déstabilisé, qu'on n'a pas vu en direct (tir par tir, en un bloc) : on le montre
+async function revoirDestab(p, k) {
+  if (!p.tirs[k]?.x) return;
+  placerTir(p, k);
+  consigne(L('Le gardien déstabilise le tireur !', 'The keeper distracts the taker!'), '');
+  await Promise.all([animDestab(), annonce(L('😵 DÉSTABILISÉ !', '😵 DISTRACTED!'), 'o', 1400)]);
+}
+// l'ordi simple (mode Avancé) : 5 tireurs à 5 ou 6 (28 crédits), un gardien d'un style au hasard
+const forcesOrdi = () => [{ p: 3, f: 3 }, { p: 4, f: 2 }, { p: 2, f: 4 }, { p: 3, f: 2 }, { p: 2, f: 3 }, STYLES[hasard(3)]];
 async function partieOrdi(club) { // club : un match de carrière (voir plus bas)
   const mode = club ? 'avance' : await choisirMode(L('Contre l\'ordi', 'Against the computer'));
   if (!mode || !(await choisirCompo(true))) { if (club) carriere(); else accueil(); return; }
   const riv = club ? clubJoueur(club.id, club.d) : RIVAUX[hasard(RIVAUX.length)];
-  // mode Avancé (18 décembre) : 5 tirs, gardien à 3 choix, tireurs de 1 à 3 étoiles ; l'ordi simple : cinq ★★ (précis, puissant…)
+  // mode Avancé (29 décembre) : 3 côtés, les notes des joueurs, la déstabilisation
   const av = mode === 'avance';
-  partie = { mode: 'ordi', club: club || null, zones: av ? 5 : 3, avance: av, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), club ? riv : { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [],
-    niveaux: av ? [mesNiveaux(), club ? niveauxClub(club.id, club.d) : ['p', 'f', 'p', 'f', 'p'].map((x) => NIV(2, x))] : null,
-    vedette: [false, false] }; // gardiens : le même niveau pour tous (décision du 18 décembre)
+  partie = { mode: 'ordi', club: club || null, zones: 3, avance: av, notes: av, id: Date.now().toString(36) + hasard(1e6).toString(36), joueurs: [monProfil(), club ? riv : { u: 'ordi', nom: riv.nom, m: riv.m }], moi: 0, tirs: [],
+    forces: av ? [mesForces(), club ? forcesClub(club.id, club.d) : forcesOrdi()] : null };
   ouvrirMatch(club ? L(`Carrière · ${riv.e.n}`, `Career · ${riv.e.n}`) : L(`Contre l'ordi · ${riv.nom}`, `Against the computer · ${riv.nom}`));
   const p = partie; await presenterMatch(p); if (partie !== p) return;
   sifflet();
@@ -2450,20 +2591,23 @@ async function partieOrdi(club) { // club : un match de carrière (voir plus bas
     const k = partie.tirs.length, jeTire = k % 2 === 0;
     placerTir(partie, k);
     // mode Normal : un tiers partout, et le résultat ne dépend que du côté
-    let [nv, gv] = partie.avance ? nivDuTir(partie, k) : [null, false];
-    if (nv && club && CLUBS[club.id][3] === 'sangFroid' && k >= 10 && !jeTire) nv = nv.e === 1 ? NIV(2, 'p') : NIV(3); // sang-froid en mort subite (leurs tireurs)
-    const base = nv ? melange5(nv, gv) : { tir: [1, 1, 1], plongeon: [1, 1, 1] }, m = club ? penchant(partie, k, base) : base;
-    const issueDuTir = (s, d) => (nv ? issue5(s, d, Math.random(), Math.random(), nv, gv) : s !== d ? 'b' : 'a');
+    let [nt, g] = av ? forcesDuTir(partie, k) : [null, null];
+    if (nt && club && CLUBS[club.id][3] === 'sangFroid' && k >= 10 && !jeTire) nt = { p: Math.min(5, nt.p + 2), f: nt.f }; // sang-froid en mort subite (leurs tireurs)
+    const plan = (dest) => { const base = nt ? melangeN(nt, g, dest) : { tir: [1, 1, 1], plongeon: [1, 1, 1] }; return club ? penchant(partie, k, base) : base; };
+    const issueDuTir = (s, d, dest) => (nt ? issueN(s, d, Math.random(), Math.random(), nt, g, dest) : s !== d ? 'b' : 'a');
     if (jeTire) {
-      consigne(L('À toi de tirer', 'Your kick'), L('Touche la cage là où tu veux tirer, vite !', 'Tap the goal where you want to shoot, quick!'));
-      const s = await choisirZone(zonesTir(partie)); if (!partie) return;
-      const d = auPoids(m.plongeon);
-      partie.tirs.push({ s, d, p: pointChoisi, r: issueDuTir(s, d) });
+      const dest = nt ? ordiDestab(partie, k) : false;
+      if (dest) { consigne(L('Le gardien te déstabilise !', 'The keeper is distracting you!'), ''); await subirDestab(); if (partie !== p) return; }
+      consigne(L('À toi de tirer', 'Your kick'), dest ? L('Tu es déstabilisé : ta précision baisse sur ce tir. Touche la cage, vite !', 'You are distracted: your accuracy drops for this kick. Tap the goal, quick!') : L('Touche la cage là où tu veux tirer, vite !', 'Tap the goal where you want to shoot, quick!'));
+      const s = await choisirZone(zonesTir(partie)); if (partie !== p) return;
+      const d = auPoids(plan(dest).plongeon);
+      partie.tirs.push({ s, d, p: pointChoisi, r: issueDuTir(s, d, dest), ...(dest ? { x: true } : {}) });
     } else {
-      consigne(L(`${partie.joueurs[1].nom} va tirer`, `${partie.joueurs[1].nom} is about to shoot`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
-      const d = await choisirZone(zonesPlongeon(partie)); if (!partie) return;
-      const s = auPoids(m.tir);
-      partie.tirs.push({ s, d, r: issueDuTir(s, d) });
+      const bt = nt ? boutonDestab(partie, k) : null;
+      consigne(L(`${partie.joueurs[1].nom} va tirer`, `${partie.joueurs[1].nom} is about to shoot`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.') + (nt && destabRestantes(partie, 0, k) ? ' ' + L('Tu peux d\'abord le déstabiliser (😵).', 'You can distract them first (😵).') : ''));
+      const d = await choisirZone(zonesPlongeon(partie)); bt?.retirer(); if (partie !== p) return;
+      const dest = !!bt?.pris, s = auPoids(plan(dest).tir);
+      partie.tirs.push({ s, d, r: issueDuTir(s, d, dest), ...(dest ? { x: true } : {}) });
     }
     consigne(''); await jouerTir(k); if (!partie) return;
     await messageMortSubite();
@@ -2513,7 +2657,10 @@ const CLUBS = [ // [nom, surnom, surnom anglais, habitude, division de départ, 
   ['Royal Couronne-Haute', 'les Rois', 'the Kings', 'aucune', 1, 'Point fort : aucun point faible.', 'Strength: no weak spot.'],
 ];
 const MOI_C = -1; // mon équipe, dans les divisions
-const BUDGETS = [12, 10, 8, 6]; // étoiles des 5 tireurs (1 à 3 chacun), de la 1re à la 4e division (moi : 10 crédits)
+const BUDGETS = [12, 10, 8, 6]; // (anciennes étoiles, gardées pour les anciens duels)
+const BUDGETS_N = [35, 30, 25, 20]; // crédits des 5 tireurs, de la 1re à la 4e division (29 décembre ; mon équipe aussi depuis le 30)
+// chaque club a un budget un peu à lui autour de celui de sa division (de −3 à +3), pour avoir des forts et des faibles
+const ecartClub = (id) => (graine('budget' + id + CLUBS[id][0]) % 7) - 3;
 const FORCE = [.35, .45, .55, .8]; // poids de l'habitude dans les choix de l'ordi, de la 1re à la 4e division
 const divNom = (d) => L(`${d + 1}${d ? 'e' : 're'} division`, `Division ${d + 1}`);
 const surnomClub = (id) => L(CLUBS[id][1], CLUBS[id][2]);
@@ -2532,6 +2679,16 @@ function cartesClub(id, d) {
   const t = et.slice(0, 5).map((n) => { const c = carteNiveau(n); return h === 'tLuc' ? c.map((v, i) => (i < 2 ? Math.min(20, v + 2) : i < 4 ? v - 3 : v)) : c; });
   return [...t, h === 'gVedette' ? [17, 17, 17, 17] : GARDIEN_MOYEN];
 }
+/* Les forces d'un club (29 décembre) : les notes de ses 5 tireurs, selon sa division ; ils alternent plutôt précis et plutôt
+   puissant, sauf « des tireurs très précis » (tLuc) ; « des tireurs vedettes » : les notes se concentrent sur les premiers.
+   Son gardien a un style tiré de son numéro (le gardien « impossible à lire », gVedette : le mur), et des points selon la
+   division (30 décembre). */
+function forcesClub(id, d) {
+  const h = CLUBS[id][3], B = BUDGETS_N[d] + ecartClub(id), n = [0, 1, 2, 3, 4].map((i) => Math.floor(B / 5) + (i < B % 5 ? 1 : 0));
+  if (h === 'tVedettes') [[0, 4, 3], [1, 3, 2]].forEach(([i, j, x]) => { const m = Math.min(x, 10 - n[i], n[j] - 2); n[i] += m; n[j] -= m; });
+  const t = n.map((v, i) => { const pr = h === 'tLuc' ? v - 1 : i % 2 === 0 ? Math.ceil(v / 2) : Math.floor(v / 2), p = BORNE(pr, Math.max(1, v - 5), Math.min(5, v - 1)); return { p, f: v - p }; });
+  return [...t, gardienDiv(STYLES[h === 'gVedette' ? 0 : graine('style' + id) % 3], d)];
+}
 // les niveaux des 5 tireurs d'un club (nouveau mode Avancé, 18 décembre) : ses étoiles ; les ★★ alternent précis et
 // puissant, sauf « des tireurs très précis » (tLuc) : tous précis
 const niveauxClub = (id, d) => etoilesClub(id, d).slice(0, 5).map((e, i) => NIV(e, CLUBS[id][3] === 'tLuc' || i % 2 === 0 ? 'p' : 'f'));
@@ -2544,9 +2701,9 @@ function maillotClub(id) {
 // l'équipe de l'ordi pour un match : effectif tiré de son numéro, étoiles selon sa division
 function clubJoueur(id, d) {
   const c = CLUBS[id], u = 'club' + id, nom = texteSur((c[7] || (EN ? c[2] : c[1]).replace(/^(les|the) /i, '')).toUpperCase(), 12), m = maillotClub(id);
-  const e = equipeParDefaut({ u, nom, m }), et = etoilesClub(id, d);
+  const e = equipeParDefaut({ u, nom, m }), f = forcesClub(id, d);
   e.n = c[0]; e.j.forEach((x, i) => { x[0] = ''; x[8] = i; }); e.o = [0, 1, 2, 3, 4];
-  [0, 1, 2, 3, 4].forEach((i) => { e.j[i][7] = et[i]; }); e.j[5][7] = 3;
+  [0, 1, 2, 3, 4].forEach((i) => { e.j[i][7] = prixNote(f[i]); }); e.j[5][7] = 3;
   return { u, nom, m, e, coequipier: true }; // aucun nom au dos : seulement les numéros
 }
 /* Les choix de l'ordi en carrière : le mélange optimal, tiré vers l'habitude de l'équipe (plus ou moins selon la division).
@@ -2588,16 +2745,38 @@ function penchant3(p, k, m) {
   return { tir, plongeon };
 }
 // un match simulé entre deux équipes de l'ordi : renvoie les buts [a, b]
-function simulerMatch(a, b, d) {
-  const p = { niveaux: [niveauxClub(a, d), niveauxClub(b, d)], vedette: [false, false] }, tirs = [];
-  while (!bilan(tirs).fini) {
-    const [nv, gv] = nivDuTir(p, tirs.length), m = melange5(nv, gv);
+function simulerMatch(a, b, d, db = d) { // (db : la division de b, s'il n'est pas dans celle de a : la coupe)
+  const p = { avance: true, notes: true, forces: [forcesClub(a, d), forcesClub(b, db)], tirs: [] };
+  while (!bilan(p.tirs).fini) {
+    const k = p.tirs.length, [nt, g] = forcesDuTir(p, k), dest = ordiDestab(p, k), m = melangeN(nt, g, dest);
     const s = auPoids(m.tir), dd = auPoids(m.plongeon);
-    tirs.push({ s, d: dd, r: issue5(s, dd, Math.random(), Math.random(), nv, gv) });
+    p.tirs.push({ s, d: dd, r: issueN(s, dd, Math.random(), Math.random(), nt, g, dest), ...(dest ? { x: true } : {}) });
   }
-  return bilan(tirs).buts;
+  return bilan(p.tirs).buts;
 }
-const resultatDe = (a, b, d) => { const [ba, bb] = simulerMatch(a, b, d); return { a, b, ba, bb }; };
+const resultatDe = (a, b, d, db = d) => { const [ba, bb] = simulerMatch(a, b, d, db); return { a, b, ba, bb }; };
+/* La coupe (30 décembre, nom provisoire) : les 32 équipes des 4 divisions, à élimination directe, tirées au sort à chaque
+   saison ; 5 tours joués entre les journées du championnat (après les journées 1, 2, 4, 5 et 7). Un petit peut battre un
+   gros, mais moins souvent (le gardien suit aussi la division). */
+const COUPE_QUAND = [1, 2, 4, 5, 7];
+const divDe = (id) => car.divs.findIndex((l) => l.includes(id));
+const tourCoupeNom = (r) => [L('16es de finale', 'Round of 32'), L('8es de finale', 'Round of 16'), L('Quarts de finale', 'Quarter-finals'), L('Demi-finales', 'Semi-finals'), L('Finale', 'Final')][r];
+function nouvelleCoupe() {
+  const t = car.divs.flat().sort(() => Math.random() - .5), paires = [];
+  for (let i = 0; i < t.length; i += 2) paires.push([t[i], t[i + 1]]);
+  return { r: 0, tours: [paires], res: [[]], vainq: null };
+}
+const coupeDue = () => car.coupe && car.coupe.vainq === null && car.etat === 'saison' && car.tour >= COUPE_QUAND[car.coupe.r];
+const maPaireCoupe = () => { const c = car.coupe; return c && c.vainq === null ? c.tours[c.r].find((x) => x.includes(MOI_C)) : null; };
+// le tour de coupe en cours se finit (mon match déjà joué, ou je suis éliminé) : les autres matchs, puis le tour suivant
+function finirTourCoupe() {
+  const c = car.coupe, res = c.res[c.r];
+  for (const x of c.tours[c.r]) if (!res.some((r) => r.a === x[0] && r.b === x[1])) res.push(resultatDe(x[0], x[1], divDe(x[0]), divDe(x[1])));
+  const g = c.tours[c.r].map((x) => gagnantDe(res.find((r) => r.a === x[0] && r.b === x[1])));
+  if (g.length === 1) { c.vainq = g[0]; if (g[0] === MOI_C) { car.tro.lc = (car.tro.lc || 0) + 1; car.lcGagnee = true; } return; }
+  const paires = []; for (let i = 0; i < g.length; i += 2) paires.push([g[i], g[i + 1]]);
+  c.tours.push(paires); c.res.push([]); c.r++;
+}
 // le calendrier d'une saison (8 équipes, 7 journées, méthode du cercle)
 function calendrier(ids) {
   const t = [...ids].sort(() => Math.random() - .5), tours = [];
@@ -2619,16 +2798,37 @@ function classement(ids, res) {
 }
 let car = lire('carriere', null);
 if (car && !car.ids) car.ids = [...car.divs[car.d]];
+// l'équipe de départ de la carrière : 5 tireurs pour 19 crédits (de quoi en recruter un un peu meilleur), Morel dans les buts
+function equipeCarriere() {
+  const champ = ['haddad', 'mori', 'belkir', 'lapin', 'petric', 'bidault', 'marchi'], places = [0, 1, 2, 3, 4, 6, 7], j = [];
+  places.forEach((q, i) => { j[q] = recrue(typeDe(champ[i]), q); });
+  j[5] = recrue(typeDe('morel'), 5);
+  return effectifSur({ n: (horsCarriere || moi.e)?.n || '', j, o: [0, 1, 2, 3, 4] }, moi);
+}
+function entrerCarriere() {
+  if (horsCarriere || !car) return;
+  if (!car.e) { car.e = equipeCarriere(); ecrire('carriere', car); }
+  horsCarriere = moi.e || effectifSur(equipeParDefaut(moi), moi);
+  moi = { ...moi, e: effectifSur({ ...car.e, n: horsCarriere.n }, moi) || equipeCarriere() };
+}
+function sortirCarriere() {
+  if (!horsCarriere) return;
+  car.e = moi.e; ecrire('carriere', car);
+  moi = { ...moi, e: horsCarriere }; horsCarriere = null;
+}
 function nouvelleCarriere() {
   const divs = [1, 2, 3, 4].map((n) => CLUBS.map((c, i) => (c[4] === n ? i : null)).filter((i) => i !== null));
   divs[3].push(MOI_C);
-  car = { v: 1, saison: 1, divs, tro: { champion: 0, coupe: 0, montee: 0, po: 0 }, hist: [], joues: [] };
+  const e = horsCarriere ? null : equipeCarriere(); // (déjà dans la carrière : l'équipe repart de zéro aussi)
+  car = { v: 1, saison: 1, divs, tro: { champion: 0, coupe: 0, montee: 0, po: 0, lc: 0 }, hist: [], joues: [], e };
+  if (horsCarriere) { moi = { ...moi, e: equipeCarriere() }; car.e = moi.e; }
   nouvelleSaison();
 }
 const maDiv = () => car.divs.findIndex((l) => l.includes(MOI_C));
 function nouvelleSaison() {
   const d = maDiv();
-  Object.assign(car, { d, ids: [...car.divs[d]], tours: calendrier(car.divs[d]), tour: 0, res: [], po: null, etat: 'saison', evt: null });
+  Object.assign(car, { d, ids: [...car.divs[d]], tours: calendrier(car.divs[d]), tour: 0, res: [], po: null, etat: 'saison', evt: null, lcGagnee: false });
+  car.coupe = nouvelleCoupe();
   ecrire('carriere', car);
 }
 // playoffs : les places 2 à 5 (en 1re division, 1 à 4, pour la Coupe des Étoiles)
@@ -2640,6 +2840,7 @@ const gagnantDe = (r) => (r.ba > r.bb ? r.a : r.b);
 // le prochain match à jouer (ou null) : { adv, quoi, paire }
 function prochainMatch() {
   if (!car) return null;
+  if (coupeDue()) { const paire = maPaireCoupe(); if (paire) return { adv: paire[0] === MOI_C ? paire[1] : paire[0], quoi: 'coupe', paire, r: car.coupe.r }; }
   if (car.etat === 'saison') { const paire = car.tours[car.tour].find((x) => x.includes(MOI_C)); return { adv: paire[0] === MOI_C ? paire[1] : paire[0], quoi: 'j', paire }; }
   if (car.etat === 'po') {
     const po = car.po;
@@ -2651,6 +2852,7 @@ function prochainMatch() {
 // fait avancer la saison tant que je n'ai pas de match à jouer
 function avancer() {
   for (;;) {
+    if (coupeDue()) { if (maPaireCoupe()) return; finirTourCoupe(); continue; } // (je suis éliminé : la coupe continue sans moi)
     if (car.etat === 'saison') {
       if (car.tour < 7) return;
       car.etat = 'po'; car.po = playoffs(classement(car.ids, car.res).map((x) => x.id), car.d); continue;
@@ -2689,7 +2891,7 @@ function finirSaison() {
     : monte[d][0] === MOI_C ? 'montee' : monte[d][1] === MOI_C ? 'po' : nd > d ? 'descente' : d < 3 ? 'maintien' : 'rien';
   if (evt === 'champion' || evt === 'coupe' || evt === 'montee' || evt === 'po') car.tro[evt]++;
   if (evt === 'champion' && coupe === MOI_C) car.tro.coupe++;
-  car.hist.unshift({ s: car.saison, d, r: monRang, evt });
+  car.hist.unshift({ s: car.saison, d, r: monRang, evt, ...(car.lcGagnee ? { lc: 1 } : {}) });
   car.etat = 'bilan'; car.evt = evt; car.nd = nd;
 }
 // titres validés le 17 décembre ([E] : mon équipe ; [D] : la nouvelle division)
@@ -2722,39 +2924,57 @@ function matchCarriere(p) {
     car.res.push(r);
     for (const x of car.tours[car.tour]) if (!x.includes(MOI_C)) car.res.push(resultatDe(x[0], x[1], car.d));
     car.tour++;
+  } else if (pm.quoi === 'coupe') {
+    car.coupe.res[car.coupe.r].push(r); const finale = car.coupe.r === 4; finirTourCoupe();
+    if (finale && car.coupe.vainq === MOI_C) { p.uneSpeciale = L('[E] REMPORTE LA COUPE !', '[E] WIN THE CUP!').replace('[E]', nomEquipe(moi).toUpperCase()); p.evtCarriere = L('🏆 Vainqueur de La coupe !', '🏆 Cup winners!'); }
   } else if (pm.quoi === 'demi') car.po.rd[car.po.demi.indexOf(pm.paire)] = r;
   else car.po.rf = r;
   avancer();
-  if (car.etat === 'bilan') { p.uneSpeciale = titreEvenement(car.evt, car.nd); p.evtCarriere = texteEvenement(car.evt, car.nd); }
+  if (car.etat === 'bilan') { p.uneSpeciale = p.uneSpeciale || titreEvenement(car.evt, car.nd); p.evtCarriere = [p.evtCarriere, texteEvenement(car.evt, car.nd)].filter(Boolean).join(' '); }
   ecrire('carriere', car);
 }
 async function partieCarriere() {
   const pm = prochainMatch(); if (!pm) { carriere(); return; }
-  await partieOrdi({ id: pm.adv, d: car.d, quoi: pm.quoi, tour: car.tour });
+  await partieOrdi({ id: pm.adv, d: pm.quoi === 'coupe' ? divDe(pm.adv) : car.d, quoi: pm.quoi, tour: pm.quoi === 'coupe' ? pm.r : car.tour });
 }
 function resumeCarriere() {
   if (!car) return L('4 divisions, montées et descentes : vise le titre', '4 divisions, promotion and relegation: go for the title');
   const r = classement(car.ids, car.res).findIndex((x) => x.id === MOI_C) + 1;
   return L(`Saison ${car.saison} · ${divNom(car.d)} · ${r}${r === 1 ? 'er' : 'e'}`, `Season ${car.saison} · ${divNom(car.d)} · ${['1st', '2nd', '3rd'][r - 1] || r + 'th'}`);
 }
-const quoiNom = (q, tour) => (q === 'j' ? L(`Journée ${tour + 1} sur 7`, `Matchday ${tour + 1} of 7`) : q === 'demi' ? L('Demi-finale des playoffs', 'Playoff semi-final') : L('Finale des playoffs', 'Playoff final'));
+const quoiNom = (q, tour) => (q === 'coupe' ? `${L('La coupe', 'The Cup')} · ${tourCoupeNom(tour)}` : q === 'j' ? L(`Journée ${tour + 1} sur 7`, `Matchday ${tour + 1} of 7`) : q === 'demi' ? L('Demi-finale des playoffs', 'Playoff semi-final') : L('Finale des playoffs', 'Playoff final'));
 function carriere() {
   partie = null;
   if (!car) nouvelleCarriere();
+  entrerCarriere();
   montrer('carriere');
   const d = car.d, cl = classement(car.ids, car.res), pm = prochainMatch();
-  const etoiles = (id) => { const e = etoilesClub(id, d); return `${'★'.repeat(Math.round(e.slice(0, 5).reduce((a, b) => a + b, 0) / 5))}`; };
+  const etoiles = (id) => { const f = forcesClub(id, divDe(id)); return L(`note moyenne ${(f.slice(0, 5).reduce((a, n) => a + prixNote(n), 0) / 5).toFixed(1).replace('.', ',')}`, `average rating ${(f.slice(0, 5).reduce((a, n) => a + prixNote(n), 0) / 5).toFixed(1)}`); };
   const nomCourt = (id) => echap(id === MOI_C ? nomEquipe(moi) : CLUBS[id][0]);
   let h = `<div class="c-tete"><b>${L(`Saison ${car.saison}`, `Season ${car.saison}`)} · ${divNom(d)}</b><small>${car.etat === 'saison' ? quoiNom('j', car.tour) : car.etat === 'po' ? L('Playoffs', 'Playoffs') : L('Saison terminée', 'Season over')}</small></div>`;
   if (car.etat === 'bilan') {
-    h += `<div class="c-carte c-bilan"><p>${texteEvenement(car.evt, car.nd)}</p><button id="c-suivante">${L('Saison suivante ▸', 'Next season ▸')}</button></div>`;
+    const nb = BUDGETS_N[car.nd], cout = etoilesAlignees(moi.e);
+    const budget = car.nd < car.d ? L(`💰 Ton budget passe à ${nb} crédits : renforce ton équipe avec des transferts.`, `💰 Your budget goes up to ${nb} credits: strengthen your team with transfers.`)
+      : car.nd > car.d ? L(`💰 Ton budget redescend à ${nb} crédits.${cout > nb ? ` Ton équipe en coûte ${cout} : il faudra des transferts.` : ''}`, `💰 Your budget goes down to ${nb} credits.${cout > nb ? ` Your team costs ${cout}: you will need transfers.` : ''}`) : '';
+    h += `<div class="c-carte c-bilan"><p>${texteEvenement(car.evt, car.nd)}</p>${car.lcGagnee ? `<p>${L('🏆 Et vainqueur de La coupe !', '🏆 And Cup winners!')}</p>` : ''}${budget ? `<p>${budget}</p>` : ''}<button id="c-suivante">${L('Saison suivante ▸', 'Next season ▸')}</button></div>`;
   } else if (pm) {
-    const c = CLUBS[pm.adv], ra = cl.findIndex((x) => x.id === pm.adv) + 1, sur = surnomClub(pm.adv);
-    h += `<div class="c-carte c-match"><h3>${pm.quoi === 'j' ? L('Prochain match', 'Next match') : quoiNom(pm.quoi)}</h3>
-      <div class="c-adv">${svgMaillot(maillotClub(pm.adv), { dos: true, nom: '' })}<div><b>${echap(c[0])}</b><small>${sur ? echap(sur) + ' · ' : ''}${ra}${L(ra === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][ra - 1] || 'th')} · <span class="niv">${etoiles(pm.adv)}</span></small></div></div>
-      <p class="c-rapport">🔎 <b>${L('Rapport', 'Scouting report')}${L(' : ', ': ')}</b>${echap(L(c[5], c[6]))}${d === 0 ? ' ' + L('Ils retiennent tes zones pendant le match.', 'They remember your spots during the match.') : ''}</p>
+    const c = CLUBS[pm.adv], ra = cl.findIndex((x) => x.id === pm.adv) + 1, sur = surnomClub(pm.adv), da = divDe(pm.adv);
+    const place = pm.quoi === 'coupe' ? divNom(da) : `${ra}${L(ra === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][ra - 1] || 'th')}`;
+    h += `<div class="c-carte c-match"><h3>${pm.quoi === 'j' ? L('Prochain match', 'Next match') : quoiNom(pm.quoi, pm.r)}</h3>
+      <div class="c-adv">${svgMaillot(maillotClub(pm.adv), { dos: true, nom: '' })}<div><b>${echap(c[0])}</b><small>${sur ? echap(sur) + ' · ' : ''}${place} · <span class="niv">${etoiles(pm.adv)}</span></small></div></div>
+      <p class="c-rapport">🔎 <b>${L('Rapport', 'Scouting report')}${L(' : ', ': ')}</b>${echap(L(c[5], c[6]))}${da === 0 ? ' ' + L('Ils retiennent tes zones pendant le match.', 'They remember your spots during the match.') : ''}</p>
       <button id="c-jouer">${L('Jouer le match ▸', 'Play the match ▸')}</button></div>`;
   }
+  if (car.coupe) {
+    const cp = car.coupe, sorti = cp.vainq === null ? !cp.tours[cp.r].some((x) => x.includes(MOI_C)) : cp.vainq !== MOI_C;
+    const miens = cp.res.flat().filter((r) => r.a === MOI_C || r.b === MOI_C);
+    const etat = cp.vainq !== null ? (cp.vainq === MOI_C ? L('🏆 Tu as gagné La coupe !', '🏆 You won the Cup!') : L(`Vainqueur : ${nomCourt(cp.vainq)}`, `Winner: ${nomCourt(cp.vainq)}`))
+      : sorti ? L(`Éliminé · en cours : ${tourCoupeNom(cp.r)}`, `Knocked out · now: ${tourCoupeNom(cp.r)}`)
+        : L(`Qualifié pour les ${tourCoupeNom(cp.r).toLowerCase()} (après la journée ${COUPE_QUAND[cp.r]})`, `Through to the ${tourCoupeNom(cp.r).toLowerCase()} (after matchday ${COUPE_QUAND[cp.r]})`);
+    h += `<div class="c-carte"><h3>🏆 ${L('La coupe', 'The Cup')}</h3><p class="c-po">${etat}${miens.map((r) => { const je = r.a === MOI_C, g = je ? r.ba > r.bb : r.bb > r.ba, op = je ? r.b : r.a; return `<br><span class="${g ? 'gagne' : 'perdu'}">${g ? L('V', 'W') : L('D', 'L')}</span> ${nomCourt(r.a)} <b>${r.ba} – ${r.bb}</b> ${nomCourt(r.b)} <small class="doux">(${divNom(divDe(op))})</small>`; }).join('')}</p></div>`;
+  }
+  { const cout = etoilesAlignees(moi.e), nb = BUDGETS_N[d];
+    h += `<div class="c-carte"><h3>${L('Mon équipe de carrière', 'My career team')}</h3><p class="c-po">${L(`Crédits des 5 tireurs : <b>${cout} / ${nb}</b> (${divNom(d)}) · gardien : ${7 - d} points`, `Credits of the 5 takers: <b>${cout} / ${nb}</b> (${divNom(d)}) · keeper: ${7 - d} points`)}${cout > nb ? `<br><span class="co-msg">${L('Trop cher pour ta division : fais des transferts.', 'Too expensive for your division: make transfers.')}</span>` : ''}</p><button class="second" id="c-equipe">🔄 ${L('Transferts', 'Transfers')}</button></div>`; }
   const zone = (i) => (d > 0 && i === 0 ? 'monte' : (d > 0 ? i >= 1 && i <= 4 : i <= 3) ? 'po' : d < 3 && i >= 6 ? 'descend' : '');
   h += `<div class="c-carte"><h3>${L('Classement', 'Table')}</h3><table class="c-table"><tr><th></th><th>${L('Équipe', 'Team')}</th><th>${L('J', 'P')}</th><th>${L('V', 'W')}</th><th>${L('Diff.', 'GD')}</th><th>Pts</th></tr>
     ${cl.map((x, i) => `<tr class="${zone(i)}${x.id === MOI_C ? ' moi' : ''}"><td>${i + 1}</td><td>${nomCourt(x.id)}</td><td>${x.j}</td><td>${x.v}</td><td>${x.diff > 0 ? '+' : ''}${x.diff}</td><td><b>${x.pts}</b></td></tr>`).join('')}</table>
@@ -2767,17 +2987,18 @@ function carriere() {
   }
   if (mes.length) h += `<div class="c-carte"><h3>${L('Mes matchs', 'My matches')}</h3><p class="c-po">${mes.map((r) => { const je = r.a === MOI_C, g = je ? r.ba > r.bb : r.bb > r.ba; return `<span class="${g ? 'gagne' : 'perdu'}">${g ? L('V', 'W') : L('D', 'L')}</span> ${nomCourt(r.a)} <b>${r.ba} – ${r.bb}</b> ${nomCourt(r.b)}`; }).join('<br>')}</p></div>`;
   h += `<div class="c-carte"><h3>${L('Trophées', 'Trophies')}</h3>${trophees()}
-    ${car.hist.length ? `<p class="c-po">${car.hist.slice(0, 10).map((x) => `${L('Saison', 'Season')} ${x.s} · ${divNom(x.d)} · ${x.r}${L(x.r === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][x.r - 1] || 'th')}${x.evt !== 'rien' ? ' · ' + { montee: '⬆️', po: '⬆️', descente: '⬇️', maintien: '=', champion: '🏆', coupe: '🏆' }[x.evt] : ''}`).join('<br>')}</p>` : ''}</div>
+    ${car.hist.length ? `<p class="c-po">${car.hist.slice(0, 10).map((x) => `${L('Saison', 'Season')} ${x.s} · ${divNom(x.d)} · ${x.r}${L(x.r === 1 ? 'er' : 'e', ['st', 'nd', 'rd'][x.r - 1] || 'th')}${x.evt !== 'rien' ? ' · ' + { montee: '⬆️', po: '⬆️', descente: '⬇️', maintien: '=', champion: '🏆', coupe: '🏆' }[x.evt] : ''}${x.lc ? ' · 🏆 ' + L('La coupe', 'the Cup') : ''}`).join('<br>')}</p>` : ''}</div>
     <button class="second" id="c-zero">${L('Recommencer une carrière', 'Start a new career')}</button>`;
   $('c-corps').innerHTML = h;
   $('c-jouer')?.addEventListener('click', () => { audio(); partieCarriere(); });
+  $('c-equipe')?.addEventListener('click', () => { audio(); composerEquipe(true); });
   $('c-suivante')?.addEventListener('click', () => { audio(); car.saison++; nouvelleSaison(); carriere(); });
   $('c-zero').addEventListener('click', () => { if (confirm(L('Recommencer ta carrière en 4e division ? Ta carrière actuelle sera effacée.', 'Start your career again in Division 4? Your current career will be erased.'))) { nouvelleCarriere(); carriere(); } });
 }
 function trophees() {
   const t = car?.tro || { champion: 0, coupe: 0, montee: 0, po: 0 };
   const tuile = (i, n, txt) => `<div class="stat${n ? ' or' : ''}"><b>${i} ${n}</b><span>${txt}</span></div>`;
-  return `<div class="stats">${tuile('🏆', t.champion, L('titres de champion', 'league titles'))}${tuile('⭐', t.coupe, L('Coupes des Étoiles', 'Star Cups'))}${tuile('⬆️', t.montee + t.po, L('montées', 'promotions'))}</div>`;
+  return `<div class="stats">${tuile('🏆', t.champion, L('titres de champion', 'league titles'))}${tuile('⭐', t.coupe, L('Coupes des Étoiles', 'Star Cups'))}${tuile('🥇', t.lc || 0, L('La coupe', 'Cups'))}${tuile('⬆️', t.montee + t.po, L('montées', 'promotions'))}</div>`;
 }
 
 /* ---------- Fiches de match (16 décembre, demande du porteur du projet, sur le modèle de HandSlam) ----------
@@ -2816,7 +3037,7 @@ function lignesFace(p) {
    échanger. Les étoiles des 6 joueurs alignés (gardien compris) ne dépassent pas 18. Répond true si on valide. */
 function choisirCompo(avantMatch) {
   return new Promise((fini) => {
-    if (!moi.e) { moi = { ...moi, e: effectifSur(equipeParDefaut(moi), moi) }; ecrire('moi', moi); }
+    if (!moi.e) { moi = { ...moi, e: effectifSur(equipeParDefaut(moi), moi) }; ecrireMoi(); }
     const el = $('fiche'), chez = el.parentNode, e = moi.e, P = [...e.o, ...banc(e)];
     document.body.appendChild(el); // l'écran du match n'est pas encore ouvert
     let pris = null, msg = '';
@@ -2825,7 +3046,7 @@ function choisirCompo(avantMatch) {
       const [t, b] = n === 5 ? [stats.subis, stats.arrets] : stats.j[n];
       return `<div class="draft-l"><button class="fi-tir${n === 5 ? ' gk' : ''}${pris === k ? ' pris' : ''}"${n === 5 ? ' disabled' : ` data-k="${k}"`}>
         <span class="no">${n === 5 ? '🧤' : k < 5 ? k + 1 : '–'}</span>${svgMaillot(q.m, { dos: true, nom: '' }).replace('<svg', '<svg class="co-mai"')}
-        <span class="q"><b>${echap(nom)}</b><i>${n === 5 ? '' : '★'.repeat(e.j[n][7])}</i></span>
+        <span class="q"><b>${echap(nom)}</b><i>${n === 5 ? STYLE_NOMS()[styleDe(gardienDe(e.j[5]))] + (horsCarriere ? ` · ${L(`${7 - car.d} pts`, `${7 - car.d} pts`)}` : '') : `${e.j[n][7]}<small>/10</small>`}</i></span>
         <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></button>${boutonCarte({ ...ficheJoueur(e, n, q.m), nom })}</div>`;
     };
     const dessiner = () => {
@@ -2833,13 +3054,19 @@ function choisirCompo(avantMatch) {
       el.innerHTML = `<div class="compo"><div class="fi-ban"><b>${L('Ma compo', 'My line-up')}</b><small>${pris === null ? L('Touche deux joueurs pour les échanger · 🃏 : sa carte', 'Tap two players to swap them · 🃏: their card') : L('Touche le joueur à mettre à sa place', 'Tap the player to put in their place')}</small></div>
         <h4>${L('Les tireurs, dans l\'ordre de passage', 'The takers, in kick order')}</h4>${P.slice(0, 5).map((n, k) => ligne(n, k)).join('')}
         <h4>${L('Le gardien', 'The keeper')}</h4>${ligne(5)}
-        <p class="co-budget">${L('Étoiles des 5 tireurs', 'Stars of the 5 takers')} : <b>${total} / ${BUDGET}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
-        <div class="fi-bas">${avantMatch ? `<button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button>` : ''}<button data-f="ok">${avantMatch ? L('C\'est parti ▸', 'Let\'s go ▸') : L('Valider', 'Done')}</button></div></div>`;
+        <p class="co-budget">${L('Crédits des 5 tireurs', 'Credits of the 5 takers')} : <b>${total} / ${budgetActuel()}</b>${msg ? `<br><span class="co-msg">${msg}</span>` : ''}</p>
+        <div class="fi-bas">${avantMatch ? `<button class="second" data-f="annuler">◂ ${L('Annuler', 'Cancel')}</button>` : ''}${total > budgetActuel() ? `<button class="second" data-f="transferts">🔄 ${L('Transferts', 'Transfers')}</button>` : ''}<button data-f="ok">${avantMatch ? L('C\'est parti ▸', 'Let\'s go ▸') : L('Valider', 'Done')}</button></div></div>`;
     };
     el.onclick = (ev) => {
       const b = ev.target.closest('button'); if (!b || b.disabled) return; audio();
+      if (b.dataset.f === 'ok' && avantMatch && etoilesAlignees(e, P.slice(0, 5)) > budgetActuel()) { // notes d'avant le 29 décembre : trop cher
+        msg = horsCarriere ? L(`En ${divNom(car.d)}, tu as ${budgetActuel()} crédits : ton équipe en coûte ${etoilesAlignees(e, P.slice(0, 5))}. Fais un transfert pour jouer.`, `In ${divNom(car.d)}, you have ${budgetActuel()} credits: your team costs ${etoilesAlignees(e, P.slice(0, 5))}. Make a transfer to play.`)
+          : L(`Ton équipe coûte ${etoilesAlignees(e, P.slice(0, 5))} crédits, ${budgetActuel()} au plus : les notes des joueurs ont changé. Fais un transfert pour jouer.`, `Your team costs ${etoilesAlignees(e, P.slice(0, 5))} credits, ${budgetActuel()} at most: player ratings have changed. Make a transfer to play.`);
+        dessiner(); return;
+      }
       if (b.dataset.f) {
-        if (b.dataset.f === 'ok') { moi = { ...moi, e: { ...e, o: P.slice(0, 5) } }; ecrire('moi', moi); }
+        if (b.dataset.f === 'ok') { moi = { ...moi, e: { ...e, o: P.slice(0, 5) } }; ecrireMoi(); }
+        if (b.dataset.f === 'transferts') { el.hidden = true; el.innerHTML = ''; el.onclick = null; chez.appendChild(el); fini(false); setTimeout(() => composerEquipe(true)); return; }
         el.hidden = true; el.innerHTML = ''; el.onclick = null; chez.appendChild(el); fini(b.dataset.f === 'ok'); return;
       }
       const k = Number(b.dataset.k); msg = '';
@@ -2847,7 +3074,7 @@ function choisirCompo(avantMatch) {
       else {
         const Q = [...P]; [Q[pris], Q[k]] = [Q[k], Q[pris]];
         const t = etoilesAlignees(e, Q.slice(0, 5));
-        if (t > BUDGET) msg = L(`Pas possible : ${t} étoiles pour ${BUDGET} au plus. Aligne un joueur moins fort.`, `Not possible: ${t} stars, ${BUDGET} at most. Pick a weaker player.`); else P.splice(0, P.length, ...Q);
+        if (t > budgetActuel() && etoilesAlignees(e, P.slice(0, 5)) <= budgetActuel()) msg = L(`Pas possible : ${t} crédits pour ${budgetActuel()} au plus. Aligne un joueur moins fort.`, `Not possible: ${t} credits, ${budgetActuel()} at most. Pick a weaker player.`); else P.splice(0, P.length, ...Q);
         pris = null;
       }
       dessiner();
@@ -2856,11 +3083,11 @@ function choisirCompo(avantMatch) {
     dessiner(); el.hidden = false; el.scrollTop = 0;
   });
 }
-function presenterMatch(p) {
+function presenterMatch(p, secondes = null) {
   return new Promise((fini) => {
     const el = $('fiche'), cotes = [p.moi, 1 - p.moi], js = cotes.map((i) => p.joueurs[i]), sts = cotes.map((i) => statsDe(p, i));
     const coul = js.map((j) => couleurEquipe(maillotSur(j.m))), f = stats.adv[cleAdversaire(p)] || [0, 0];
-    const bandeau = p.club ? [L('Carrière', 'Career'), `${divNom(p.club.d)} · ${quoiNom(p.club.quoi, p.club.tour)}`] : p.mode === 'ordi' ? [L('Contre l\'ordi', 'Against the computer'), `${nomMode(p)} · ${L('5 tirs chacun, puis mort subite', '5 kicks each, then sudden death')}`]
+    const bandeau = p.club ? [L('Carrière', 'Career'), p.club.quoi === 'coupe' ? quoiNom('coupe', p.club.tour) : `${divNom(p.club.d)} · ${quoiNom(p.club.quoi, p.club.tour)}`] : p.mode === 'ordi' ? [L('Contre l\'ordi', 'Against the computer'), `${nomMode(p)} · ${L('5 tirs chacun, puis mort subite', '5 kicks each, then sudden death')}`]
       : [L('Duel entre amis', 'Duel between friends'), `${p.enLigne ? L('En ligne', 'Online') : L('Par codes', 'With codes')} · ${L('5 tirs chacun', '5 kicks each')}${p.zones === 3 ? ' · ' + nomMode(p) : p.egal ? L(' · à armes égales', ' · level playing field') : ''}`];
     const bilanTxt = (s) => (s && s.m ? L(`${s.v} V – ${s.m - s.v} D · ${pcNum(s.v, s.m)} % de victoires`, `${s.v} W – ${s.m - s.v} L · ${pcNum(s.v, s.m)}% wins`) : L('Premier match', 'First match'));
     const equipe = (j, s, c) => `<div class="fi-eq" style="--c:${c}"><div class="fi-rond">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' })}</div>
@@ -2876,13 +3103,17 @@ function presenterMatch(p) {
         ${chronoTxt()}<div class="fi-bas"><button class="second" data-f="passer">${L('Passer', 'Skip')} ⏭</button><button data-f="compos">${L('Les compos', 'Line-ups')} ▸</button></div></div>`;
     };
     const compo = (j, s, c, i0) => {
-      const e = j.e || equipeParDefaut(j), etoiles = (n) => (n === 5 || (p.zones === 3 && !p.avance) ? '' : '★'.repeat(p.egal ? 3 : e.j[n]?.[7] ?? 3)); // mode Normal : pas de niveaux
-      const nivs = avecCartes(p) ? (p.niveaux ? p.niveaux[p.joueurs.indexOf(j)] : nivProfil(j)) : null; // mode Avancé : étoiles et profil, la carte au toucher
+      const e = j.e || equipeParDefaut(j), etoiles = (n) => (n === 5 || (p.zones === 3 && !p.avance) || avN(p) ? '' : '★'.repeat(p.egal ? 3 : Math.min(3, e.j[n]?.[7] ?? 3))); // mode Normal : pas de niveaux
+      const nivs = avance5(p) ? (p.niveaux ? p.niveaux[p.joueurs.indexOf(j)] : nivProfil(j)) : null; // ancien mode Avancé (5 tirs) : étoiles et profil
+      const frc = avN(p) ? forcesDe(p, p.joueurs.indexOf(j)) : null; // mode Avancé (29 décembre) : les notes, la carte au toucher
       const ligne = (n, i) => {
         const q = equipier(j, n === 5 ? 'g' : n), nom = n === 5 ? (j.u !== 'ordi' && nomDe(q)) || L('Gardien', 'Keeper') : (j.u !== 'ordi' && nomDe(q)) || L(`Tireur ${n + 1}`, `Taker ${n + 1}`);
         const [t, b] = !s ? [0, 0] : n === 5 ? [s.subis, s.arrets] : s.j[n];
-        const ty = typeDe(j.e?.k?.[n] ?? e.j[n]?.[10]), nv = nivs && n < 5 ? nivs[n] : null;
-        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"${nivs ? attrCarte({ nom, m: q.m, nv, phrase: ty ? L(ty[4], ty[5]) : '' }) : ''}><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${nv ? `<i>${'★'.repeat(nv.e)}${nv.e === 2 ? `<span class="prof">${nv.f ? L('Puissant', 'Powerful') : L('Précis', 'Accurate')}</span>` : ''}</i>` : `<i>${nivs ? '' : etoiles(n)}</i>`}</span>
+        const ty = typeDe(j.e?.k?.[n] ?? e.j[n]?.[10]), nv = nivs && n < 5 ? nivs[n] : null, f = frc?.[n];
+        const carte = frc ? attrCarte({ nom, m: q.m, ...(n === 5 ? { g: f } : { nt: f }), phrase: ty ? L(ty[4], ty[5]) : '' }) : '';
+        const niv = f ? (n === 5 ? `<i><span class="prof">${STYLE_NOMS()[styleDe(f)]}</span></i>` : `<i>${prixNote(f)}/10 · 🎯${f.p} 💥${f.f}</i>`)
+          : nv ? `<i>${'★'.repeat(nv.e)}${nv.e === 2 ? `<span class="prof">${nv.f ? L('Puissant', 'Powerful') : L('Précis', 'Accurate')}</span>` : ''}</i>` : `<i>${nivs ? '' : etoiles(n)}</i>`;
+        return `<div class="fi-tir${n === 5 ? ' gk' : ''}" style="--i:${i}"${carte}><span class="no">${n === 5 ? '🧤' : maillotSur(q.m).num}</span><span class="q"><b>${echap(nom)}</b>${niv}</span>
           <span class="pc2"><b>${t ? pcNum(b, t) + L(' %', '%') : '–'}</b><small>${n === 5 ? L('arrêts', 'saves') : t ? `${b}/${t}` : ''}</small></span></div>`;
       };
       return `<div style="--c:${c}">${svgMaillot(maillotSur(j.m), { dos: true, nom: '' }).replace('<svg', '<svg class="fi-mini"')}<h3>${echap(nomEquipe(j))}</h3>${[0, 1, 2, 3, 4, 5].map((n, k) => ligne(n, i0 + k)).join('')}</div>`;
@@ -2895,7 +3126,8 @@ function presenterMatch(p) {
     };
     const fermer = () => { if (el.hidden) return; clearInterval(minuteur); el.hidden = true; el.innerHTML = ''; el.onclick = null; fini(); };
     // duel tir par tir entre amis : 1 min 30 pour se préparer, pour ne pas faire attendre l'autre en direct
-    let reste = p.mode === 'ami' && !p.bloc ? 90 : 0, minuteur = null;
+    // en direct : le temps qui reste avant le 1er tir (le même pour les deux)
+    let reste = secondes ?? (p.mode === 'ami' && !p.bloc ? 90 : 0), minuteur = null;
     function chronoTxt() { return reste ? `<p class="fi-chrono">${L('Préparation', 'Preparation')} <b id="fi-reste">${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}</b></p>` : ''; }
     if (reste) minuteur = setInterval(() => { reste--; const r = $('fi-reste'); if (r) r.textContent = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, '0')}`; if (reste <= 0) fermer(); }, 1000);
     el.onclick = (e) => {
@@ -3077,8 +3309,8 @@ function nouveauDuel(pourUnMembre) {
     const avance = mode === 'avance';
     let enLigne = false;
     try { await connecte(); enLigne = true; } catch { /* pas de serveur : duel avec des codes */ }
-    if (enLigne) { const f = await choisirFormat(); if (!f) { accueil(); return; } if (f === 'bloc') { nouveauBloc(avance); return; } }
-    partie = { mode: 'ami', enLigne, zones: avance ? 5 : 3, egal: false, avance, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
+    if (enLigne) { const f = await choisirFormat(); if (!f) { accueil(); return; } if (f === 'bloc') { nouveauBloc(avance); return; } if (f === 'direct') { nouveauDirect(avance); return; } }
+    partie = { mode: 'ami', enLigne, zones: 3, egal: false, avance, notes: avance, id: enLigne ? null : Math.random().toString(36).slice(2, 10), joueurs: [monProfil(), null], moi: 0, tirs: [] };
     tourAmi();
   });
 }
@@ -3102,6 +3334,7 @@ function ouvrirCode(texte) {
 async function tourAmi() {
   const p = partie, adv = () => nomDe(p.joueurs[1 - p.moi]);
   if (p.bloc) { regarderBloc(p); return; }
+  if (p.direct) { tourDirect(p); return; }
   ouvrirMatch(L(`Duel contre ${p.joueurs[1 - p.moi] ? adv() : 'un ami'}${p.avance ? ' · mode Avancé' : p.egal ? ' · à armes égales' : ''}`, `Duel against ${p.joueurs[1 - p.moi] ? adv() : 'a friend'}${p.avance ? ' · Advanced mode' : p.egal ? ' · level playing field' : ''}`));
   if (p.joueurs[1 - p.moi] && p.id && !bilan(p.tirs).fini && !p.fini && !dejaPresente(p)) { marquerPresente(p); await presenterMatch(p); if (partie !== p) return; }
   const k = p.tirs.length, dernier = p.tirs[k - 1];
@@ -3114,10 +3347,10 @@ async function tourAmi() {
   // 1. Revoir mon dernier tir, maintenant que l'ami a plongé.
   if (dernier && dernier.d !== null && (k - 1) % 2 === p.moi && !dejaVu(p, k - 1)) {
     consigne(L('Ton tir précédent…', 'Your last kick…'), L(`${adv()} a choisi où plonger.`, `${adv()} has picked where to dive.`));
-    await attendre(700); await jouerTir(k - 1); if (partie !== p) return; marquerVu(p, k - 1);
+    await attendre(700); await revoirDestab(p, k - 1); if (partie !== p) return; await jouerTir(k - 1); if (partie !== p) return; marquerVu(p, k - 1);
   } else if (k >= 2 && p.tirs[k - 2].d !== null && (k - 2) % 2 === p.moi && dernier && dernier.d === null && !dejaVu(p, k - 2)) {
     consigne(L('Ton tir précédent…', 'Your last kick…'), L(`${adv()} a choisi où plonger.`, `${adv()} has picked where to dive.`));
-    await attendre(700); await jouerTir(k - 2); if (partie !== p) return; marquerVu(p, k - 2);
+    await attendre(700); await revoirDestab(p, k - 2); if (partie !== p) return; await jouerTir(k - 2); if (partie !== p) return; marquerVu(p, k - 2);
   }
   if (bilan(p.tirs).fini) { finDeMatch(); return; }
   const tour = aQuiLeTour(p);
@@ -3127,10 +3360,12 @@ async function tourAmi() {
   if (enAttente && enAttente.d === null) {
     placerTir(p, p.tirs.length - 1);
     rangerDuel(p);
-    consigne(L(`${adv()} a tiré !`, `${adv()} has shot!`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
-    const d = zoneDuDuel(p, await choisirZone(zonesPlongeon(p))); if (partie !== p) return;
-    if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d }))) return; } // le serveur révèle son tir
-    else { const k = p.tirs.length - 1; enAttente.d = d; if (avance5(p)) enAttente.r = issue5(enAttente.s, d, ...jetsFixes(p.id, k), ...nivDuTir(p, k)); else if (p.zones === 5) enAttente.r = issue(enAttente.s, d, ...jetsFixes(p.id, k), ...niveaux(p, k)); else if (p.avance) enAttente.r = issueDuel3(p, k, enAttente.s, d); }
+    const kd = p.tirs.length - 1, bt = avN(p) ? boutonDestab(p, kd) : null;
+    consigne(L(`${adv()} a tiré !`, `${adv()} has shot!`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.') + (bt?.dispo ? ' ' + L('Tu peux d\'abord le déstabiliser (😵).', 'You can distract them first (😵).') : ''));
+    const d = zoneDuDuel(p, await choisirZone(zonesPlongeon(p))); bt?.retirer(); if (partie !== p) return;
+    const x = !!bt?.pris;
+    if (p.enLigne) { if (!(await coupEnLigne(p, 'tab_jouer', { duel: p.id, d, ...(x ? { destab: true } : {}) }))) return; } // le serveur révèle son tir
+    else { enAttente.d = d; if (x) enAttente.x = true; if (avN(p) || avance5(p) || p.zones === 5 || p.avance) enAttente.r = issueDuel(p, kd, enAttente.s, d, x); }
     consigne(''); await jouerTir(p.tirs.length - 1); if (partie !== p) return;
     marquerVu(p, p.tirs.length - 1); rangerDuel(p);
     if (bilan(p.tirs).fini) { finDeMatch(); return; }
@@ -3143,7 +3378,7 @@ async function tourAmi() {
   if (p.enLigne) {
     const [px, py] = enCentiemes(pointChoisi);
     const nouveau = !p.id;
-    if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: { ...monProfil(), ...(p.avance ? { avance: true, cinq: true } : {}) }, s, px, py })))) return;
+    if (!(await (p.id ? coupEnLigne(p, 'tab_jouer', { duel: p.id, d: null, s, px, py }) : coupEnLigne(p, 'tab_creer', { profil: { ...monProfil(), ...(p.avance ? { avance: true, notes: true } : {}) }, s, px, py })))) return;
     if (nouveau) await reserverDefi(p);
     if (partie !== p) return;
   } else p.tirs.push({ s, d: null, p: pointChoisi });
@@ -3151,6 +3386,94 @@ async function tourAmi() {
   consigne(L(`Tir préparé ${p.zones === 3 ? ['à gauche', 'au milieu', 'à droite'][s] : ZONES[s]}`, `Kick ready: ${p.zones === 3 ? ['left', 'down the middle', 'right'][s] : ZONES[s]}`), L('Le résultat, quand ton ami aura plongé.', 'The result once your friend has dived.'));
   tableau(); rangerDuel(p); montrerEnvoi(false);
   if (p.enLigne) attendreEnDirect(p);
+}
+/* ---------- Le duel en direct (19 décembre) ----------
+   Les deux joueurs jouent le même tir au même moment, avec le même chrono (celui du serveur) : le tireur choisit son tir
+   pendant que le gardien choisit son plongeon, puis les deux voient le tir ensemble. On ne choisit jamais son coup à
+   l'avance ; trop tard, le hasard choisit (sur le téléphone, ou sur le serveur si le téléphone ne répond plus). */
+const finDirect = (p) => (p.reste == null ? null : p.recu + p.reste); // fin du chrono du tir en cours, à l'heure du téléphone
+async function majDirect(p, nom = 'tab_direct_voir', args = {}) {
+  try { const v = await serveur(nom, { duel: p.id, ...args }); if (v && partie === p) { Object.assign(p, depuisServeur(v)); p.coupure = 0; } return true; }
+  catch { p.coupure = (p.coupure || 0) + 1; return false; }
+}
+async function nouveauDirect(avance) {
+  try {
+    const v = await serveur('tab_direct_creer', { profil: { ...monProfil(), ...(avance ? { avance: true, notes: true } : {}) } });
+    partie = depuisServeur(v); await reserverDefi(partie); tourDirect(partie);
+  } catch { accueil(L('Le défi n\'a pas pu être envoyé (pas de connexion ?). Réessaie dans un moment.', 'The challenge could not be sent (no connection?). Try again in a moment.')); }
+}
+async function tourDirect(p) {
+  const adv = () => nomDe(p.joueurs[1 - p.moi]), titre = () => (p.joueurs[1 - p.moi]
+    ? L(`En direct contre ${adv()}${p.avance ? ' · mode Avancé' : ''}`, `Live against ${adv()}${p.avance ? ' · Advanced mode' : ''}`)
+    : L(`En direct${p.avance ? ' · mode Avancé' : ''}`, `Live${p.avance ? ' · Advanced mode' : ''}`));
+  let dit = '';
+  const dire = (a, b = '') => { if (dit !== a + '|' + b) { dit = a + '|' + b; consigne(a, b); } };
+  ouvrirMatch(titre()); tableau();
+  // 1. Attendre l'ami (le lien est à lui envoyer).
+  if (!p.joueurs[1 - p.moi] && !p.fini) {
+    dire(L('En attente de ton ami', 'Waiting for your friend'), L('Le match commence dès qu\'il arrive.', 'The match starts as soon as they arrive.'));
+    montrerLien(false); majAttente(p);
+    while (partie === p && !p.joueurs[1 - p.moi] && !p.fini) { await attendre(1500); if (partie !== p) return; if (!document.hidden) { await majDirect(p); majAttente(p); } }
+    if (partie !== p) return;
+    ouvrirMatch(titre()); tableau();
+  }
+  const delai = (p.avance ? DELAI_AVANCE : DELAI) * 1000;
+  // 2. La feuille de match (une fois), avec le même temps pour les deux ; puis « prêt ».
+  if (!p.fini && !p.tirs.length) {
+    if (!dejaPresente(p)) {
+      marquerPresente(p); const f = finDirect(p);
+      await presenterMatch(p, f ? Math.max(3, Math.floor((f - delai - Date.now()) / 1000)) : 60); if (partie !== p) return;
+    }
+    if (!p.pret) await majDirect(p, 'tab_direct_pret');
+  }
+  // 3. Les tirs, au rythme du serveur.
+  let montres = p.tirs.length, siffle = montres > 0;
+  while (partie === p) {
+    while (montres < p.tirs.length) { // les tirs joués depuis la dernière fois, sur les deux téléphones en même temps
+      if (p.tirs.length - montres > 2) montres = p.tirs.length - 1; // (beaucoup de tirs joués au hasard en notre absence)
+      dire(''); await jouerTir(montres); if (partie !== p) return; montres++;
+      if (bilan(p.tirs.slice(0, montres)).fini) break;
+      await messageMortSubite(); if (partie !== p) return;
+    }
+    if (p.fini || bilan(p.tirs).fini) break;
+    const n = p.tirs.length, fin = finDirect(p), tireur = n % 2 === p.moi;
+    if (fin === null) { await attendre(1000); if (partie !== p) return; await majDirect(p); continue; }
+    if (Date.now() < fin - delai - 250) { // le tir n'a pas encore commencé
+      placerTir(p, n);
+      if (n === 0) dire(L(`Le match commence dans ${Math.ceil((fin - delai - Date.now()) / 1000)} s`, `Kick-off in ${Math.ceil((fin - delai - Date.now()) / 1000)} s`),
+        p.pret ? L(`${adv()} regarde encore la feuille de match.`, `${adv()} is still looking at the team sheet.`) : '');
+      await attendre(Math.min(1000, fin - delai - Date.now())); if (partie !== p) return;
+      if (n === 0) await majDirect(p); // (le match commence plus tôt si les deux sont prêts)
+      continue;
+    }
+    if (!p.choisi && Date.now() < fin) { // à nous de choisir, en même temps que l'ami
+      placerTir(p, n); if (!siffle) { siffle = true; sifflet(); }
+      dire(tireur ? L('À toi de tirer', 'Your kick') : L(`${adv()} va tirer : plonge !`, `${adv()} is about to shoot: dive!`),
+        tireur ? L(`${adv()} choisit où plonger en même temps.`, `${adv()} is picking where to dive at the same time.`) : L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
+      // mode Avancé à notes : le gardien peut déstabiliser le tireur pendant qu'il choisit (le serveur le dit au tireur)
+      let fini = false;
+      const bt = avN(p) && !tireur && !p.destab ? boutonDestab(p, n, true, () => { serveur('tab_direct_coup', { duel: p.id, n, z: null, destab: true }).catch(() => {}); }) : null;
+      if (avN(p) && tireur) (async () => {
+        let vu = false;
+        while (!fini && partie === p && p.tirs.length === n) {
+          if (p.destab && !vu) { vu = true; dire(L('Il te déstabilise !', 'You are being distracted!'), L('Ta précision baisse sur ce tir. Choisis vite !', 'Your accuracy drops for this kick. Pick quickly!')); subirDestab(true); }
+          await attendre(700); if (!fini && !document.hidden) await majDirect(p);
+        }
+      })();
+      const z = zoneDuDuel(p, await choisirZone(tireur ? zonesTir(p) : zonesPlongeon(p), fin - Date.now())); fini = true; bt?.retirer(); if (partie !== p) return;
+      const [px, py] = tireur ? enCentiemes(pointChoisi) : [null, null];
+      p.choisi = true; await majDirect(p, 'tab_direct_coup', { n, z, px, py, ...(bt?.pris ? { destab: true } : {}) });
+      continue;
+    }
+    // choisi (ou trop tard) : on attend l'ami, ou la fin du chrono du serveur
+    if (p.tirs.length === n) dire(p.coupure >= 6 ? L('Connexion perdue…', 'Connection lost…') : L(`En attente de ${adv()}…`, `Waiting for ${adv()}…`),
+      p.coupure >= 6 ? L('On réessaie. Si elle ne revient pas, le hasard joue pour toi.', 'Retrying. If it does not come back, chance plays for you.') : '');
+    await attendre(500); if (partie !== p) return;
+    await majDirect(p);
+  }
+  if (partie !== p) return;
+  if (!bilan(p.tirs).fini) { dire(L('Duel annulé', 'Duel cancelled'), L('Ce duel en direct s\'est arrêté.', 'This live duel has stopped.')); return; }
+  finDeMatch();
 }
 /* ---------- Le match « en un bloc » (17 décembre, étape 1 de la ligue) ----------
    Chacun prépare d'avance 5 tirs et 5 plongeons, plus 5 de chaque en réserve pour la mort subite (au-delà, le hasard) ;
@@ -3167,7 +3490,8 @@ function choisirFormat() {
   return new Promise((fini) => {
     ouvrirFicheSeule(`<div><div class="fi-ban"><b>${defiPour ? L(`Défier ${echap(defiPour.nom)}`, `Challenge ${echap(defiPour.nom)}`) : L('Défier un ami', 'Challenge a friend')}</b><small>${L('Comment voulez-vous jouer ?', 'How do you want to play?')}</small></div>
       <div class="menu format">
-        <button class="hub" data-format="tir"><span class="hub-i" aria-hidden="true">⚽</span><span><b>${L('Tir par tir', 'Kick by kick')}</b><small>${L('Chacun son tour : tu tires, ton ami plonge, et ainsi de suite (ou en direct si vous êtes là tous les deux).', 'Take turns: you shoot, your friend dives, and so on (or live if you are both here).')}</small></span></button>
+        <button class="hub" data-format="tir"><span class="hub-i" aria-hidden="true">⚽</span><span><b>${L('Tir par tir', 'Kick by kick')}</b><small>${L('Chacun son tour, quand il veut : tu tires, ton ami plonge quand il passe, et ainsi de suite (24 h pour jouer).', 'Take turns, whenever you like: you shoot, your friend dives when they come by, and so on (24 h to play).')}</small></span></button>
+        <button class="hub" data-format="direct"><span class="hub-i" aria-hidden="true">🔴</span><span><b>${L('En direct', 'Live')}</b><small>${L('Vous êtes là tous les deux : chaque tir se joue au même moment, avec le même chrono. Le tireur choisit son tir pendant que le gardien choisit son plongeon.', 'You are both here: each kick is played at the same moment, with the same clock. The taker picks the kick while the keeper picks the dive.')}</small></span></button>
         <button class="hub" data-format="bloc"><span class="hub-i" aria-hidden="true">📦</span><span><b>${L('En un bloc', 'All at once')}</b><small>${L('Tu prépares tous tes tirs et tes plongeons maintenant. Dès que ton ami a préparé les siens, le match se joue d\'un coup.', 'You prepare all your kicks and dives now. As soon as your friend has prepared theirs, the whole match is played at once.')}</small></span></button>
       </div>
       <div class="fi-bas"><button class="second" data-format="">◂ ${L('Annuler', 'Cancel')}</button></div></div>`, null, L('Format du duel', 'Duel format'),
@@ -3177,18 +3501,22 @@ function choisirFormat() {
 const CAGE = [0, 1, 2], CAGE5 = [3, 1, 4, 0, 2]; // cases de la mini-cage : gauche, milieu, droite (3 zones partout, 18 décembre)
 function preparerPlan(avance) {
   return new Promise((fini) => {
-    const e = moi.e, plan = { t: Array(10).fill(null), g: Array(10).fill(null) };
+    const e = moi.e, plan = { t: Array(10).fill(null), g: Array(10).fill(null), ...(avance ? { x: Array(10).fill(false) } : {}) };
+    // mode Avancé à notes (29 décembre) : 3 côtés partout ; le gardien choisit les tirs qu'il déstabilise (sa note au plus,
+    // pendant les 5 tirs ; en mort subite, il s'en sert tout seul s'il lui en reste)
+    const D = avance ? mesForces()[5].d : 0, nbX = () => plan.x?.filter(Boolean).length || 0;
+    const bx = (i) => (D && i < 5 ? `<button class="plan-x" data-x="${i}" aria-pressed="${plan.x[i]}" aria-label="${L('Déstabiliser ce tireur', 'Distract this taker')}"${!plan.x[i] && nbX() >= D ? ' disabled' : ''}>😵</button>` : '');
     const tireur = (i) => { const n = e.o[i % 5], q = equipier({ ...moi, e }, n); return nomDe(q) || L('N° ', 'No. ') + q.m.num; };
     // mode Avancé (18 décembre) : 5 cases pour tirer (lucarnes comprises), 3 pour plonger
-    const cinq = (cle) => avance && cle === 't';
+    const cinq = () => false;
     const cage = (cle, i) => `<div class="mini-cage${cinq(cle) ? ' cinq' : ''}" role="group" aria-label="${L('Zone', 'Spot')}">${(cinq(cle) ? CAGE5 : CAGE).map((z) => `<button data-c="${cle}" data-i="${i}" data-z="${z}" aria-label="${(cinq(cle) ? ZONES_COURT : ZONES3_COURT)[z]}" aria-pressed="${plan[cle][i] === z}"></button>`).join('')}</div>`;
-    const ligne = (cle, i) => `<div class="plan-ligne"><span><b>${i + 1}</b> ${cle === 't' ? echap(tireur(i)) : L(`${i + 1}${i ? 'e' : 'er'} tir de ton ami`, `Your friend's kick ${i + 1}`)}</span>${cage(cle, i)}</div>`;
+    const ligne = (cle, i) => `<div class="plan-ligne"><span><b>${i + 1}</b> ${cle === 't' ? echap(tireur(i)) : L(`${i + 1}${i ? 'e' : 'er'} tir de ton ami`, `Your friend's kick ${i + 1}`)}</span>${cle === 'g' ? bx(i) : ''}${cage(cle, i)}</div>`;
     const dessiner = (el) => {
       const complet = [...plan.t, ...plan.g].every((x) => x !== null);
       el.innerHTML = `<div><div class="fi-ban"><b>${L('Prépare ton match', 'Prepare your match')}</b><small>${L('Personne ne voit tes choix. Touche la cage là où tu veux tirer, puis plonger.', 'Nobody sees your choices. Tap the goal where you want to shoot, then dive.')}</small></div>
         <div class="plan">
         <h4>${L('Tes tirs', 'Your kicks')}</h4>${[0, 1, 2, 3, 4].map((i) => ligne('t', i)).join('')}
-        <h4>${L('Tes plongeons', 'Your dives')}</h4>${[0, 1, 2, 3, 4].map((i) => ligne('g', i)).join('')}
+        <h4>${L('Tes plongeons', 'Your dives')}</h4>${D ? `<p class="doux">${L(`😵 : ton gardien déstabilise ce tireur (${D} au plus, ${nbX()} choisi${nbX() > 1 ? 's' : ''}). En mort subite, il le fait tout seul s'il lui en reste.`, `😵: your keeper distracts this taker (${D} at most, ${nbX()} picked). In sudden death, he does it by himself if he has any left.`)}</p>` : ''}${[0, 1, 2, 3, 4].map((i) => ligne('g', i)).join('')}
         <h4>${L('Réserve pour la mort subite', 'Reserve for sudden death')}</h4><p class="doux">${L('Au-delà de ces 5 tours, le hasard choisit.', 'Beyond these 5 rounds, chance decides.')}</p>
         ${[5, 6, 7, 8, 9].map((i) => ligne('t', i)).join('')}${[5, 6, 7, 8, 9].map((i) => ligne('g', i)).join('')}
         <button class="second large" data-f="hasard">🎲 ${L('Compléter au hasard', 'Fill the rest at random')}</button></div>
@@ -3196,6 +3524,7 @@ function preparerPlan(avance) {
     };
     ouvrirFicheSeule('', 'plan-fiche', L('Prépare ton match', 'Prepare your match'), (b, fermer, el) => {
       if (b.dataset.z !== undefined) { plan[b.dataset.c][+b.dataset.i] = +b.dataset.z; const y = el.scrollTop; dessiner(el); el.scrollTop = y; return; }
+      if (b.dataset.x !== undefined) { const i = +b.dataset.x; if (plan.x[i] || nbX() < D) plan.x[i] = !plan.x[i]; const y = el.scrollTop; dessiner(el); el.scrollTop = y; return; }
       if (b.dataset.f === 'hasard') { for (const c of ['t', 'g']) plan[c] = plan[c].map((x) => (x === null ? hasard(cinq(c) ? 5 : 3) : x)); const y = el.scrollTop; dessiner(el); el.scrollTop = y; return; }
       if (b.dataset.f === 'annuler') { fermer(); fini(null); }
       if (b.dataset.f === 'ok') { fermer(); fini(plan); }
@@ -3206,7 +3535,7 @@ function preparerPlan(avance) {
 async function nouveauBloc(avance) {
   const plan = await preparerPlan(avance); if (!plan) { accueil(); return; }
   try {
-    const v = await serveur('tab_bloc_creer', { profil: { ...monProfil(), ...(avance ? { avance: true, cinq: true } : {}) }, plan });
+    const v = await serveur('tab_bloc_creer', { profil: { ...monProfil(), ...(avance ? { avance: true, notes: true } : {}) }, plan });
     partie = depuisServeur(v); await reserverDefi(partie); regarderBloc(partie);
   } catch { accueil(L('Le défi n\'a pas pu être envoyé (pas de connexion ?). Réessaie dans un moment.', 'The challenge could not be sent (no connection?). Try again in a moment.')); }
 }
@@ -3222,6 +3551,7 @@ async function regarderBloc(p) {
   for (let k = 0; k < tous.length; k++) {
     p.tirs.push(tous[k]);
     const nom = nomEquipe(p.joueurs[k % 2]);
+    await revoirDestab(p, k); if (partie !== p) return;
     consigne(L(`${nom} : tir n° ${Math.floor(k / 2) + 1}`, `${nom}: kick ${Math.floor(k / 2) + 1}`), k % 2 === p.moi ? L('Ton tir', 'Your kick') : L('Ton plongeon', 'Your dive'));
     await jouerTir(k); if (partie !== p) return;
     if (k === 9 && tous.length > 10) { consigne(L('Mort subite !', 'Sudden death!'), L('Place aux tirs de réserve.', 'Time for the reserve kicks.')); await annonce(L('MORT SUBITE', 'SUDDEN DEATH'), 'o', 1400); if (partie !== p) return; }
@@ -3262,7 +3592,8 @@ function montrerLien(final) {
       <p class="doux" id="e-direct"></p>
       <div class="ligne"><button class="second" id="e-accueil">${L('Accueil', 'Home')}</button></div>`;
   } else {
-    const message = p.bloc ? L(`⚽ Tirs au but : je te défie en un bloc ! Touche le lien, prépare tes tirs et tes plongeons, et le match se joue : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you, all at once! Tap the link, prepare your kicks and dives, and the match is played: ${lienDuel(p.id)}`)
+    const message = p.direct ? L(`⚽ Tirs au but : je te défie en direct ! Touche le lien maintenant, on joue tout de suite : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you live! Tap the link now and we play right away: ${lienDuel(p.id)}`)
+      : p.bloc ? L(`⚽ Tirs au but : je te défie en un bloc ! Touche le lien, prépare tes tirs et tes plongeons, et le match se joue : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you, all at once! Tap the link, prepare your kicks and dives, and the match is played: ${lienDuel(p.id)}`)
       : L(`⚽ Tirs au but : je te défie ! Touche le lien pour plonger sur mon tir : ${lienDuel(p.id)}`, `⚽ Penalty Shootout: I challenge you! Tap the link to dive on my kick: ${lienDuel(p.id)}`);
     e.innerHTML = `<b>${L('Envoie ce lien à ton ami', 'Send this link to your friend')}</b>
       <p class="doux">${p.bloc ? L('Par SMS ou WhatsApp. Il ne voit pas tes choix. Il a 24 h pour préparer les siens.', 'By text or WhatsApp. They cannot see your choices. They have 24 h to prepare theirs.') : L('Par SMS ou WhatsApp. Il ne voit pas où tu as tiré. Il a 24 h pour venir.', 'By text or WhatsApp. They cannot see where you shot. They have 24 h to come.')}</p>
@@ -3944,6 +4275,46 @@ async function demarrer() {
       j.racine.position.y -= (y - (g.sol === 'genoux' ? .07 : j.cheville)) * g.e;
     }
   }
+  /* La déstabilisation (29 décembre) : le gardien gesticule avant le tir. 'jambes' : jambes molles qui flageolent comme
+     des spaghettis, genoux qui s'entrechoquent, bras ballants ; 'pied' : il marche jusqu'au point de penalty, face au
+     tireur, frotte sa chaussure sur le point, puis revient à reculons sur sa ligne ; 'sautille' : il sautille de gauche à
+     droite sur sa ligne en agitant les bras de haut en bas. */
+  async function destabiliser(type) {
+    const g = gardien; if (!g?.modele) return;
+    const D = type === 'pied' ? 3.8 : type === 'sautille' ? 2.6 : 2.4, x0 = g.racine.position.x, z0 = g.racine.position.z;
+    g.geste = { e: 0, pose: null };
+    g.jouer(type === 'pied' ? 'Sprint_Loop' : 'Idle_Loop', .25);
+    let marche = true;
+    await tache(D, (x) => {
+      if (gardien !== g) return;
+      const s = x * D, e = rampe(s, 0, .25) * (1 - rampe(s, D - .3, D));
+      if (type === 'jambes') {
+        const a = onde(s, 3.2), b = onde(s + .15, 3.2), sw = onde(s, 1.1);
+        g.racine.position.x = x0 + .25 * sw * e; g.racine.position.y = -.07 * Math.abs(a) * e;
+        g.geste.e = e; g.geste.pose = posture(W(.08 * sw, 1, .12),
+          [W(.45, -.8, .3 + .25 * a), W(.5, -.6 + .3 * b, .4)], [W(-.45, -.8, .3 - .25 * a), W(-.5, -.6 - .3 * b, .4)],
+          [W(.05 + .5 * a, -.9, .25), W(-.2 - .55 * b, -.9, -.1)], [W(-.05 + .5 * b, -.9, .25), W(.2 - .55 * a, -.9, -.1)]);
+      } else if (type === 'sautille') {
+        const c = onde(s, .65), h = Math.abs(onde(s, 2.4)), bras = onde(s, 2.4);
+        g.racine.position.x = x0 + 1.15 * c * e; g.racine.position.y = .16 * h * e;
+        const haut = [W(.75, .6 + .35 * bras, .2), W(.6, .7 + .3 * bras, .3)], bas = [W(.7, -.45 + .3 * bras, .3), W(.5, -.2, .6)];
+        const bg = bras > 0 ? haut : bas, bd = bras > 0 ? bas : haut;
+        g.geste.e = e; g.geste.pose = posture(W(.15 * c, 1, .1), bg, miroir(bd), [W(.12, -.95, .15 + .2 * h), W(.08, -.95, -.2 * h)], [W(-.12, -.95, .15 + .2 * h), W(-.08, -.95, -.2 * h)]);
+      } else { // 'pied' : aller (0 à 1,3 s), face au tireur et pied qui frotte le point (1,3 à 2,3 s), retour en courant
+        const zp = 9.85, aller = rampe(s, 0, 1.3), retour = rampe(s, 2.3, 3.55);
+        g.racine.position.z = z0 + (zp - z0) * aller - (zp - z0) * retour;
+        g.racine.rotation.y = Math.PI * (rampe(s, 2.15, 2.35) - rampe(s, 3.55, 3.8));
+        if (s > 1.3 && marche && s < 2.2) { marche = false; g.jouer('Idle_Loop', .2); }
+        if (s > 2.2 && !marche && s < 3.55) { marche = true; g.jouer('Sprint_Loop', .2); }
+        if (s > 3.55 && marche) { marche = false; g.jouer('Idle_Loop', .15); }
+        const frotte = rampe(s, 1.35, 1.55) * (1 - rampe(s, 2, 2.2)), f = onde(s, 3);
+        g.geste.e = frotte; g.geste.pose = frotte ? posture(W(0, 1, .25), [W(.35, -.85, .2), W(.25, -.9, .3)], [W(-.35, -.85, .2), W(-.25, -.9, .3)],
+          DEBOUT_G, [W(-.12 + .12 * f, -.8, .55), W(-.1 + .1 * f, -.97, .2)]) : null;
+      }
+    });
+    if (gardien !== g) return;
+    g.racine.position.set(x0, 0, z0); g.racine.rotation.y = 0; g.geste = null; g.jouer('Crouch_Idle_Loop', .3);
+  }
   function auHasard(liste) { const v = Object.values(liste); return v[Math.floor(Math.random() * v.length)]; }
   /* Après le tir : le tireur se retourne (à demi s'il a raté) et fait son geste ; le gardien qui a arrêté lève le poing. */
   /* Célébration collective après la victoire (choix du 16 décembre : « la ruée qui finit en cercle ») : les cinq coéquipiers
@@ -4400,7 +4771,7 @@ async function demarrer() {
     scene3.prepend(rendu.domElement); scene3.classList.add('en3d'); attente3D.remove();
     // les cases sont dans la « caméra » de la scène dessinée : on retire le zoom qu'elle a pu garder (sinon elles sont décalées)
     document.getElementById('camera')?.getAnimations().forEach((a) => a.cancel());
-    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, photo: () => photoVictoire, affiche: modele ? affiche : null, portrait: modele ? portrait : null, photoEquipe: modele ? photoEquipe : null };
+    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, destab: modele ? destabiliser : null, photo: () => photoVictoire, affiche: modele ? affiche : null, portrait: modele ? portrait : null, photoEquipe: modele ? photoEquipe : null };
     TAB.portrait3D?.(); TAB.photoEquipe?.(); // l'écran « Mon équipe » est peut-être ouvert
     if (!modele) { window.AFFICHE2D = true; TAB.affiche2D(); } // joueurs 3D pas chargés : affiche dessinée
     taille();

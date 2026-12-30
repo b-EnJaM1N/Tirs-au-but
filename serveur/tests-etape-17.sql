@@ -7,6 +7,7 @@ begin perform set_config('request.jwt.claim.sub', uid, false); execute format('s
 create or replace function pg_temp.ok(c boolean, m text) returns void language plpgsql as $$
 begin if not coalesce(c, false) then raise exception 'ÉCHEC : %', m; end if; raise notice 'ok : %', m; end $$;
 reset role;
+drop function if exists public.tab_jouer(uuid, int, int, int, int, boolean); -- (version de l'étape 21 : on teste ici celle de cette étape)
 \ir etape-17-trois-zones.sql
 select pg_temp.ok(tab_choix('{"t":[0,1,2,0,1,2,0,1,2,4]}', 't', 2, 3) = 2 and tab_choix('{"t":[0,1,2,0,1,2,0,1,2,4]}', 't', 9, 3) = 2
   and tab_choix('{"t":[0,1,2,0,1,2,0,1,2,4]}', 't', 10, 3) between 0 and 2, '3 zones : plan, réserve (ramenée à 0-2), puis le hasard');
