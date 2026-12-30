@@ -908,6 +908,11 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
     ballants** (de 1 à 4,2 s), 1,4 fois plus vite (environ 2,4 s au lieu de 1,5 s). La 3e vidéo envoyée était un doublon
     des mains sur la tête. Puis **mains sur le visage** reçue et codée (de 1 à 4,3 s, 1,4 fois plus vite ; coudes avancés et
     mains ramenées au visage, car les coudes étaient mal repérés) : les 3 dépits viennent de ses vidéos.
+  - **Plongeon au ras du sol** reçu (vers sa gauche, filmé de face) et codé : bras, jambes, buste et rythme de l'inclinaison
+    viennent de la vidéo (de 1,15 à 3,2 s, inclinaison retirée pour avoir les membres dans le repère du corps : `conv6.py`) ;
+    miroir pour l'autre côté. **À sa demande, il va plus loin que dans la vidéo** (« il faudra le faire se coucher plus
+    loin ») : la distance et la hauteur restent celles du jeu, jusqu'au ballon. Sert pour tous les plongeons pour l'instant
+    (y compris lucarne, en attendant ses vidéos mi-hauteur et lucarne) ; au milieu, le saut reste dessiné.
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
