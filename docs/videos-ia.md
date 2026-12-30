@@ -1,0 +1,21 @@
+# Vidéos IA pour les mouvements (30 décembre)
+
+Méthode : le porteur du projet fait une vidéo avec un outil de vidéo IA (crédits gratuits qui reviennent chaque jour) et l'envoie
+dans la conversation. Claude en tire le squelette avec MediaPipe (pose landmarker heavy), convertit en directions des membres
+dans le repère du joueur et les met dans le jeu (`mouvementVideo` dans le module 3D). La vidéo elle-même n'entre jamais dans le
+dépôt. Faites : les 3 déstabilisations du gardien (sautille, jambes, pied). Non utilisée : la course d'élan (déjà une vraie capture).
+
+## Célébrations à faire (phrases prêtes, quand il aura assez de crédits)
+Début commun à chaque phrase :
+`Realistic video of a football player celebrating a goal, filmed from the front at a distance, at the height of a person, fixed camera that does not move, wide shot, the player's full body always visible from head to feet during the whole video.`
+Fin commune :
+`Plain pink football shirt and black shorts with no logo, no text and no number, empty stadium, even daylight. One single person, no ball, no other players. Natural, smooth, realistic movement, 6 seconds.`
+
+Milieu, selon la célébration :
+1. poing : `He clenches his fist and pulls it down hard towards his hip three times, shouting "yes", knee rising, upper body leaning forward.`
+2. index : `He jogs a few steps towards the camera, stops and points both index fingers to the sky, looking up.`
+3. rageur : `He crouches with clenched, shaking fists, then stands up, spreads his arms wide and shouts to the sky.`
+4. glissade : `He runs towards the camera, drops onto his knees and slides on the grass, leaning back with arms wide open. He stays fully in the frame.`
+5. avion : `He runs in a wide curve with both arms stretched out horizontally like airplane wings, leaning to one side then the other. He stays fully in the frame.`
+6. saut : `He crouches, jumps very high with one fist raised to the sky and one knee bent, lands and clenches his fist.`
+7. oreille : `He turns slightly to one side, puts one hand behind his ear as if he cannot hear the crowd, and waves the other arm to call the crowd.`

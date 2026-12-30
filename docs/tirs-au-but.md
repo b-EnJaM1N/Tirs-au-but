@@ -846,6 +846,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   30 décembre : ses crédits gratuits de l'outil vidéo sont épuisés ; il se demandait s'il fallait prendre un abonnement payant.
   Avis donné : **attendre**. Les 3 gestes du gardien sont faits, la frappe est déjà une vraie capture, et les zones de tir ne
   dépendent pas d'une vidéo. Plus tard, si besoin, un seul mois pour faire d'un coup les célébrations (et peut-être le plongeon).
+  Sa décision : **pas d'abonnement** ; ses crédits gratuits reviennent un peu chaque jour, il fera les célébrations quand il en
+  aura assez. Phrases prêtes dans `docs/videos-ia.md`.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
