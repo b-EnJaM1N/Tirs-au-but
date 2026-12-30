@@ -843,6 +843,9 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Vidéo reçue le jour même, **non utilisée** (avis donné) : élan d'un ou deux pas seulement (pas 5-6), tête coupée au début,
   caméra qui avance au moment de la frappe. La course d'élan et la frappe du jeu sont déjà une vraie capture de mouvement
   (joueur réel, université Carnegie Mellon), meilleure que cette vidéo. On garde l'existant.
+  30 décembre : ses crédits gratuits de l'outil vidéo sont épuisés ; il se demandait s'il fallait prendre un abonnement payant.
+  Avis donné : **attendre**. Les 3 gestes du gardien sont faits, la frappe est déjà une vraie capture, et les zones de tir ne
+  dépendent pas d'une vidéo. Plus tard, si besoin, un seul mois pour faire d'un coup les célébrations (et peut-être le plongeon).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
