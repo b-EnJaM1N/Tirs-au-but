@@ -917,7 +917,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   trop chargé. **Fiche du gardien retirée** du moment spectacle (on la voit avant le match) ; **fiche du tireur plus discrète**
   (petite, semi-transparente : numéro, « Au tir », nom, précision et puissance en points sur une ligne). **Écran plus haut** :
   barre du haut plus fine, et en 3D la scène prend la hauteur libre de l'écran (de 3/3,7 jusqu'à 3/5,2) ; la caméra élargit
-  un peu son angle pour garder toute la cage.
+  un peu son angle pour garder toute la cage. Puis, à sa demande, la **consigne** (« À toi de tirer », etc.) passe **en petit sur l'image**, en haut
+  (le chrono descend juste en dessous), et l'image gagne la place libérée (jusqu'à 3/5,7).
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
