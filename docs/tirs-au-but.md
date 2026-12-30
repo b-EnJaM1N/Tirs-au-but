@@ -858,7 +858,7 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   Contre l'ordi et tir par tir : avant chaque tir (et avant de plonger). Pas dans la revue d'un match en un bloc.
   Geste « poser le ballon » dessiné à la main pour l'instant ; phrase de vidéo (filmée de dos) donnée pour le remplacer
   quand il aura des crédits. Textes nouveaux : « Au tir / Taking the kick », « Dans les buts / In goal », « Touche l'écran
-  pour passer / Tap the screen to skip » (à valider).
+  pour passer / Tap the screen to skip » (**validés le 30 décembre** ; il teste). Il lance la vidéo « préparation du penalty, de dos ».
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
