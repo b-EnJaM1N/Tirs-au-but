@@ -354,6 +354,26 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   transform: scale(.3) rotate(-8deg); opacity: 0; transition: transform .3s cubic-bezier(.3,1.7,.5,1), opacity .2s;
 }
 .annonce.vue { transform: scale(1) rotate(-4deg); opacity: 1; }
+/* le moment spectacle avant le tir (30 décembre) : grande fiche du tireur sur le côté, petite fiche du gardien en face */
+.spectacle { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.sp-carte { position: absolute; border-radius: 12px; overflow: hidden; background: rgba(10,20,34,.9); box-shadow: 0 6px 20px rgba(0,0,0,.5);
+  border: 1px solid rgba(255,200,61,.35); transition: transform .45s cubic-bezier(.2,.8,.3,1), opacity .3s; opacity: 0; }
+.sp-tir { left: 10px; bottom: 30px; width: min(58%, 250px); transform: translateX(-120%); }
+.sp-gar { right: 10px; top: 12px; width: min(44%, 180px); transform: translateX(120%); transition-delay: .25s; }
+.spectacle.vue .sp-carte { transform: none; opacity: 1; }
+.sp-haut { display: flex; align-items: stretch; }
+.sp-haut .num { display: grid; place-items: center; min-width: 52px; padding: 0 8px; font: 800 36px/1 var(--titre); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.sp-gar .sp-haut .num { min-width: 38px; font-size: 24px; }
+.sp-haut .qui { display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; min-width: 0; }
+.sp-haut small { font: 700 10px var(--texte); letter-spacing: .12em; text-transform: uppercase; color: var(--or); }
+.sp-haut b { font: 800 24px/1.05 var(--titre); text-transform: uppercase; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-gar .sp-haut b { font-size: 17px; }
+.sp-haut i { font: 600 12px var(--texte); font-style: normal; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-corps { padding: 4px 10px 8px; }
+.sp-corps .mc-note { float: right; margin: 2px 0 0 6px; }
+.sp-gar .sp-corps .mc-lig { font-size: 11px; }
+.sp-phrase { display: block; clear: both; font: italic 500 12px/1.3 var(--texte); opacity: .85; margin-top: 4px; }
+.sp-passer { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 600 12px var(--texte); opacity: .7; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 /* nom du tireur quand il se présente face au gardien (demande du 16 décembre) */
 .presente {
   position: absolute; left: 12px; bottom: 14px; z-index: 9; pointer-events: none; display: flex; align-items: stretch;
@@ -650,6 +670,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
     <div class="chrono" id="chrono" hidden aria-live="off"><b>3</b><span><i></i></span></div>
     <div class="annonce" id="annonce"></div>
     <div class="presente" id="presente" aria-live="polite"></div>
+    <div class="spectacle" id="spectacle" hidden aria-live="polite"></div>
   </div>
   <div class="fin" id="fin" hidden></div>
   <div class="fiche" id="fiche" hidden role="dialog" aria-modal="true" aria-label="Avant le match"></div>
@@ -2371,6 +2392,32 @@ function presenter(j) {
   void e.offsetWidth; e.classList.add('vue');
   presenter.t = setTimeout(() => e.classList.remove('vue'), 2600);
 }
+/* Le moment spectacle (30 décembre, demande du porteur du projet) : avant le chrono, environ 5 s où le tireur arrive le
+   ballon dans les mains, le pose sur le point et recule pour prendre son élan (en 3D), pendant que sa fiche s'affiche en
+   grand sur le côté, et celle du gardien en face. Un toucher passe directement au tir. court : une version de 2 s qui
+   n'attend pas (duel en direct : le chrono du serveur tourne déjà ; fiches seulement). */
+function ficheSpectacle(j, gardien, f) {
+  const m = maillotSur(j.m), nom = nomDe(j), equipe = j.e?.n || (nom ? '' : j.nom) || '', t = typeDe(j.perso?.[10]);
+  return `<div class="sp-carte ${gardien ? 'sp-gar' : 'sp-tir'}"><div class="sp-haut"><span class="num" style="background:${m.c1};color:${m.c3}">${m.num}</span>`
+    + `<span class="qui"><small>${gardien ? L('Dans les buts', 'In goal') : L('Au tir', 'Taking the kick')}</small><b>${echap(nom || L('N° ', 'No. ') + m.num)}</b>${equipe ? `<i>${echap(equipe)}</i>` : ''}</span></div>`
+    + (f || t ? `<div class="sp-corps">${f ? (gardien ? gardienCarte(f) : notesCarte(f)) : ''}${t && !gardien ? `<span class="sp-phrase">« ${echap(L(t[4], t[5]))} »</span>` : ''}</div>` : '') + '</div>';
+}
+async function spectacle(p, k, court = false) {
+  const e = $('spectacle'); if (!e || !p?.joueurs[k % 2]) return;
+  const [jt, jg] = acteurs(p, k), [nt, g] = avN(p) ? forcesDuTir(p, k) : [null, null];
+  clearTimeout(presenter.t); $('presente').classList.remove('vue');
+  e.innerHTML = ficheSpectacle(jt, false, nt) + (jg && jg.nom !== '?' ? ficheSpectacle(jg, true, g) : '') + (court ? '' : `<small class="sp-passer">${L('Touche l\'écran pour passer', 'Tap the screen to skip')}</small>`);
+  clearTimeout(spectacle.t); e.hidden = false; void e.offsetWidth; e.classList.add('vue');
+  const fermer = () => { e.classList.remove('vue'); spectacle.t = setTimeout(() => { e.hidden = true; }, 450); };
+  if (court) { spectacle.t = setTimeout(fermer, 1800); return; }
+  let passer; const passe = new Promise((r) => { passer = r; }), scene = $('scene');
+  scene.addEventListener('pointerdown', passer);
+  const enScene = window.S3?.entree && !calme ? window.S3.entree(5) : attendre(calme ? 2500 : 5000);
+  const passee = await Promise.race([enScene.then(() => false), passe.then(() => true)]);
+  scene.removeEventListener('pointerdown', passer);
+  if (passee) window.S3?.remettre?.(); // la scène reprend sa place, prête pour le tir
+  fermer();
+}
 function placer(tireur, gardien) {
   dernierPlacement = [tireur, gardien];
   presenter(tireur);
@@ -2590,6 +2637,7 @@ async function partieOrdi(club) { // club : un match de carrière (voir plus bas
   while (!bilan(partie.tirs).fini && partie) {
     const k = partie.tirs.length, jeTire = k % 2 === 0;
     placerTir(partie, k);
+    await spectacle(partie, k); if (partie !== p) return;
     // mode Normal : un tiers partout, et le résultat ne dépend que du côté
     let [nt, g] = av ? forcesDuTir(partie, k) : [null, null];
     if (nt && club && CLUBS[club.id][3] === 'sangFroid' && k >= 10 && !jeTire) nt = { p: Math.min(5, nt.p + 2), f: nt.f }; // sang-froid en mort subite (leurs tireurs)
@@ -3360,6 +3408,7 @@ async function tourAmi() {
   if (enAttente && enAttente.d === null) {
     placerTir(p, p.tirs.length - 1);
     rangerDuel(p);
+    await spectacle(p, p.tirs.length - 1); if (partie !== p) return;
     const kd = p.tirs.length - 1, bt = avN(p) ? boutonDestab(p, kd) : null;
     consigne(L(`${adv()} a tiré !`, `${adv()} has shot!`), L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.') + (bt?.dispo ? ' ' + L('Tu peux d\'abord le déstabiliser (😵).', 'You can distract them first (😵).') : ''));
     const d = zoneDuDuel(p, await choisirZone(zonesPlongeon(p))); bt?.retirer(); if (partie !== p) return;
@@ -3373,6 +3422,7 @@ async function tourAmi() {
   } else if (k === 0) sifflet();
   // 3. Mon tir, qu'il découvrira de son côté.
   placerTir(p, p.tirs.length, { nom: '?', m: { c1: '#9aa5b1', c2: '#ffffff', c3: '#ffffff', motif: 'uni', num: 1 } });
+  await spectacle(p, p.tirs.length); if (partie !== p) return;
   consigne(L('À toi de tirer', 'Your kick'), p.joueurs[1 - p.moi] ? L(`${adv()} découvrira ton tir en plongeant.`, `${adv()} will find out your kick when diving.`) : L('Ton ami découvrira ton tir en plongeant.', 'Your friend will find out your kick when diving.'));
   const s = zoneDuDuel(p, await choisirZone(zonesTir(p))); if (partie !== p) return;
   if (p.enLigne) {
@@ -3447,7 +3497,7 @@ async function tourDirect(p) {
       continue;
     }
     if (!p.choisi && Date.now() < fin) { // à nous de choisir, en même temps que l'ami
-      placerTir(p, n); if (!siffle) { siffle = true; sifflet(); }
+      placerTir(p, n); spectacle(p, n, true); if (!siffle) { siffle = true; sifflet(); }
       dire(tireur ? L('À toi de tirer', 'Your kick') : L(`${adv()} va tirer : plonge !`, `${adv()} is about to shoot: dive!`),
         tireur ? L(`${adv()} choisit où plonger en même temps.`, `${adv()} is picking where to dive at the same time.`) : L('Touche la cage là où tu plonges.', 'Tap the goal where you dive.'));
       // mode Avancé à notes : le gardien peut déstabiliser le tireur pendant qu'il choisit (le serveur le dit au tireur)
@@ -4466,6 +4516,50 @@ async function demarrer() {
     mode = 'attente'; confettis.visible = false; fete = 0; bulle = null; remettreFilet();
     camera.position.copy(CAM.pos); camera.lookAt(CAM.vise); zones();
   }
+  /* Le moment spectacle (30 décembre) : le tireur arrive en trottinant, le ballon dans les mains, s'accroupit pour le poser
+     sur le point, se relève et recule jusqu'à son point d'élan ; la caméra le suit de dos (on voit son nom et son numéro),
+     puis de près sur le ballon, et revient à sa place (demande du 30 décembre : le tireur vu de dos). Il finit exactement là où placer() le met : le tir enchaîne sans saut. */
+  const PORTE = [['upperarm_l', V(.3, -.55, .78)], ['lowerarm_l', V(-.45, .1, .89)], ['upperarm_r', V(-.3, -.55, .78)], ['lowerarm_r', V(.45, .1, .89)]];
+  const POSE_BALLON = [['spine_01', V(0, .62, .78)], ['upperarm_l', V(.15, -.85, .5)], ['lowerarm_l', V(-.1, -.92, .38)], ['upperarm_r', V(-.15, -.85, .5)], ['lowerarm_r', V(.1, -.92, .38)]];
+  async function entree(D) {
+    const t = tireur; if (!t?.modele) return;
+    const fin = t.racine.position.clone(), angleFin = t.racine.rotation.y, pose = new T.Vector3(SPOT.x + .04, 0, SPOT.z + .5), debut = new T.Vector3(1.5, 0, 15.8);
+    const a = D * .4, b = D * .6, c = D * .86, mains = new T.Vector3(), cam = new T.Vector3(), vise = new T.Vector3(), camA = new T.Vector3(), viseA = new T.Vector3();
+    const camPres = new T.Vector3(1.25, .75, SPOT.z + 2.1), visePres = new T.Vector3(SPOT.x - .25, .35, SPOT.z - .2);
+    const versAngle = (x, y, k) => x + Math.atan2(Math.sin(y - x), Math.cos(y - x)) * k;
+    t.racine.position.copy(debut); t.racine.rotation.y = Math.atan2(pose.x - debut.x, pose.z - debut.z);
+    t.jouer('Jog_Fwd_Loop', 0, .75); t.geste = { e: 1, pose: PORTE };
+    let etape = 0;
+    await tache(D, (x) => {
+      if (tireur !== t) return;
+      const s = x * D;
+      if (s < a) { // il arrive, le ballon dans les mains ; la caméra le suit de dos
+        t.racine.position.lerpVectors(debut, pose, s / a);
+        cam.set(t.racine.position.x + 1.5, 1.6, t.racine.position.z + 3.6); vise.set(t.racine.position.x - .5, 1.05, t.racine.position.z - 1.5);
+      } else if (s < b) { // il s'accroupit et pose le ballon sur le point
+        if (etape < 1) { etape = 1; t.jouer('Crouch_Idle_Loop', .3); t.geste = { e: 1, pose: POSE_BALLON, sol: 'pieds' }; camA.copy(cam); viseA.copy(vise); }
+        const u = (s - a) / (b - a), k = lisse(Math.min(1, u * 2.5));
+        t.geste.pose = [['spine_01', entre(V(0, 1, .05), POSE_BALLON[0][1], k)], ...melanger(PORTE, POSE_BALLON.slice(1), k)];
+        t.racine.position.copy(pose);
+        cam.lerpVectors(camA, camPres, lisse(Math.min(1, u * 1.6))); vise.lerpVectors(viseA, visePres, lisse(Math.min(1, u * 1.6)));
+      } else if (s < c) { // il se relève et recule jusqu'à son point d'élan
+        if (etape < 2) { etape = 2; t.jouer('Jog_Fwd_Loop', .3, -.6); t.geste = null; }
+        const u = lisse((s - b) / (c - b));
+        t.racine.position.lerpVectors(pose, fin, u); t.racine.rotation.y = versAngle(Math.atan2(pose.x - debut.x, pose.z - debut.z), angleFin, u);
+        cam.lerpVectors(camPres, CAM.pos, u); vise.lerpVectors(visePres, CAM.vise, u);
+      } else { // prêt : il regarde le but
+        if (etape < 3) { etape = 3; t.jouer('Idle_Loop', .3); t.racine.position.copy(fin); t.racine.rotation.y = angleFin; }
+        cam.copy(CAM.pos); vise.copy(CAM.vise);
+      }
+      // le ballon : dans ses mains, puis posé sur le point (au milieu de l'accroupissement)
+      const pose2 = s >= a + (b - a) * .55;
+      if (!pose2 && t.os.hand_l && t.os.hand_r) { t.os.hand_l.getWorldPosition(mains); mains.add(t.os.hand_r.getWorldPosition(vA)).multiplyScalar(.5); ballon.position.copy(mains); }
+      else ballon.position.copy(SPOT);
+      if (!TAB.calme) { camera.position.copy(cam); camera.lookAt(vise); }
+    });
+    if (tireur !== t) return;
+    ballon.position.copy(SPOT); camera.position.copy(CAM.pos); camera.lookAt(CAM.vise); zones();
+  }
   function remettreFilet() { fondGeo.attributes.position.array.set(fondRepos); fondGeo.attributes.position.needsUpdate = true; }
   function gonflerFilet(x, y, force) {
     const a = fondGeo.attributes.position.array;
@@ -4779,7 +4873,7 @@ async function demarrer() {
     scene3.prepend(rendu.domElement); scene3.classList.add('en3d'); attente3D.remove();
     // les cases sont dans la « caméra » de la scène dessinée : on retire le zoom qu'elle a pu garder (sinon elles sont décalées)
     document.getElementById('camera')?.getAnimations().forEach((a) => a.cancel());
-    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, destab: modele ? destabiliser : null, photo: () => photoVictoire, affiche: modele ? affiche : null, portrait: modele ? portrait : null, photoEquipe: modele ? photoEquipe : null };
+    window.S3 = { placer(jt, jg) { dernier = [jt, jg]; placer(jt, jg); }, tir, reaction, destab: modele ? destabiliser : null, entree: modele ? entree : null, remettre: () => { if (dernier[0]) placer(...dernier); }, photo: () => photoVictoire, affiche: modele ? affiche : null, portrait: modele ? portrait : null, photoEquipe: modele ? photoEquipe : null };
     TAB.portrait3D?.(); TAB.photoEquipe?.(); // l'écran « Mon équipe » est peut-être ouvert
     if (!modele) { window.AFFICHE2D = true; TAB.affiche2D(); } // joueurs 3D pas chargés : affiche dessinée
     taille();
