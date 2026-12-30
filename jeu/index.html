@@ -4528,7 +4528,7 @@ async function demarrer() {
     const m = MOUVEMENTS.ballon, D = m.duree, lache = m.lache;
     const fin = t.racine.position.clone(), angleFin = t.racine.rotation.y, pose = new T.Vector3(SPOT.x + .3, 0, SPOT.z + .45), debut = new T.Vector3(1.1, 0, 15.2);
     const cap = Math.atan2(pose.x - debut.x, pose.z - debut.z), mains = new T.Vector3(), suivi = new T.Vector3(), cam = new T.Vector3(), vise = new T.Vector3();
-    const camPres = new T.Vector3(2.5, 1.2, SPOT.z + 3.4), visePres = new T.Vector3(SPOT.x + .1, .55, SPOT.z), viseSuivi = new T.Vector3();
+    const camPres = new T.Vector3(3.3, 1.7, SPOT.z + 5.2), visePres = new T.Vector3(SPOT.x + .1, .6, SPOT.z), viseSuivi = new T.Vector3();
     const versAngle = (x, y, k) => x + Math.atan2(Math.sin(y - x), Math.cos(y - x)) * k;
     const k1 = lache * .5, k2 = lache * .85, k3 = lache + .8, k4 = D - .45;
     t.racine.position.copy(debut); t.racine.rotation.y = cap; t.jouer('Idle_Loop', 0); t.geste = { e: 1, pose: null, sol: 'pieds' };
@@ -4544,7 +4544,7 @@ async function demarrer() {
         mains.lerp(t.os.hand_r.getWorldPosition(vA), k * .5); mains.y = Math.max(.11, mains.y - .06); ballon.position.copy(mains);
       } else ballon.position.copy(SPOT);
       // la caméra : de dos, puis gros plan sur le ballon, puis à sa place
-      const P = t.racine.position; suivi.set(P.x + 1.5, 1.6, P.z + 3.6); viseSuivi.set(P.x - .5, 1.05, P.z - 1.5);
+      const P = t.racine.position; suivi.set(P.x + 2.1, 2, P.z + 5.6); viseSuivi.set(P.x - .5, 1, P.z - 1.5); // (vue reculée, demande du 30 décembre)
       cam.lerpVectors(suivi, camPres, rampe(s, k1, k2)).lerp(CAM.pos, rampe(s, k3, k4));
       vise.lerpVectors(viseSuivi, visePres, rampe(s, k1, k2)).lerp(CAM.vise, rampe(s, k3, k4));
       if (!TAB.calme) { camera.position.copy(cam); camera.lookAt(vise); }

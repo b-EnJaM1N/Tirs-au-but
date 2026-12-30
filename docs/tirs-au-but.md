@@ -863,6 +863,8 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   tendues) pour le poser, se relève et recule. Squelette sur les 192 images. Gardé de 0,3 à 5,8 s, joué 1,1 fois plus vite
   (5 s) ; son trajet est ramené sur celui du jeu (arrivée → ballon → point d'élan) ; ballon lâché à 2,1 s. Remplace le geste
   dessiné à la main. Gros plan reculé (trop près au premier essai). Vidéo du résultat envoyée.
+  Puis, à sa demande, **vue plus éloignée** (suivi de dos et gros plan reculés). Il a demandé les phrases des célébrations
+  et d'une **panenka** (phrases dans `docs/videos-ia.md` ; la façon de jouer la panenka dans le jeu reste à décider).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
