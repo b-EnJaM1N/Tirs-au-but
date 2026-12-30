@@ -818,6 +818,10 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   IA). Réponse : bien pour la pub ; dans le jeu, plutôt **comme modèle de mouvement** pour les joueurs 3D (les vidéos ne
   portent pas son maillot, et il faudrait des dizaines de cas). Essai en cours : phrase (en anglais) donnée pour générer
   un gardien qui sautille sur sa ligne en agitant les bras, à essayer de son côté avec une offre gratuite.
+  **Vidéo reçue le 30 décembre** (6 s, 1920 × 1080, caméra presque fixe, corps entier) : la détection de posture gratuite
+  (MediaPipe, modèle « heavy ») trouve le corps sur les 144 images, squelette précis (bras levés, sauts, écart des jambes).
+  La vidéo elle-même ne va pas dans le dépôt (public) ; seuls les mouvements en seraient tirés. Prochaine étape proposée :
+  appliquer ces mouvements au gardien 3D (animation « sautille » de la déstabilisation), en attente de son accord.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
