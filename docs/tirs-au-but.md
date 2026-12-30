@@ -832,8 +832,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   manque de tomber d'un côté puis de l'autre. Squelette détecté sur les 144 images ; on garde de 1,2 à 4,6 s (41 images,
   12 par seconde), pieds au sol, balancement un peu élargi (× 1,5). Animation 'jambes' = 3,3 s (avant : 2,4 s). Le code
   est commun aux deux gestes (`MOUVEMENTS` : sautille, jambes). Vidéo de comparaison envoyée : les poses correspondent.
-  Reste en dessin à la main : 'pied' (le gardien qui va au point de penalty).
   30 décembre : phrase donnée pour la 3e vidéo, 'pied' : d'abord filmée de côté, puis **de face à sa demande** (caméra derrière le point de penalty, à la place du tireur ; on voit le gardien arriver de face).
+  **Vidéo reçue et codée le jour même (version de test)** : 8 s, il marche vers la caméra, frotte sa chaussure sur le point
+  (peu marqué dans la vidéo), se retourne, revient dos à la caméra et se remet face. Squelette détecté sur les 192 images,
+  même de dos. En plus des membres : la distance parcourue (taille du gardien à l'écran) et son orientation (ligne des
+  hanches et des épaules). Gardé de 0,2 à 7,4 s, **joué 1,4 fois plus vite** (5,1 s) pour laisser le temps de choisir son
+  plongeon (chrono de 7 s en mode Avancé ; ce geste reste exclu du duel en direct). Les 3 gestes viennent maintenant de vidéos.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
