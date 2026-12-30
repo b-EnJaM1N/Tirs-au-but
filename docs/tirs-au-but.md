@@ -821,7 +821,12 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   **Vidéo reçue le 30 décembre** (6 s, 1920 × 1080, caméra presque fixe, corps entier) : la détection de posture gratuite
   (MediaPipe, modèle « heavy ») trouve le corps sur les 144 images, squelette précis (bras levés, sauts, écart des jambes).
   La vidéo elle-même ne va pas dans le dépôt (public) ; seuls les mouvements en seraient tirés. Prochaine étape proposée :
-  appliquer ces mouvements au gardien 3D (animation « sautille » de la déstabilisation), en attente de son accord.
+  appliquer ces mouvements au gardien 3D (animation « sautille » de la déstabilisation).
+  **Accord le 30 décembre ; codé (version de test)** : `SAUTILLE` dans le module 3D = 46 images (de 0,8 à 4,6 s de la vidéo,
+  12 par seconde) avec la direction du buste, des bras et des jambes dans le repère du joueur, le pas de côté et la hauteur
+  du saut (environ 6 Ko de nombres, sans la vidéo). Le pas de côté est doublé (la vidéo bouge peu). L'animation dure 3,75 s
+  (avant : 2,6 s). Vidéo de comparaison envoyée (vidéo à gauche, gardien 3D à droite) : les poses correspondent bien.
+  Outils (hors du jeu) : MediaPipe « pose landmarker heavy », conversion en Python ; à refaire de même pour d'autres gestes.
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
