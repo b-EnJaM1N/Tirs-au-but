@@ -865,6 +865,62 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   dessiné à la main. Gros plan reculé (trop près au premier essai). Vidéo du résultat envoyée.
   Puis, à sa demande, **vue plus éloignée** (suivi de dos et gros plan reculés). Il a demandé les phrases des célébrations
   et d'une **panenka** (phrases dans `docs/videos-ia.md` ; la façon de jouer la panenka dans le jeu reste à décider).
+  **Fusionné le 30 décembre à sa demande** (« la vue me va, tu peux fusionner ») : demande de fusion n° 13, version officielle en ligne.
+- **Célébration « poings rageurs » tirée d'une vidéo (30 décembre ; codée, version de test)** : 1re vidéo de célébration
+  reçue. Il tombe à genoux, poings serrés, se relève, bras ouverts, et crie au ciel. Gardé de 1 à 5,6 s, joué 1,4 fois plus vite
+  (3,3 s ; avant 2,4 s) ; genoux posés au sol pendant qu'il est à genoux. Vidéo de comparaison envoyée. Restent : poing, index,
+  glissade, avion, saut, oreille (phrases dans `docs/videos-ia.md`), et la panenka.
+  Puis 2 autres vidéos le même jour, codées (version de test) : **glissade à genoux** (de 1,2 à 5 s, 1,3 fois plus vite ;
+  course et direction gardées du jeu ; bras redressés car le coude est mal repéré) et **main à l'oreille** (de 1,3 à 5,3 s,
+  1,3 fois plus vite). Il a demandé les phrases d'une nouvelle célébration **« chut »** (index sur la bouche ; nom proposé
+  « Chut » / « Shush », à valider quand la vidéo arrivera) et de l'**index levé** (reformulée).
+  Puis les phrases des 3 **gestes de dépit** (mains sur la tête, mains sur le visage, bras ballants), dans `docs/videos-ia.md`.
+- **30 décembre, sa remarque importante** : les animations du tireur sont trop minimalistes ; il veut des frappes variées (plat
+  du pied, coup de pied…). **Il préfère l'animation et la cohérence des animations au graphisme** : un style rétro de jeu vidéo
+  lui va, il le préfère à de la 3D mal faite. Pistes proposées (en attente de son choix) : plusieurs frappes selon le tir
+  (plat du pied pour les tirs placés en bas, coup de pied pour les tirs puissants et les lucarnes, panenka au milieu),
+  de préférence de vraies captures de mouvement (même base libre que la frappe actuelle) plutôt que des vidéos IA ; et
+  essayer un rendu rétro (image pixelisée, couleurs franches) sur la version de test, sans rien refaire, pour comparer.
+  **Sa décision (30 décembre)** : d'abord varier les courses d'élan et les frappes (surfaces : coup de pied, intérieur, plat
+  du pied ; et du **pointu** pour certains tireurs puissants mais pas précis, « ce serait marrant »), en gardant la 3D actuelle ;
+  essais en 2D peut-être plus tard. Rappel : le joueur ne choisit pas la puissance, seulement le côté ; la puissance est une
+  note du tireur. Trouvé dans la base libre (Carnegie Mellon) : 5 autres frappes d'un autre joueur (10_01 à 10_06, sauf 10_04),
+  toutes du pied droit, **du plat / de l'intérieur du pied** (pied tourné de 60 à 73°), élans courts (10_01, 10_02), moyens
+  (10_03, 10_05) et longs (10_06) ; la frappe actuelle (11_01) est plus de face. Pas de frappe du cou-de-pied franche ni de
+  pointu dans la base : à faire en retouchant la cheville et le pied sur une capture, ou par vidéo.
+  **Règles validées le 30 décembre et codées (version de test)** :
+  - **6 élans** (11_01 et les 5 nouvelles frappes, transférées sur le joueur, `joueur.json`) ; chaque tireur garde toujours
+    le même, tiré de son nom (`elanDe`). Le pied arrive sur le ballon pour les 6 (vérifié, moins de 12 cm).
+  - **Surface de frappe** (`surfaceDe`, même résultat sur les deux téléphones d'un duel) : précis → surtout intérieur du pied
+    (enroulé), puissant → surtout coup de pied (plus encore en lucarne), moyen → plat du pied ; puissance 4-5 et précision
+    1-2 → pointu 3 fois sur 10 ; vers sa gauche l'intérieur est favorisé, vers sa droite le coup de pied et le plat.
+    La jambe tourne (pied ouvert pour le plat et l'intérieur, dans l'axe pour le coup de pied et le pointu) et la cheville
+    s'allonge pour le coup de pied (`surfacePied`). **Seule l'image change** : mêmes chances de marquer.
+  - **Vol du ballon** selon la surface (`VOL`) : pointu 0,41 s, coup de pied 0,44 s (tendus), intérieur 0,55 s (enroulé :
+    part vers la droite et revient), plat 0,6 s (avant : 0,55 s pour tous).
+  - **Gauchers** (sa remarque du même jour : « il n'y a pas de gaucher ») : les 6 frappes existent aussi en miroir (clips
+    `_G`, pied gauche) ; environ un tireur sur quatre est gaucher, toujours le même (tiré de son nom). Pour lui, le côté
+    naturel de l'intérieur du pied est vers sa droite, et l'enroulé part dans l'autre sens.
+  - C'était un vocal mal compris : il veut **refaire les plongeons du gardien** (aujourd'hui dessinés dans le code). Phrases
+    de 4 vidéos données (ras du sol, mi-hauteur, lucarne, au milieu ; toujours vers sa droite, le jeu fera le miroir), dans
+    `docs/videos-ia.md`.
+  - **Dépit** : 2 de ses vidéos codées le même jour (version de test) : **mains sur la tête** (de 1,2 à 4,6 s) et **bras
+    ballants** (de 1 à 4,2 s), 1,4 fois plus vite (environ 2,4 s au lieu de 1,5 s). La 3e vidéo envoyée était un doublon
+    des mains sur la tête. Puis **mains sur le visage** reçue et codée (de 1 à 4,3 s, 1,4 fois plus vite ; coudes avancés et
+    mains ramenées au visage, car les coudes étaient mal repérés) : les 3 dépits viennent de ses vidéos.
+  - **Plongeon au ras du sol** reçu (vers sa gauche, filmé de face) et codé : bras, jambes, buste et rythme de l'inclinaison
+    viennent de la vidéo (de 1,15 à 3,2 s, inclinaison retirée pour avoir les membres dans le repère du corps : `conv6.py`) ;
+    miroir pour l'autre côté. **À sa demande, il va plus loin que dans la vidéo** (« il faudra le faire se coucher plus
+    loin ») : la distance et la hauteur restent celles du jeu, jusqu'au ballon. Sert pour tous les plongeons pour l'instant
+    (y compris lucarne, en attendant ses vidéos mi-hauteur et lucarne) ; au milieu, le saut reste dessiné.
+- **31 décembre, écran de match** (sa demande, après essai) : « ça marche plutôt pas mal », mais l'affichage avant le tir est
+  trop chargé. **Fiche du gardien retirée** du moment spectacle (on la voit avant le match) ; **fiche du tireur plus discrète**
+  (petite, semi-transparente : numéro, « Au tir », nom, précision et puissance en points sur une ligne). **Écran plus haut** :
+  barre du haut plus fine, et en 3D la scène prend la hauteur libre de l'écran (de 3/3,7 jusqu'à 3/5,2) ; la caméra élargit
+  un peu son angle pour garder toute la cage. Puis, à sa demande, la **consigne** (« À toi de tirer », etc.) passe **en petit sur l'image**, en haut
+  (le chrono descend juste en dessous), et l'image gagne la place libérée (jusqu'à 3/5,7).
+  - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
+    Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
   coûte trop) ; la coupe s'appelle **« La coupe »** pour l'instant (nom à revoir peut-être). Il trouve 38 % trop élevé pour
   25 crédits contre 35 : il veut des écarts plus marqués. Simulations : renforcer les formules change peu (25 contre 35 :
