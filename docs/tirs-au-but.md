@@ -931,7 +931,17 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   3. gardien couché après le plongeon : petit saut du corps toutes les 2,2 s (l'animation de fond « Jump_Start » tourne en boucle) ;
   4. gardien : départ du plongeon brusque (le corps bouge de 25 cm en une image) et pieds qui glissent pendant le pas d'appel ;
   5. mélange de styles (5 sources d'animations différentes) : pas mesurable, mais probablement une grande part du ressenti.
-  Caméra : aucun à-coup. Corrections proposées dans cet ordre (1 à 4), en attente de son accord.
+  Caméra : aucun à-coup. Corrections proposées dans cet ordre (1 à 4) ; **il a dit oui**, faites le jour même (version de test) :
+  1. retournement d'un coup : venait du fondu entre deux animations (une animation à peine commencée reprenait toute sa place
+     pendant une image) et de la caméra qui sautait à sa place de départ ; fondu corrigé, caméra qui glisse, rotation plus lente ;
+  2. pieds qui glissent après la frappe : le pied d'appui reste fixé au sol, l'autre fait un vrai petit pas (levé puis reposé) ;
+     pendant les courses de célébration, les jambes vont au rythme de sa vraie vitesse (le sprint de l'animation va à 7 m/s) ;
+  3. gardien couché qui tressautait : l'appel du plongeon ne tourne plus en boucle ;
+  4. départ du plongeon : plus doux, et le corps ne s'enfonce plus de 20 cm dans la pelouse au décollage ;
+  en plus : chute à genoux de la glissade et fin du saut de joie progressives (le corps tombait ou remontait en une image).
+  Mesuré après : plus aucun saut du corps d'une image à l'autre sur 12 tirs (7 célébrations, arrêts, lucarne).
+  Reste : la course des célébrations utilise le sprint ralenti (pas d'animation de petite course dans le jeu) ;
+  le mélange des styles (point 5) à rediscuter.
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe

@@ -4181,9 +4181,22 @@ async function demarrer() {
     const mixer = new T.AnimationMixer(corps), actions = {};
     const fr = gardien ? CAPTURE : elanDe(j);
     for (const n of ['Idle_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Crouch_Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Dance_Loop', 'Frappe']) { const c = modele.clip(n === 'Frappe' ? fr.clip : n) || modele.clip(n); if (c) actions[n] = mixer.clipAction(c); }
-    if (actions.Frappe) { actions.Frappe.setLoop(T.LoopOnce); actions.Frappe.clampWhenFinished = true; }
+    // une fois jouées, la frappe et l'appel du plongeon restent sur leur dernière image (avant, l'appel tournait en boucle
+    // sous le gardien couché : petit saut toutes les 2,2 s, diagnostic du 31 décembre)
+    for (const n of ['Frappe', 'Jump_Start']) if (actions[n]) { actions[n].setLoop(T.LoopOnce); actions[n].clampWhenFinished = true; }
     let courante = null;
-    const jouer = (n, fondu = .2, vitesse = 1) => { const a = actions[n]; if (!a || a === courante) return; a.reset().setEffectiveTimeScale(vitesse).play(); if (courante) a.crossFadeFrom(courante, fondu, false); courante = a; };
+    // fondu enchaîné ; l'animation qui s'efface part de son poids du moment (la fonction de three.js repart de 1 : une
+    // animation à peine apparue reprenait toute sa place pendant une image, diagnostic du 31 décembre)
+    const jouer = (n, fondu = .2, vitesse = 1) => {
+      const a = actions[n]; if (!a || a === courante) return;
+      a.reset().setEffectiveTimeScale(vitesse).play();
+      if (courante) {
+        // poids réel à cet instant (getEffectiveWeight n'est à jour qu'après la prochaine image)
+        const ip = courante._weightInterpolant, w = !courante.enabled ? 0 : courante.weight * (ip ? ip.evaluate(mixer.time)[0] : 1);
+        if (fondu <= 0) { courante.stop(); a.setEffectiveWeight(1); } else { a.fadeIn(fondu); courante.stopFading(); courante._scheduleFading(fondu, w, 0); }
+      }
+      courante = a;
+    };
     racine.updateMatrixWorld(true); const cheville = os.foot_l ? os.foot_l.getWorldPosition(new T.Vector3()).y - racine.position.y : .08; // hauteur de la cheville, debout
     const liberer = () => { mixer.stopAllAction(); mt.userData.dos?.dispose(); mt.dispose(); poils.forEach((m) => m.dispose()); };
     const poids = (n) => (actions[n] ? actions[n].getEffectiveWeight() : 0);
@@ -4390,9 +4403,15 @@ async function demarrer() {
       g.teteBase ??= j.os.Head.quaternion.clone();
       j.os.Head.quaternion.copy(g.teteBase).multiply(qA.setFromAxisAngle(AXE_X, g.tete * g.e));
     }
-    if (g.sol) { // genoux (ou chevilles) posés au sol : on descend le joueur d'autant
-      const y = Math.min(...(g.sol === 'genoux' ? ['calf_l', 'calf_r'] : ['foot_l', 'foot_r']).map((n) => j.os[n].getWorldPosition(vA).y));
-      j.racine.position.y -= (y - (g.sol === 'genoux' ? .07 : j.cheville)) * g.e;
+    // genoux (ou chevilles) posés au sol : on descend le joueur d'autant. Chaque appui s'installe ou s'en va en 0,2 s (avant :
+    // tout d'un coup, le corps tombait de 45 cm en une image au début de la glissade, diagnostic du 31 décembre)
+    const now = performance.now() / 1000, dt = Math.min(.1, now - (j.solT ?? now)), pas = dt / .2; j.solT = now;
+    const vers = (w, oui) => (oui ? Math.min(1, (w || 0) + pas) : Math.max(0, (w || 0) - pas));
+    j.solP = vers(j.solP, g.sol === 'pieds'); j.solG = vers(j.solG, g.sol === 'genoux');
+    if (j.solP > 0 || j.solG > 0) {
+      const bas = (os) => Math.min(...os.map((n) => j.os[n].getWorldPosition(vA).y));
+      const yp = j.solP > 0 ? bas(['foot_l', 'foot_r']) - j.cheville : 0, yg = j.solG > 0 ? bas(['calf_l', 'calf_r']) - .07 : 0;
+      j.racine.position.y -= (yp * lisse(j.solP) + yg * lisse(j.solG)) * g.e;
     }
   }
   /* La déstabilisation (29 décembre) : le gardien gesticule avant le tir. 'jambes' : jambes molles qui flageolent comme
@@ -4483,7 +4502,8 @@ async function demarrer() {
       const o = joueurModele(j, /·g$/.test(j.u || '')), [x, z] = place(i + 1), cote = x >= C.x ? 1 : -1;
       o.depart = new T.Vector3(C.x + cote * (3 + (i % 3) * 1.6), 0, C.z + 10 + (i * 1.3) % 3.5); o.but = new T.Vector3(x, 0, z);
       o.racine.position.copy(o.depart); o.racine.rotation.y = Math.atan2(x - o.depart.x, z - o.depart.z); o.retard = .15 + (i * .17) % .5;
-      o.jouer('Sprint_Loop', 0); o.geste = { pose: BRAS_LEVES, poings: 'lr', e: 0 }; monde.add(o.racine); return o;
+      // jambes au rythme de sa vraie vitesse (l'animation de sprint avance de 7 m/s : sinon les pieds glissent)
+      o.jouer('Sprint_Loop', 0, Math.min(1.3, Math.max(.5, o.depart.distanceTo(o.but) / (2.35 - o.retard) / VITESSE_SPRINT))); o.geste = { pose: BRAS_LEVES, poings: 'lr', e: 0 }; monde.add(o.racine); return o;
     });
     const camDepart = camera.position.clone(), camPos = new T.Vector3(C.x * .6, 4.3, C.z + 9.5), vise = new T.Vector3(C.x, .9, C.z - .2);
     const viseDepart = CAM.vise.clone();
@@ -4522,6 +4542,7 @@ async function demarrer() {
       if (!photoVictoire && s > 1.15 && saut > .18) { rendu.render(monde, camera); photoVictoire = rendu.domElement.toDataURL('image/jpeg', .82); } // pour la Une
     });
   }
+  const VITESSE_SPRINT = 7; // m/s : vitesse au sol de l'animation « Sprint_Loop » jouée normalement (mesurée le 31 décembre)
   function reaction(but, fin, rate, equipe) { // rate : le tir n'a pas été arrêté (but, poteau ou au-dessus)
     const t = tireur, g = gardien; if (!t?.modele) return null;
     const nom = but && !fin ? (CELEBRATIONS[t.celebration] ? t.celebration : auHasard(Object.keys(CELEBRATIONS))) : null;
@@ -4535,26 +4556,41 @@ async function demarrer() {
       const r0 = t.racine.rotation.y, face = Math.atan2(camera.position.x - P.x, camera.position.z - P.z) + (Math.random() - .5) * .5;
       const dr = Math.atan2(Math.sin(face - r0), Math.cos(face - r0)) * (but ? 1 : .45);
       // il revient en position debout (fin de la frappe → attente) : le bassin reste sur place pendant le fondu
-      t.jouer('Idle_Loop', .35);
+      // retour debout plus lent (0,6 s, et 0,9 s pour se tourner) : les pieds glissaient sur la pelouse (diagnostic du 31 décembre)
+      t.jouer('Idle_Loop', .6);
+      { // le pied d'appui reste où il est pendant le retour debout (il ne glisse plus sur la pelouse)
+        const pieds = ['foot_l', 'foot_r'].filter((n) => t.os[n]).map((n) => [n, t.os[n].getWorldPosition(new T.Vector3())]).sort((a, b) => a[1].y - b[1].y);
+        if (pieds.length) t.ancre = { os: pieds[0][0], pos: pieds[0][1], corr: new T.Vector3(), actif: true, fin: temps + .9, place: false };
+        // l'autre pied fait un vrai petit pas (levé puis reposé) au lieu de glisser jusqu'à sa place
+        if (pieds.length > 1) t.pas = { cote: pieds[1][0].slice(-2), p0: pieds[1][1], debut: temps };
+      }
+      // part de la frappe encore visible (sert à garder le bassin en place) ; le poids de « Idle » n'est à jour qu'après une image
+      const FR = t.actions?.Frappe, partFrappe = () => (FR && FR.isScheduled() ? FR.getEffectiveWeight() : 1 - t.poids('Idle_Loop'));
       t.geste = anim ? { e: 0 } : { ...geste, e: 0 };
       if (!rate && g.modele) g.geste = g.cotePlonge ? { ciel: g.cotePlonge > 0 ? 'r' : 'l', e: 0 } : { ...POING, e: 0 };
-      const c = Math.random() < .5 ? 1 : -1, dep = new T.Vector3(); let avant = 0, fondu = 1, course = 'Idle_Loop';
+      const c = Math.random() < .5 ? 1 : -1, dep = new T.Vector3(); let avant = 0, fondu = 1, course = 'Idle_Loop', camDebut = null, viseDebut = null;
       await tache(duree, (x) => {
         const s = x * duree, ds = s - avant; avant = s;
         const et = anim ? anim.f(s, c) : {}, bouge = !TAB.calme;
         if (anim) {
           if ((et.anim || 'Idle_Loop') !== course && bouge) { course = et.anim || 'Idle_Loop'; t.jouer(course, .25); }
+          // jambes au rythme de sa vraie vitesse (diagnostic du 31 décembre : les pieds glissaient pendant la course)
+          if (course === 'Sprint_Loop' && t.actions.Sprint_Loop && et.v) t.actions.Sprint_Loop.setEffectiveTimeScale(Math.min(1.3, Math.max(.35, et.v / VITESSE_SPRINT)));
           Object.assign(t.geste, { pose: null, poings: '', index: '', tete: 0, sol: null }, et, { e: (et.w ?? 1) * lisse(Math.min(1, s / .3)) });
         } else { t.geste.e = lisse(Math.min(1, s / .45)); if (geste.m) t.geste.pose = imageMouvement(MOUVEMENTS[geste.m], s).pose; }
-        const r = t.racine.rotation.y = r0 + dr * lisse(Math.min(1, s / .55)) + (bouge ? et.cap || 0 : 0);
+        const r = t.racine.rotation.y = r0 + dr * lisse(Math.min(1, s / .9)) + (bouge ? (et.cap || 0) * lisse(Math.min(1, s / .5)) : 0); // le cap de la célébration arrive en douceur
         if (bouge && et.v) dep.x += Math.sin(r) * et.v * ds, dep.z += Math.cos(r) * et.v * ds;
-        fondu = Math.min(fondu, 1 - t.poids('Idle_Loop')); // une fois revenu debout, le bassin n'est plus compensé
-        const v = Lp.clone().multiplyScalar(anim ? fondu : 1 - t.poids('Idle_Loop')).applyAxisAngle(AXE_Y, r0 + dr * lisse(Math.min(1, s / .55)));
+        fondu = Math.min(fondu, partFrappe()); // une fois revenu debout, le bassin n'est plus compensé
+        const v = Lp.clone().multiplyScalar(anim ? fondu : partFrappe()).applyAxisAngle(AXE_Y, r0 + dr * lisse(Math.min(1, s / .9)));
         t.racine.position.x = P.x - v.x + dep.x; t.racine.position.z = P.z - v.z + dep.z;
         t.racine.position.y = bouge ? et.y || 0 : 0; t.racine.rotation.z = bouge ? et.roulis || 0 : 0;
+        if (t.ancre) { t.ancre.place = true; if (bouge && et.v) t.ancre.actif = false; } // il part en courant : le pied n'est plus fixé
         if (anim?.suivre && bouge) { // la caméra suit le joueur qui court (elle pivote, sans bouger)
           const z = t.racine.position.z, d = (z - CAM.pos.z) / (CAM.vise.z - CAM.pos.z), q = CAM.pos.clone().lerp(CAM.vise, d);
-          q.x += (t.racine.position.x - q.x) * lisse(Math.min(1, s / .8)) * .85; camera.position.copy(CAM.pos); camera.lookAt(q);
+          q.x += (t.racine.position.x - q.x) * lisse(Math.min(1, s / .8)) * .85;
+          // elle glisse depuis sa place après le tir (avant : saut d'une image vers sa place de départ)
+          if (!camDebut) { camDebut = camera.position.clone(); viseDebut = camera.getWorldDirection(new T.Vector3()).multiplyScalar(12).add(camDebut); }
+          const e = lisse(Math.min(1, s / .8)); camera.position.lerpVectors(camDebut, CAM.pos, e); camera.lookAt(viseDebut.clone().lerp(q, e));
         }
         if (g.geste) g.geste.e = lisse(Math.min(1, s / .5));
         if (fin && but && !TAB.calme) t.racine.position.y = s > .4 && s < 1.9 ? Math.abs(Math.sin((s - .4) * Math.PI * 1.35)) * .2 : 0; // sauts de joie
@@ -4592,6 +4628,7 @@ async function demarrer() {
     vider(tireur); vider(gardien); equipiers.forEach(vider); equipiers = []; taches.forEach((t) => t.ok()); taches = [];
     if (modele) {
       tireur = joueurModele(jt, false); gardien = joueurModele(jg, true);
+      tireur.ancre = null; tireur.pas = null;
       if (tireur.capture) { tireur.racine.position.copy(tireur.fr.depart(tireur.sol)); tireur.racine.rotation.y = tireur.fr.angle; }
       else { tireur.racine.position.set(-.75, 0, 14.1); tireur.racine.rotation.y = Math.PI - .18; }
       tireur.jouer('Idle_Loop', 0);
@@ -4758,7 +4795,7 @@ async function demarrer() {
     const g = gardien, cote = TAB.COTE[d], x0 = 0;
     g.cotePlonge = cote;
     if (g.modele) {
-      g.jouer(cote === 0 ? 'Jump_Loop' : 'Jump_Start', .08, cote === 0 ? 1 : .6);
+      g.jouer(cote === 0 ? 'Jump_Loop' : 'Jump_Start', .2, cote === 0 ? 1 : .6);
       if (cote === 0) return (x) => { const k = Math.min(1, x / .85); g.plonge = { pose: SAUT, e: lisse(Math.min(1, k * 2)) }; g.racine.position.y = Math.sin(Math.PI * Math.min(1, k * 1.1)) * .5; };
       /* Plongeon en trois temps, comme un vrai gardien : petit pas d'appel du côté du ballon, poussée sur cette jambe
          (l'autre genou monte), puis vol allongé, bras tendus vers le ballon. C'est le bassin qui suit une courbe en l'air
@@ -4769,10 +4806,12 @@ async function demarrer() {
       const z0 = g.racine.position.z;
       const bassin = g.os.pelvis ? g.os.pelvis.getWorldPosition(new T.Vector3()).y : .75, y0 = Math.min(.85, Math.max(.6, bassin));
       const etat = { px: 0, py: y0, a: 0 };
-      const placerCorps = (auSol) => { // racine (pieds) déduite du bassin et de l'inclinaison ; pieds jamais sous la pelouse
+      // racine (pieds) déduite du bassin et de l'inclinaison ; auSol (0 à 1) : part où les pieds restent sur la pelouse
+      // (avant : tout ou rien, le corps s'enfonçait de 20 cm en une image au décollage, diagnostic du 31 décembre)
+      const placerCorps = (auSol = 0) => {
         g.racine.rotation.z = -cote * etat.a;
         const y = etat.py - Math.cos(etat.a) * H0;
-        g.racine.position.set(cote * (etat.px - Math.sin(etat.a) * H0), auSol ? Math.max(0, y) : y, z0);
+        g.racine.position.set(cote * (etat.px - Math.sin(etat.a) * H0), y + (Math.max(0, y) - y) * +auSol, z0);
       };
       let depart = null;
       /* 30 décembre : les gestes (bras, jambes, buste) et le rythme de l'inclinaison viennent de sa vidéo ; la distance et la
@@ -4789,16 +4828,17 @@ async function demarrer() {
       };
       return (x) => {
         const k = Math.min(1, x / .85), sv = k * VOL_V, inc = Math.min(1, Math.max(0, (aV(sv) - a0) / (a1 - a0)));
-        g.plonge = { pose: poseV(sv), e: lisse(Math.min(1, k * 4)) };
-        if (k < .2) { const t = lisse(k / .2); etat.px = .18 * t; etat.py = y0 - .06 * t; }
+        g.plonge = { pose: poseV(sv), e: lisse(Math.min(1, k * 2.5)) };
+        // pas d'appel : le bassin se déplace peu tant que les pieds sont au sol (ils glissaient)
+        if (k < .2) { const t = lisse(k / .2); etat.px = .07 * t; etat.py = y0 - .06 * t; }
         else {
           const t = (k - .2) / .8, v = 1 - (1 - t) * (1 - t);
-          etat.px = .18 + (fin.x - .18) * v;
+          etat.px = .07 + (fin.x - .07) * v;
           etat.py = y0 - .06 + (fin.y - y0 + .06) * t + Math.sin(Math.PI * t) * (.22 + fin.y * .15);
         }
         etat.a = angle * inc;
         g.racine.rotation.y = -cote * .12 * Math.min(1, k * 2);
-        placerCorps(k < .3);
+        placerCorps(1 - rampe(k, .2, .55));
       };
     }
     return (x) => {
@@ -4835,6 +4875,47 @@ async function demarrer() {
     camera.updateProjectionMatrix(); zones();
   }
   new ResizeObserver(taille).observe(scene3);
+  // pied d'appui fixé au sol (voir reaction) : décalage du joueur calculé tant que le pied est posé, puis gardé tel quel.
+  // Seulement aux images où la réaction vient de replacer le joueur (sinon le décalage s'ajouterait à chaque image).
+  function ancrer(t) {
+    const a = t.ancre;
+    if (!a.place) return; a.place = false;
+    if (a.actif) {
+      const f = t.os[a.os].getWorldPosition(new T.Vector3());
+      if (f.y > .14 || temps > a.fin) a.actif = false; else a.corr.set(a.pos.x - f.x, 0, a.pos.z - f.z);
+    }
+    t.racine.position.add(a.corr);
+  }
+  // Jambe pliée pour que la cheville atteigne « cible » (monde) : le genou plie dans son plan, puis la cuisse s'oriente.
+  const tournerMonde = (os, q) => { // rotation q (repère du monde) appliquée à un os
+    const qp = os.parent.getWorldQuaternion(new T.Quaternion());
+    os.quaternion.premultiply(qp.clone().invert().multiply(q).multiply(qp));
+  };
+  function jambeVers(t, cote, cible, poids) {
+    const cuisse = t.os['thigh' + cote], mollet = t.os['calf' + cote], pied = t.os['foot' + cote];
+    if (!cuisse || !mollet || !pied || poids <= 0) return;
+    t.racine.updateMatrixWorld(true);
+    const A = cuisse.getWorldPosition(new T.Vector3()), B = mollet.getWorldPosition(new T.Vector3()), C = pied.getWorldPosition(new T.Vector3());
+    const l1 = A.distanceTo(B), l2 = B.distanceTo(C), but = C.clone().lerp(cible, poids);
+    const d = Math.min(l1 + l2 - .005, Math.max(.05, A.distanceTo(but)));
+    const BA = A.clone().sub(B).normalize(), BC = C.clone().sub(B).normalize(), n = new T.Vector3().crossVectors(BA, BC);
+    if (n.lengthSq() > 1e-8) {
+      const voulu = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2)))), actuel = BA.angleTo(BC);
+      tournerMonde(mollet, new T.Quaternion().setFromAxisAngle(n.normalize(), voulu - actuel));
+      t.racine.updateMatrixWorld(true);
+    }
+    const C2 = pied.getWorldPosition(new T.Vector3());
+    tournerMonde(cuisse, new T.Quaternion().setFromUnitVectors(C2.sub(A).normalize(), but.clone().sub(A).normalize()));
+  }
+  // le petit pas : pied posé (0 à 0,15 s), levé et avancé vers sa place (jusqu'à 0,5 s), puis il suit l'animation (0,7 s)
+  function petitPas(t) {
+    const p = t.pas, s = temps - p.debut, pied = t.os['foot' + p.cote];
+    if (s > .7 || !pied) { t.pas = null; return; }
+    t.racine.updateMatrixWorld(true);
+    const ici = pied.getWorldPosition(new T.Vector3()), k = rampe(s, .15, .5), cible = p.p0.clone().lerp(ici, k);
+    cible.y = p.p0.y + (ici.y - p.p0.y) * k + Math.sin(Math.PI * Math.min(1, Math.max(0, (s - .15) / .35))) * .08;
+    jambeVers(t, p.cote, cible, 1 - rampe(s, .5, .7));
+  }
   function boucle(ms) {
     requestAnimationFrame(boucle);
     const maintenant = ms / 1000, dt = Math.min(.05, maintenant - horloge); horloge = maintenant;
@@ -4848,6 +4929,8 @@ async function demarrer() {
       if (gardien.plonge) { redresser(gardien, 1 - Math.min(1, gardien.plonge.e)); poser(gardien, gardien.plonge.pose, gardien.plonge.e); }
       else if (!gardien.geste) redresser(gardien);
       appliquerGeste(tireur); appliquerGeste(gardien);
+      if (tireur.ancre) ancrer(tireur);
+      if (tireur.pas) petitPas(tireur);
     } else if (mode === 'attente' && gardien) { poseGardienPret(gardien, temps); poseDebout(tireur); tireur.bassin.position.y = .95 + Math.sin(temps * 2) * .006; }
     if (fete > 0) { fete = Math.max(0, fete - dt * .35); placerFoule(Math.min(1, fete * 2), temps); if (fete === 0) placerFoule(0, 0); }
     majConfettis(dt);
