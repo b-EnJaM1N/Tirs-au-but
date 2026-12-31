@@ -921,6 +921,17 @@ faites par un graphiste ou un outil d'images, chaque maillot à recolorer (plus 
   (le chrono descend juste en dessous), et l'image gagne la place libérée (jusqu'à 3/5,7).
 - **31 décembre : fusionné à sa demande** (« Ok, tu peux fusionner », demande n° 14) : frappes variées, gauchers, dépits et
   plongeon tirés de ses vidéos, écran de match plus haut ; en ligne sur la version officielle.
+- **31 décembre, son ressenti** : « c'est correct, mais ça ne me plaît pas » ; il ne prend pas de plaisir à regarder ni à
+  jouer, et pour lui **le plus important est que les animations soient plaisantes**. Pas d'effets en plus : un rendu
+  **cohérent et correct**, comme les séances de tirs au but des jeux de foot de la PlayStation 2. Mixamo regardé (gratuit,
+  permis dans un jeu même vendu, mais redistribuer les fichiers est interdit : souci avec le dépôt public ; à décider).
+  **Diagnostic** (tirs enregistrés image par image et mesurés) :
+  1. tireur : sur certains buts, à-coup au début de la célébration (il se retourne d'un coup, le corps saute en une image) ;
+  2. tireur : après la frappe, ses pieds glissent sur la pelouse pendant environ 0,5 s quand il revient en position (tous les tirs) ;
+  3. gardien couché après le plongeon : petit saut du corps toutes les 2,2 s (l'animation de fond « Jump_Start » tourne en boucle) ;
+  4. gardien : départ du plongeon brusque (le corps bouge de 25 cm en une image) et pieds qui glissent pendant le pas d'appel ;
+  5. mélange de styles (5 sources d'animations différentes) : pas mesurable, mais probablement une grande part du ressenti.
+  Caméra : aucun à-coup. Corrections proposées dans cet ordre (1 à 4), en attente de son accord.
   - **Panenka** : à sa demande, pas tout le temps, seulement pour un tir au milieu, de temps en temps, et avec un risque.
     Comment l'utiliser reste à décider (choix du joueur ou non) ; l'animation se préparera avec sa vidéo (phrase donnée).
 - **Choix du porteur du projet (30 décembre)** : à la descente, **retour au budget de la division** (transferts si l'équipe
